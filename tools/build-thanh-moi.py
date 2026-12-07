@@ -6,7 +6,7 @@ Chi THEM key 'thanhMoi' vao public/map.json; KHONG sua bat cu key nao khac
 Nguon: TONG-HOP-THANH-BA-LANG-MOI.md + bo sung 22:37 (8 vong chu nhat),
 22:41 (bot sap, lau diem nhan), 22:48 (bo ho nuoc), 23:02 (duyet mat).
 
-Thanh moi (tam 8000,8000, cung rect thanh cu):
+Thanh moi (tam 16000,16000, cung rect thanh cu):
   - Tuong da xam hinh chu nhat, 4 cong vuong giong het (o 420x420,
     anh cong that o/182.png ve vuong 161x161), moi cong 1 Xa phu.
   - Giua thanh: quang truong da rong + lau lon lam diem nhan (KHONG ho nuoc
@@ -27,48 +27,48 @@ import sys
 MANIFEST = '/home/hatch/workspace/game-moi-ba-lang/public/map.json'
 BACKUP = '/tmp/map.json.before-thanh-moi'
 
-CX, CY = 8000, 8000
+CX, CY = 16000, 16000
 GATE_SIZE = 161          # anh cong o/182.png (297x322) ve vuong 161x161
 HOUSE_W, HOUSE_H = 150, 161   # mat tien nha khu dung lai anh cong, gan vuong
-PLAZA = {'x0': 7400, 'y0': 7550, 'x1': 8600, 'y1': 8450}
-PAVILION = {'x': 8000, 'y': 8000, 'size': 340}
+PLAZA = {'x0': 15400, 'y0': 15550, 'x1': 16600, 'y1': 16450}
+PAVILION = {'x': 16000, 'y': 16000, 'size': 340}
 
 HOUSES = [
     # (id, ten, mo ta, x, y, vi tri)
     ('nhiemvu', 'Nhà nhiệm vụ',
      'NPC Lão Trương — chuỗi nhiệm vụ “Vòng Săn Ba Lăng”: săn boss theo chỉ tiêu từng chương.',
-     7550, 7450, 'Bắc'),
-    ('datTau', 'Dã Tẩu', 'Nhiệm vụ ngày.', 8450, 7450, 'Bắc'),
+     15550, 15450, 'Bắc'),
+    ('datTau', 'Dã Tẩu', 'Nhiệm vụ ngày.', 16450, 15450, 'Bắc'),
     ('tongkim', 'Nhà Tống Kim',
      'Báo danh Tống Kim + đổi thưởng ở shop Quan Binh. Đánh 10:50 / 12:50 / 16:50 / 22:00.',
-     7550, 8550, 'Nam'),
+     15550, 16550, 'Nam'),
     ('santap', 'Sân tập',
-     'Võ sư + cọc gỗ, bao cát, mộc nhân để luyện tay.', 8450, 8550, 'Nam'),
+     'Võ sư + cọc gỗ, bao cát, mộc nhân để luyện tay.', 16450, 16550, 'Nam'),
     ('muaban', 'Khu mua bán',
-     'Shop chung: bán đồ trắng, thuốc; mua lại đồ rác.', 8850, 7560, 'Đông'),
+     'Shop chung: bán đồ trắng, thuốc; mua lại đồ rác.', 16850, 15560, 'Đông'),
     ('loiDai', 'Nhà lôi đài',
      'Đăng ký tỷ võ 1v1 + lôi đài party 3v3 (thứ Bảy 20:00). Sân đấu: quảng trường đá giữa thành.',
-     8850, 7880, 'Đông'),
-    ('thoren', 'Thợ rèn', 'Rèn và sửa đồ.', 8850, 8200, 'Đông'),
-    ('thany', 'Ngô thần y', 'Hiệu thuốc: mua thuốc hồi máu.', 8850, 8480, 'Đông'),
+     16850, 15880, 'Đông'),
+    ('thoren', 'Thợ rèn', 'Rèn và sửa đồ.', 16850, 16200, 'Đông'),
+    ('thany', 'Ngô thần y', 'Hiệu thuốc: mua thuốc hồi máu.', 16850, 16480, 'Đông'),
     ('bangphai', 'Nhà bang phái',
      'Sảnh phái: Côn Lôn, Nga My, Ngũ Độc, Thiên Nhẫn, Thiên Vương, Thiếu Lâm, Võ Đang, Thúy Yên, Đường Môn, Cái Bang.',
-     7150, 7560, 'Tây'),
+     15150, 15560, 'Tây'),
     ('banghoi', 'Nhà bang hội', 'Sảnh bang hội: lập bang, quản lý bang hội.',
-     7150, 7880, 'Tây'),
-    ('vuondao', 'Vườn đào', 'Vườn đào của Du Cửu Châu.', 7150, 8200, 'Tây'),
+     15150, 15880, 'Tây'),
+    ('vuondao', 'Vườn đào', 'Vườn đào của Du Cửu Châu.', 15150, 16200, 'Tây'),
     ('tuulau', 'Chủ tửu lâu', 'Tửu lâu: nghỉ chân, nghe chuyện giang hồ.',
-     7150, 8480, 'Tây'),
+     15150, 16480, 'Tây'),
 ]
 
 XA_PHU = [  # moi cong 1 nguoi, dung canh cong (ben trong tuong)
-    {'gate': 'N', 'x': 8300, 'y': 7380},
-    {'gate': 'S', 'x': 8300, 'y': 8620},
-    {'gate': 'W', 'x': 7030, 'y': 7700},
-    {'gate': 'E', 'x': 8970, 'y': 7700},
+    {'gate': 'N', 'x': 16300, 'y': 15380},
+    {'gate': 'S', 'x': 16300, 'y': 16620},
+    {'gate': 'W', 'x': 15030, 'y': 15700},
+    {'gate': 'E', 'x': 16970, 'y': 15700},
 ]
 
-NGU_CAT_CANDIDATES = [(6600, 8000), (6550, 7900), (6650, 8150)]
+NGU_CAT_CANDIDATES = [(14600, 16000), (14550, 15900), (14650, 16150)]
 
 
 def ring_of_level(level):
@@ -93,12 +93,14 @@ def main():
     tx0, ty0, tx1, ty1 = W['x0'], W['y0'], W['x1'], W['y1']
     hx0, hy0 = (tx1 - tx0) / 2.0, (ty1 - ty0) / 2.0
 
-    # 8 vong chu nhat dong tam: tu rect thanh mo rong deu ra ria map (8000).
+    # 8 vong chu nhat dong tam: ranh gioi x2 theo be rong so voi ban 16k
+    # (moi vong rong gap doi, dien tich gap 4) — lay nua rong vong o ban
+    # 16k (noi suy tu rect thanh ra ria 8000) roi nhan doi.
     rings = []
     prev = {'x0': tx0, 'y0': ty0, 'x1': tx1, 'y1': ty1}
     for k in range(1, 9):
-        hx = hx0 + (8000 - hx0) * k / 8.0
-        hy = hy0 + (8000 - hy0) * k / 8.0
+        hx = 2.0 * (hx0 + (8000 - hx0) * k / 8.0)
+        hy = 2.0 * (hy0 + (8000 - hy0) * k / 8.0)
         outer = {'x0': CX - hx, 'y0': CY - hy, 'x1': CX + hx, 'y1': CY + hy}
         lvl_min = (k - 1) * 125 + 1
         lvl_max = 999 if k == 8 else k * 125
@@ -140,8 +142,8 @@ def main():
         o, inn = rings[k]['outer'], rings[k]['inner']
         assert o['x0'] < inn['x0'] and o['y0'] < inn['y0'] \
             and o['x1'] > inn['x1'] and o['y1'] > inn['y1'], rings[k]
-    assert abs(rings[7]['outer']['x0']) < 0.01 and abs(rings[7]['outer']['x1'] - 16000) < 0.01
-    assert abs(rings[7]['outer']['y0']) < 0.01 and abs(rings[7]['outer']['y1'] - 16000) < 0.01
+    assert abs(rings[7]['outer']['x0']) < 0.01 and abs(rings[7]['outer']['x1'] - 32000) < 0.01
+    assert abs(rings[7]['outer']['y0']) < 0.01 and abs(rings[7]['outer']['y1'] - 32000) < 0.01
     # 2. Nha trong thanh, khong de len quang truong / duong cong / cong.
     gate_roads = [  # 4 doan duong da qua cong (nhu client.js stoneRoad)
         {'x0': CX - 210, 'y0': ty0 - 60, 'x1': CX + 210, 'y1': ty0 + 90 + 60},
@@ -163,7 +165,7 @@ def main():
         for gr in gate_roads:
             assert not overlap(r, gr), ('nha de duong cong', h['id'])
     # 3. Quang truong phu kin ao cu (tile 21-22 x ty13).
-    pond = {'x0': 7635.2, 'y0': 8145.9, 'x1': 7927.0, 'y1': 8437.8}
+    pond = {'x0': 15635.2, 'y0': 16145.9, 'x1': 15927.0, 'y1': 16437.8}
     assert PLAZA['x0'] <= pond['x0'] and PLAZA['y0'] <= pond['y0'] \
         and PLAZA['x1'] >= pond['x1'] and PLAZA['y1'] >= pond['y1']
     # 4. Xa phu trong thanh, canh cong (cach cong <= 500, khong de nha/duong).
@@ -178,7 +180,7 @@ def main():
             hr = {'x0': h['x'] - h['w'] / 2, 'x1': h['x'] + h['w'] / 2,
                   'y0': h['y'] - h['h'] / 2, 'y1': h['y'] + h['h'] / 2}
             assert not overlap(r, hr), ('xa phu de nha', xp)
-    # 5. Ngu Cat NGOAI tuong tay, tren truc cong tay (y=8000).
+    # 5. Ngu Cat NGOAI tuong tay, tren truc cong tay (y=16000).
     assert ngu_cat['x'] + HOUSE_W / 2 < tx0, ngu_cat
     assert abs(ngu_cat['y'] - CY) <= 200, ngu_cat
     # 6. Lau trong quang truong.

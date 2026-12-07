@@ -200,14 +200,14 @@ async function main() {
   const measureBefore = await ev('window.__gd0 ? JSON.stringify(window.__gd0.measure()) : "no"');
   const pixels = await ev(PROBE_PIXELS);
   const res = await ev(PROBE_RES);
-  // Ảnh chính: camera khóa đúng tâm thành (8000,8000) để thấy trọn quảng
+  // Ảnh chính: camera khóa đúng tâm thành (16000,16000) để thấy trọn quảng
   // trường + lầu + nhà 2 bên (không để người chơi spawn lệch làm lệch khung).
-  await ev('window.__gd0.goto(8000,8000)');
+  await ev('window.__gd0.goto(16000,16000)');
   await sleep(1000);
   const shotTown = await shot('thanh');
   // Ảnh tường thành: camera ở phía bắc thành để thấy tường + tháp canh
   // san sát + pháo trên mỗi tháp + cổng bắc (Huy 23:26 07/12/2026).
-  await ev('window.__gd0.goto(8000,7480)');
+  await ev('window.__gd0.goto(16000,15480)');
   await sleep(1000);
   const shotWall = await shot('tuong-bac');
 
@@ -290,9 +290,9 @@ async function main() {
           await sleep(1500);
           const p = await ev('window.__gd0 ? JSON.stringify(window.__gd0.player()) : "no"');
           try { telePos = JSON.parse(p); } catch (e) { telePos = null; }
-          // Vòng 1: x 6042–9958, y 6362–9638, NGOÀI thành (6905–9094 x 7270–8730).
-          const inV1 = telePos && telePos.x >= 6042 && telePos.x <= 9958 && telePos.y >= 6362 && telePos.y <= 9638;
-          const outTown = telePos && (telePos.x < 6905 || telePos.x > 9094 || telePos.y < 7270 || telePos.y > 8730);
+          // Vòng 1 (map 32k): x 12084–19916, y 12724–19276, NGOÀI thành (14905–17094 x 15270–16729).
+          const inV1 = telePos && telePos.x >= 12084 && telePos.x <= 19916 && telePos.y >= 12724 && telePos.y <= 19276;
+          const outTown = telePos && (telePos.x < 14905 || telePos.x > 17094 || telePos.y < 15270 || telePos.y > 16729);
           teleOk = !!(inV1 && outTown);
           check('Tele bac 50-99 toi Vong 1', teleOk, p);
           await closeDlg();

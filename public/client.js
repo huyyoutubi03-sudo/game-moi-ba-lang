@@ -24,7 +24,8 @@
   var serverOffset = 0;        // serverTime - Date.now()
   var lastTick = 0;
   var lastSnapT = 0;
-  var cam = { x: 8000, y: 8000, scale: 1.2 }; // tam map P1 (8000,8000); zoom mac dinh 1.2 ~ khung nhin 1600x750 don vi the gioi (gan nhu VL1), lan chuot zoom them
+  var CX = 16000, CY = 16000; // tam map + tam thanh (map 32k, Huy lenh 00:53 08/12/2026: map gap 4 lan, thanh giu nguyen co o tam)
+  var cam = { x: CX, y: CY, scale: 1.2 }; // tam map 32k (16000,16000); zoom mac dinh 1.2 ~ khung nhin 1600x750 don vi the gioi (gan nhu VL1), lan chuot zoom them
   var camLock = false; // chi dung cho hook do CDP (__gd0.goto): khoa camera theo
   // nguoi choi de probe bam dung vung (mac dinh false, game choi binh thuong
   // khong anh huong — camera van theo nguoi choi nhu cu).
@@ -430,10 +431,10 @@
     var s = cam.scale;
     function X(x) { return x * s + (canvas.width / 2 - cam.x * s); }
     function Y(y) { return y * s + (canvas.height / 2 - cam.y * s); }
-    var gx = [8000, 8000, W.x0, W.x1]; // cổng N, S, W, E
-    var gy = [W.y0, W.y1, 8000, 8000];
+    var gx = [CX, CX, W.x0, W.x1]; // cổng N, S, W, E
+    var gy = [W.y0, W.y1, CY, CY];
     var gim = loadImg(W.gateImg);
-    var t = W.thick, g = W.gate / 2, cx = 8000;
+    var t = W.thick, g = W.gate / 2, cx = CX;
     // Đường đá lát qua cổng (chỉ bienkinh): nền mạch tối + từng viên đá
     // lệch tông (hash xác định theo vị trí nên không nhấp nháy giữa các
     // frame), khớp đường đá trong tiles — thay mảng xám phẳng #9a9a8a.
@@ -469,8 +470,8 @@
     var segs = [
       [W.x0, W.y0, cx - g - W.x0, t], [cx + g, W.y0, W.x1 - cx - g, t],
       [W.x0, W.y1 - t, cx - g - W.x0, t], [cx + g, W.y1 - t, W.x1 - cx - g, t],
-      [W.x0, W.y0, t, 8000 - g - W.y0], [W.x0, 8000 + g, t, W.y1 - 8000 - g],
-      [W.x1 - t, W.y0, t, 8000 - g - W.y0], [W.x1 - t, 8000 + g, t, W.y1 - 8000 - g],
+      [W.x0, W.y0, t, CY - g - W.y0], [W.x0, CY + g, t, W.y1 - CY - g],
+      [W.x1 - t, W.y0, t, CY - g - W.y0], [W.x1 - t, CY + g, t, W.y1 - CY - g],
     ];
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     for (var si = 0; si < segs.length; si++) {
@@ -524,8 +525,8 @@
     // Đường đá qua cổng (vẽ trước cổng nhà để cổng đè lên trên).
     stoneRoad(cx - g, W.y0 - 60, W.gate, t + 120, 0);
     stoneRoad(cx - g, W.y1 - t - 60, W.gate, t + 120, 1);
-    stoneRoad(W.x0 - 60, 8000 - g, t + 120, W.gate, 2);
-    stoneRoad(W.x1 - t - 60, 8000 - g, t + 120, W.gate, 3);
+    stoneRoad(W.x0 - 60, CY - g, t + 120, W.gate, 2);
+    stoneRoad(W.x1 - t - 60, CY - g, t + 120, W.gate, 3);
     // Cổng nhà (ảnh thật) — vẽ sau đường đá.
     for (var gi = 0; gi < 4; gi++) {
       drawImgIfReady(gim, X(gx[gi] - W.gateW / 2), Y(gy[gi] - W.gateH + 20),
@@ -557,7 +558,7 @@
     var s = cam.scale;
     function X(x) { return x * s + (canvas.width / 2 - cam.x * s); }
     function Y(y) { return y * s + (canvas.height / 2 - cam.y * s); }
-    var t = W.thick, g = W.gate / 2, cx = 8000;
+    var t = W.thick, g = W.gate / 2, cx = CX;
     var pal = M.wallColor;
     // Lát đá (mẫu viên 46x34 so le như stoneRoad cũ — khớp đường đá trong
     // tiles, không dùng mảng phẳng): đường qua cổng + 4 lối ra lầu.
@@ -614,7 +615,7 @@
         (R.outer.x1 - R.outer.x0) * s, (R.outer.y1 - R.outer.y0) * s);
       ctx.fillStyle = 'rgba(230,237,243,0.55)';
       ctx.fillText('Vòng ' + R.id + ' · quái ' + R.lvlMin + '–' + R.lvlMax,
-        X(8000), Y(R.outer.y0) + 18);
+        X(CX), Y(R.outer.y0) + 18);
     }
     // 2. Quảng trường đá (phủ kín ao cũ tile 21-22 x ty13) — KHÔNG hồ nước.
     if (!plazaCv) {
@@ -660,14 +661,14 @@
     // 3. Đường đá qua 4 cổng (420 rộng, khớp ô cổng vuông).
     stoneFill(cx - g, W.y0 - 60, W.gate, t + 120, 0);
     stoneFill(cx - g, W.y1 - t - 60, W.gate, t + 120, 1);
-    stoneFill(W.x0 - 60, 8000 - g, t + 120, W.gate, 2);
-    stoneFill(W.x1 - t - 60, 8000 - g, t + 120, W.gate, 3);
+    stoneFill(W.x0 - 60, CY - g, t + 120, W.gate, 2);
+    stoneFill(W.x1 - t - 60, CY - g, t + 120, W.gate, 3);
     // 4. Tường đá xám: bóng + dải (mạch + mép sáng + răng tường).
     var segs = [
       [W.x0, W.y0, cx - g - W.x0, t], [cx + g, W.y0, W.x1 - cx - g, t],
       [W.x0, W.y1 - t, cx - g - W.x0, t], [cx + g, W.y1 - t, W.x1 - cx - g, t],
-      [W.x0, W.y0, t, 8000 - g - W.y0], [W.x0, 8000 + g, t, W.y1 - 8000 - g],
-      [W.x1 - t, W.y0, t, 8000 - g - W.y0], [W.x1 - t, 8000 + g, t, W.y1 - 8000 - g],
+      [W.x0, W.y0, t, CY - g - W.y0], [W.x0, CY + g, t, W.y1 - CY - g],
+      [W.x1 - t, W.y0, t, CY - g - W.y0], [W.x1 - t, CY + g, t, W.y1 - CY - g],
     ];
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     for (var si = 0; si < segs.length; si++) {
@@ -717,8 +718,8 @@
     }
     // 5. Cổng vuông: ảnh cổng thật o/182.png vẽ vuông (gateW = gateH).
     var gim = loadImg(M.gate.img);
-    var gx = [8000, 8000, W.x0, W.x1];
-    var gy = [W.y0, W.y1, 8000, 8000];
+    var gx = [CX, CX, W.x0, W.x1];
+    var gy = [W.y0, W.y1, CY, CY];
     for (var gi = 0; gi < 4; gi++) {
       drawImgIfReady(gim, X(gx[gi] - M.gate.imgSize / 2), Y(gy[gi] - M.gate.imgSize + 20),
         M.gate.imgSize * s, M.gate.imgSize * s);
@@ -772,7 +773,7 @@
     function addWallTowers(fixed, isHoriz, d, perSeg) {
       var segs = isHoriz ?
         [[W.x0, cx - g], [cx + g, W.x1]] :
-        [[W.y0, 8000 - g], [8000 + g, W.y1]];
+        [[W.y0, CY - g], [CY + g, W.y1]];
       for (var si2 = 0; si2 < 2; si2++) {
         var a = segs[si2][0] + 110, b = segs[si2][1] - 110;
         for (fx = 1; fx <= perSeg; fx++) {
@@ -1013,12 +1014,12 @@
       ctx.fillStyle = 'rgba(230,237,243,0.85)';
       ctx.font = 'bold 15px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Ba Lăng', X(8000), Y(7450));
+      ctx.fillText('Ba Lăng', X(CX), Y(CY - 550));
     } else if (mapFailed) {
       ctx.fillStyle = 'rgba(230,237,243,0.7)';
       ctx.font = '13px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('không tải được map.json', X(8000), Y(8000));
+      ctx.fillText('không tải được map.json', X(CX), Y(CY));
     }
 
     // Thực thể: hình người / hình quái vẽ bằng khối đơn giản (TẠM — chưa phải
@@ -1209,11 +1210,11 @@
       }
       return 'Ngoài đảo';
     }
-    var dx = x - 8000, dy = y - 8000, r = Math.sqrt(dx * dx + dy * dy);
+    var dx = x - CX, dy = y - CY, r = Math.sqrt(dx * dx + dy * dy);
     if (r <= 1500) return 'Ba Lăng Huyện';
-    if (r <= 3500) return 'Đồng Cỏ Xanh';
-    if (r <= 5500) return 'Rừng Sương Mù';
-    if (r <= 7500) return 'Núi Đá Đen';
+    if (r <= 7000) return 'Đồng Cỏ Xanh';
+    if (r <= 11000) return 'Rừng Sương Mù';
+    if (r <= 15000) return 'Núi Đá Đen';
     return 'Vực Hắc Ám';
   }
   function toggleMeasure() {
@@ -1281,7 +1282,7 @@
     fps: function () { return { fps: +fpsEMA.toFixed(1), frameMs: +frameMsEMA.toFixed(1), err: errCount }; },
     // Hook kiểm demo thành mới (không phải cheat): dời camera, liệt kê
     // vùng bấm được, bấm chuột thật tại tọa độ màn hình.
-    goto: function (x, y) { cam.x = +x || 8000; cam.y = +y || 8000; camLock = true; },
+    goto: function (x, y) { cam.x = +x || CX; cam.y = +y || CY; camLock = true; },
     unlockCam: function () { camLock = false; return true; },
     zones: function () {
       if (!thanhMoi || !mapData || !mapData.thanhMoi) return { thanhMoi: false };

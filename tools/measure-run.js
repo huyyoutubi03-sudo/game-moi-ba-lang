@@ -122,9 +122,9 @@ renderTimer = setInterval(function () {
 function sendMove() {
   if (!ws || ws.readyState !== WebSocket.OPEN || myId === null) return;
   var ang = Math.random() * Math.PI * 2;
-  var r = 1500 + Math.random() * 9500; // quanh tam (8000,8000), toi V4
-  var x = Math.max(0, Math.min(16000, 8000 + Math.cos(ang) * r));
-  var y = Math.max(0, Math.min(16000, 8000 + Math.sin(ang) * r));
+  var r = 1500 + Math.random() * 20500; // quanh tam (16000,16000), toi ria map (V8)
+  var x = Math.max(0, Math.min(32000, 16000 + Math.cos(ang) * r));
+  var y = Math.max(0, Math.min(32000, 16000 + Math.sin(ang) * r));
   ws.send(JSON.stringify({ type: 'moveto', x: Math.round(x), y: Math.round(y) }));
 }
 moveTimer = setInterval(sendMove, 15000);

@@ -3,10 +3,13 @@
  *  - FPS/frameMs + số đo measure từ window.__gd0 (TRƯỚC khi tele)
  *  - Mẫu pixel canvas: % pixel đúng màu fallback #5d7a52, số màu khác nhau
  *  - performance resource entries: số lần fetch ảnh, URL fetch lặp
- *  - __gd0.mobs(): tổng 1024 (960 quái + 64 boss), mỗi vòng 120 quái + 8 boss
+ *  - /health: 3934 thực thể (3840 quái 480/vòng + 64 boss + 30 bot + 1 người);
+ *    __gd0.mobs(): chỉ quái/boss TRONG TẦM NHÌN (interest 2600) — V1 ≥100,
+ *    các vòng khác 0 (V2+ xa hơn 2600 từ tâm thành)
  *  - __gd0.rings(): 8 vòng, cấp 1–125 … 876–999; mobDataLoaded() = true
  *  - Hồi quy demo thành: zones() (12 nhà, 4 Xa phu, 8 vòng, 20 bậc, Ngự Cát)
- *  - Tele Xa phu cổng tây bậc 50–99 -> rơi đúng Vòng 1
+ *  - Tele Xa phu cổng tây bậc 50–99 -> rơi đúng Vòng 1 (2 lần, đo thời gian
+ *    tới: phải <2s sau tối ưu delta+interest)
  *  - Ảnh chụp góc nhìn người chơi: thành, V1, V3, V6, V8 (rìa biển), sau tele
  * Dùng: node tools/cdp-probe-map.js [--seconds 60]
  *        [--url https://game-moi-ba-lang.onrender.com/?thanh=moi]
@@ -160,7 +163,7 @@ async function main() {
   } catch (e) { console.log('[probe] addScript/navigate: ' + e.message); }
 
   async function ev(expr) {
-    const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true });
+    const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) return { error: (r.exceptionDetails.exception || {}).description || r.exceptionDetails.text };
     return r.result ? r.result.value : undefined;
   }
@@ -217,21 +220,31 @@ async function main() {
     check('rings ten V1 Dong Co Xanh / V8 Vuc Hac Am', rl[0].name === 'Đồng Cỏ Xanh' && rl[7].name === 'Vực Hắc Ám',
       rl[0].name + ' / ' + rl[7].name);
   }
+  // So tong chinh xac lay tu /health (may chu); __gd0.mobs() chi dem quai
+  // TRONG TAM NHIN (interest 2600 quanh nguoi choi) — dung kiem interest.
+  const health = await ev('fetch("/health").then(function(r){ return r.json(); }).then(JSON.stringify)');
+  let hj = null;
+  try { hj = JSON.parse(health); } catch (e) {}
+  check('/health 3934 thuc the (3840 quai + 64 boss + 30 bot)', hj && hj.entities >= 3934, health && String(health).slice(0, 200));
+  if (hj && hj.rings) {
+    let okRings = true, detail = [];
+    for (let i = 0; i < 8; i++) {
+      const b = hj.rings[i];
+      detail.push('V' + (i + 1) + ':' + (b ? b.mobs + '/' + b.bosses : '?'));
+      if (!b || b.mobs !== 480 || b.bosses !== 8) okRings = false;
+    }
+    check('/health rings 480 quai + 8 boss moi vong', okRings, detail.join(' '));
+  }
   const mobs = await ev('window.__gd0 ? JSON.stringify(window.__gd0.mobs()) : "no"');
   let mo = null;
   try { mo = JSON.parse(mobs); } catch (e) {}
-  check('mobs total 1024 (960 quai + 64 boss)', mo && mo.total === 1024 && mo.bosses === 64, mobs && mobs.slice(0, 300));
-  // Luu y: byRing[].mobs dem ca boss (kind='mob' gom boss) nen moi vong la
-  // 128 = 120 quai thuong + 8 boss; truong bosses rieng dem 8 boss.
-  if (mo && mo.byRing) {
-    let okRings = true, detail = [];
-    for (let i = 1; i <= 8; i++) {
-      const b = mo.byRing[i];
-      detail.push('V' + i + ':' + (b ? b.mobs + '/' + b.bosses : '?'));
-      if (!b || b.mobs !== 128 || b.bosses !== 8) okRings = false;
-    }
-    check('mobs moi vong 128 (120 quai + 8 boss)', okRings, detail.join(' '));
-  }
+  // Luu y: byRing[].mobs dem ca boss (kind='mob' gom boss). Nguoi choi dung
+  // o thanh (tam 16000): interest 2600 chi thay V1 (V2 gan nhat cach tam
+  // 3276); V1 thay ~180 con (480 quai tren vanh 48 trieu dv2, trong vong
+  // tron 2600 tru thanh ~18 trieu dv2) — lay nguong rong >=100.
+  check('mobs trong tam nhin: V1 >=100, V2-V8 = 0', mo && mo.byRing && mo.byRing[1] && mo.byRing[1].mobs >= 100 && mo.byRing[1].mobs <= 488 &&
+    [2, 3, 4, 5, 6, 7, 8].every(function (k) { return !mo.byRing[k] || mo.byRing[k].mobs === 0; }),
+    mobs && mobs.slice(0, 300));
 
   // --- Hồi quy demo thành: zones ---
   const zones = await ev('window.__gd0 ? JSON.stringify(window.__gd0.zones()) : "no"');
@@ -252,51 +265,66 @@ async function main() {
     await sleep(1500);
     shots[name] = await shot(name);
   }
-  await gotoShot(8000, 8000, 'thanh');
-  await gotoShot(9300, 9400, 'v1');
-  await gotoShot(4700, 6000, 'v3');
-  await gotoShot(2000, 8000, 'v6');
-  await gotoShot(800, 800, 'v8');
+  await gotoShot(16000, 16000, 'thanh');
+  await gotoShot(18600, 18800, 'v1');
+  await gotoShot(9400, 12000, 'v3');
+  await gotoShot(4000, 16000, 'v6');
+  await gotoShot(1600, 1600, 'v8');
 
-  // --- Tele Xa phu cổng tây bậc 50–99 -> Vòng 1 ---
-  let teleOk = false;
+  // --- Tele Xa phu cổng tây bậc 50–99 -> Vòng 1 (map 32k, 2 lan) ---
+  // V1 moi: x[12084,19916] y[12724,19276]; thanh moi: x[14905,17094] y[15270,16729].
+  // Sau toi uu delta+interest, tele phai toi trong <2s (truoc day tre 5-15s
+  // do snapshot 3,6 MB/s lam nghe duong len) — do thoi gian toi bang poll 1s.
+  const V1R = { x0: 12084, x1: 19916, y0: 12724, y1: 19276 };
+  const TOWNR = { x0: 14905, x1: 17094, y0: 15270, y1: 16729 };
+  function inV1OutTown(tp) {
+    if (!tp) return false;
+    return tp.x >= V1R.x0 && tp.x <= V1R.x1 && tp.y >= V1R.y0 && tp.y <= V1R.y1 &&
+      (tp.x < TOWNR.x0 || tp.x > TOWNR.x1 || tp.y < TOWNR.y0 || tp.y > TOWNR.y1);
+  }
   async function closeDlg() {
     await ev('(function(){ var b = document.getElementById("dlgClose"); if (b) b.click(); return true; })()');
     await sleep(300);
   }
+  async function teleOnce(xpW) {
+    await ev('window.__gd0.goto(' + xpW.x + ',' + xpW.y + ')');
+    await sleep(800);
+    await ev('(function(){ var c = document.getElementById("game"); var r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent("click", {clientX: r.left + r.width/2, clientY: r.top + r.height/2, bubbles: true})); return true; })()');
+    await sleep(600);
+    const d = await ev('window.__gd0 ? JSON.stringify(window.__gd0.dlg()) : "no"');
+    let dlg = null;
+    try { dlg = JSON.parse(d); } catch (e) {}
+    if (!dlg || !/^Xa phu/.test(dlg.title || '')) {
+      return { ok: false, waitS: null, pos: null, dlgTitle: dlg ? dlg.title : String(d).slice(0, 80) };
+    }
+    await ev('(function(){ var b = document.querySelector("#xaBands button[data-band=\\"1\\"]"); if (b) b.click(); return true; })()');
+    let p = '"no"', waitS = null;
+    for (let w = 0; w < 12; w++) {
+      await sleep(1000);
+      p = await ev('window.__gd0 ? JSON.stringify(window.__gd0.player()) : "no"');
+      let tp = null;
+      try { tp = JSON.parse(p); } catch (e) {}
+      if (inV1OutTown(tp)) { waitS = w + 1; break; }
+    }
+    let telePos = null;
+    try { telePos = JSON.parse(p); } catch (e) {}
+    await closeDlg();
+    return { ok: inV1OutTown(telePos), waitS: waitS, pos: telePos, dlgTitle: dlg.title };
+  }
+  let teleOk = false, teleWaits = [];
   if (z && z.thanhMoi) {
     const xpW = z.xaPhu.find(p => p.gate === 'W');
     if (xpW) {
-      await ev('window.__gd0.goto(' + xpW.x + ',' + xpW.y + ')');
-      await sleep(800);
-      await ev('(function(){ var c = document.getElementById("game"); var r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent("click", {clientX: r.left + r.width/2, clientY: r.top + r.height/2, bubbles: true})); return true; })()');
-      await sleep(600);
-      const d = await ev('window.__gd0 ? JSON.stringify(window.__gd0.dlg()) : "no"');
-      let dlg = null;
-      try { dlg = JSON.parse(d); } catch (e) {}
-      check('Xa phu cong tay mo danh sach', dlg && /^Xa phu/.test(dlg.title || ''), dlg ? dlg.title : String(d).slice(0, 80));
-      if (dlg && /^Xa phu/.test(dlg.title || '')) {
-        await ev('(function(){ var b = document.querySelector("#xaBands button[data-band=\\"1\\"]"); if (b) b.click(); return true; })()');
-        // Tin gui len qua duong headless co the tre ~4s (snapshot 3,7 MB/s
-        // lam nghe duong len) nen doi toi da 12s, lay mau moi giay.
-        let p = '"no"';
-        for (let w = 0; w < 12; w++) {
-          await sleep(1000);
-          p = await ev('window.__gd0 ? JSON.stringify(window.__gd0.player()) : "no"');
-          let tp = null;
-          try { tp = JSON.parse(p); } catch (e) {}
-          const inV1 = tp && tp.x >= 6042 && tp.x <= 9958 && tp.y >= 6362 && tp.y <= 9638;
-          const outTown = tp && (tp.x < 6905 || tp.x > 9094 || tp.y < 7270 || tp.y > 8730);
-          if (inV1 && outTown) break;
-        }
-        let telePos = null;
-        try { telePos = JSON.parse(p); } catch (e) {}
-        const inV1 = telePos && telePos.x >= 6042 && telePos.x <= 9958 && telePos.y >= 6362 && telePos.y <= 9638;
-        const outTown = telePos && (telePos.x < 6905 || telePos.x > 9094 || telePos.y < 7270 || telePos.y > 8730);
-        teleOk = !!(inV1 && outTown);
-        check('Tele bac 50-99 toi Vong 1', teleOk, p);
-        await closeDlg();
-      }
+      const t1 = await teleOnce(xpW);
+      check('Xa phu cong tay mo danh sach (lan 1)', /^Xa phu/.test(t1.dlgTitle || ''), t1.dlgTitle);
+      check('Tele lan 1 bac 50-99 toi Vong 1', t1.ok, JSON.stringify(t1.pos) + ' sau ' + t1.waitS + 's');
+      if (t1.waitS != null) teleWaits.push(t1.waitS);
+      const t2 = await teleOnce(xpW);
+      check('Xa phu cong tay mo danh sach (lan 2)', /^Xa phu/.test(t2.dlgTitle || ''), t2.dlgTitle);
+      check('Tele lan 2 bac 50-99 toi Vong 1', t2.ok, JSON.stringify(t2.pos) + ' sau ' + t2.waitS + 's');
+      if (t2.waitS != null) teleWaits.push(t2.waitS);
+      teleOk = t1.ok && t2.ok;
+      check('Tele toi trong <2s (ca 2 lan)', teleWaits.length === 2 && teleWaits.every(function (w) { return w <= 2; }), 'cho: ' + teleWaits.join('s, ') + 's');
     }
   }
   const measureAfter = await ev('window.__gd0 ? JSON.stringify(window.__gd0.measure()) : "no"');

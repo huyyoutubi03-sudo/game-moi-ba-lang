@@ -1,0 +1,18 @@
+{
+  "tool": "measure-bw.js/1",
+  "seconds": 30,
+  "url": "ws://localhost:8080",
+  "finishedAt": "2026-12-07T18:22:24.626Z",
+  "snaps": 595,
+  "bytesTotal": 8425959,
+  "kbPerSnap": 13.83,
+  "kbPerSec": 274.13,
+  "mbPerSec": 0.268,
+  "entsPerSnapAvg": 80.9,
+  "entsPerSnapMin": 22,
+  "entsPerSnapMax": 163,
+  "fullSnaps": 31,
+  "deltaSnaps": 564,
+  "legacySnaps": 0,
+  "removedTotal": 200
+}

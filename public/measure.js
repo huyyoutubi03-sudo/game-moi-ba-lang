@@ -76,6 +76,7 @@
     this.datGap = DAT_TIME_S * this.maxSpeed;
     this.onEvent = typeof opts.onEvent === 'function' ? opts.onEvent : null; // hook chẩn đoán (không đổi số đo)
     this.snaps = [];          // [{t, tick, ents: Map(id -> ent)}]
+    this.live = null;         // live map ben cho merge delta (server 08/12/2026)
     this.rows = new Map();    // id -> trạng thái dòng của thực thể
     this.prevRt = null;       // render time khung trước
     this.prevWall = null;     // wall time khung trước
@@ -115,14 +116,31 @@
   };
 
   // Ghi 1 snapshot từ máy chủ: {t, tick, entities:[{id,name,kind,x,y,vx,vy,state,hp,seg,ring}]}
+  // Snapshot DELTA + INTEREST (server 08/12/2026): ban full (full !== false)
+  // thay toan bo live map; ban delta (full === false) chi gui thuc the doi
+  // + danh sach `removed` (roi khoi tam nhin / bi xoa) — merge vao live map
+  // ben. Ban cu khong co field `full` duoc coi la full (tuong thich nguoc).
+  // Luu BAN SAO cua live map vao bo dem de merge sau khong lam doi cac
+  // snapshot da luu (noi suy doc tu bo dem).
   GD0Measure.prototype.recordSnapshot = function (snap) {
     if (this.startedAt === null) this.startedAt = snap.t;
-    var ents = new Map();
-    for (var i = 0; i < snap.entities.length; i++) {
-      var e = snap.entities[i];
-      ents.set(e.id, e);
+    var ents;
+    if (snap.full === false && this.live) {
+      ents = this.live;
+      for (var i = 0; i < snap.entities.length; i++) {
+        ents.set(snap.entities[i].id, snap.entities[i]);
+      }
+      if (snap.removed) {
+        for (var j = 0; j < snap.removed.length; j++) ents.delete(snap.removed[j]);
+      }
+    } else {
+      ents = new Map();
+      for (var k = 0; k < snap.entities.length; k++) {
+        ents.set(snap.entities[k].id, snap.entities[k]);
+      }
+      this.live = ents;
     }
-    this.snaps.push({ t: snap.t, tick: snap.tick, ents: ents });
+    this.snaps.push({ t: snap.t, tick: snap.tick, ents: new Map(ents) });
     if (this.snaps.length > SNAP_BUF) this.snaps.splice(0, this.snaps.length - SNAP_BUF);
     // Mất tick snapshot (tick nhảy > 2) = reset toàn cục (bảng khóa §2 iii).
     if (this.lastTick !== null && snap.tick - this.lastTick > 2) this.resetAt = snap.t;
@@ -249,8 +267,12 @@
         segDur = 0.05; segLen = 0;
       } else {
         // Epoch đoạn đổi (spawn/respawn) hoặc thực thể mới thấy: chen.
+        // segKey phải duy nhất theo LẦN XUẤT HIỆN (thêm thời điểm snapshot):
+        // nếu chỉ dùng seg thì lần rời interest (chen) và lần quay lại (chen)
+        // có cùng segKey, đoạn không đổi → chenAt không được làm mới và
+        // lần quay lại bị phân loại sai thành 'v' (snap giả).
         var ee = e1 || e0;
-        segKey = (ee.seg || 0) + ':chen:' + (ee.seg || 0);
+        segKey = (ee.seg || 0) + ':chen:' + (ee.seg || 0) + ':' + (e1 ? s1.t : s0.t);
         k = 0;
         px = ee.x; py = ee.y;
         segDur = 0.05; segLen = 0;
@@ -285,7 +307,12 @@
         lvl: e.lvl, boss: e.boss, mobType: e.mobType });
 
       // disp + chuỗi yên lặng + phân loại.
-      if (rs.prevX === null) {
+      // chen (thực thể mới thấy / đổi đoạn: quay lại sau khi rời interest,
+      // respawn, teleport có chủ đích) KHÔNG đo disp: không có vị trí render
+      // trước đó có ý nghĩa để so sánh — đo disp với vị trí cũ đã lỗi thời
+      // sẽ đếm lần xuất hiện lại đúng vị trí thật thành snap giả.
+      // (Tương tự thực thể thấy lần đầu: prevX === null.)
+      if (rs.prevX === null || chenNow) {
         rs.prevX = px; rs.prevY = py; rs.segKey = segKey; rs.prevK = k;
         rs.prevPinned = (k === null);
         return;
@@ -310,6 +337,19 @@
       if (disp > SNAP_MIN) {
         // Snap (lớp vi): đếm riêng, không vào mẫu số cổng.
         var cs = self._classify(f);
+        if (self.onEvent) {
+          self.onEvent({ type: 'snap', id: id, kind: kind, rt: rt,
+            disp: +disp.toFixed(2), cls: cs.cls,
+            chen: !!cs.preds.chen, reset: !!cs.preds.reset,
+            segMoi: segMoi, shift: shift,
+            k: (k === null ? null : +k.toFixed(3)),
+            prevK: (rs.prevK === null ? null : +rs.prevK.toFixed(3)),
+            segDur: +segDur.toFixed(3), dtRow: (dtRow === null ? null : +dtRow.toFixed(3)),
+            hasE0: !!e0, hasE1: !!e1, segEq: !!(e0 && e1 && e0.seg === e1.seg),
+            starved: !!br.starved,
+            px: +px.toFixed(1), py: +py.toFixed(1),
+            prevX: +rs.prevX.toFixed(1), prevY: +rs.prevY.toFixed(1) });
+        }
         st.snap++; pk.snap++; if (gate) st.snapGate++;
         for (var ck in cs.preds) if (cs.preds[ck]) { st.indep[ck]++; if (gate) st.indepGate[ck]++; }
         rs.quietRun = 0;

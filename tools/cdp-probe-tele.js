@@ -108,11 +108,24 @@ async function main() {
   console.log('nut bac:', await ev('(function(){ var bs = document.querySelectorAll("#xaBands button[data-band]"); var out = []; bs.forEach(function(b){ out.push(b.getAttribute("data-band") + (b.disabled ? ":khoa" : ":mo")); }); return JSON.stringify(out); })()'));
   // Bam bac 1 (50-99).
   console.log('bam bac 1 ->', await ev('(function(){ var b = document.querySelector("#xaBands button[data-band=\\"1\\"]"); if (!b) return "KHONG-THAY-NUT"; b.click(); return "clicked disabled=" + b.disabled; })()'));
-  for (let i = 0; i < 6; i++) {
+  // Map 32k: V1 x[12084,19916] y[12724,19276]; thanh x[14905,17094] y[15270,16729].
+  // Do thoi gian toi V1 (muc tieu <2s sau toi uu delta+interest).
+  let arrivedAt = null;
+  for (let i = 0; i < 8; i++) {
     await sleep(500);
-    console.log('t+' + ((i + 1) * 0.5) + 's player:', await ev('window.__gd0 ? JSON.stringify(window.__gd0.player()) : "no"'),
+    const pp = await ev('window.__gd0 ? JSON.stringify(window.__gd0.player()) : "no"');
+    console.log('t+' + ((i + 1) * 0.5) + 's player:', pp,
       '| dlg:', await ev('window.__gd0 ? JSON.stringify(window.__gd0.dlg()) : "no"'));
+    if (arrivedAt === null) {
+      try {
+        const tp = JSON.parse(pp);
+        const inV1 = tp && tp.x >= 12084 && tp.x <= 19916 && tp.y >= 12724 && tp.y <= 19276;
+        const outTown = tp && (tp.x < 14905 || tp.x > 17094 || tp.y < 15270 || tp.y > 16729);
+        if (inV1 && outTown) arrivedAt = (i + 1) * 0.5;
+      } catch (e) {}
+    }
   }
+  console.log('TELE: ' + (arrivedAt === null ? 'KHONG toi V1 trong 4s' : ('toi V1 sau ' + arrivedAt + 's' + (arrivedAt <= 2 ? ' (<2s DAT)' : ' (>2s CHAM)'))));
   console.log('console errors:', JSON.stringify(errors));
   try { cdp.close(); } catch (e) {}
   try { chrome.kill('SIGKILL'); } catch (e) {}

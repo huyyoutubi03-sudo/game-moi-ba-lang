@@ -1,8 +1,15 @@
 // Kiem GM local (PORT 8080, GM_CODE=test-code) — chay 1 lan, in PASS/FAIL tung muc.
+// Map 32k (08/12/2026): 3840 quai (480/vong) + 64 boss + 30 bot = 3934 thuc the.
 const http = require('http');
 const WebSocket = require('ws');
+const fs = require('fs');
+const path = require('path');
 const BASE = 'http://127.0.0.1:8080';
 const CODE = 'test-code';
+// So quai/vong ky vong doc tu mob-data.json (nguon that), khong hardcode.
+const MOB_DATA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'mob-data.json'), 'utf8'));
+const EXP_MOBS = MOB_DATA.rings.map(r => r.mobs); // [480 x 8]
+const EXP_TOTAL = EXP_MOBS.reduce((a, b) => a + b, 0) + 64 + 30; // 3934
 let pass = 0, fail = 0;
 function check(name, ok, extra) {
   if (ok) { pass++; console.log('PASS ' + name + (extra ? ' — ' + extra : '')); }
@@ -26,9 +33,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   // 1. status
   let r = await gm('status');
-  check('status', r.status === 200 && r.json.ok && r.json.entities.total === 1054,
+  check('status', r.status === 200 && r.json.ok && r.json.entities.total === EXP_TOTAL,
     'total=' + (r.json.entities && r.json.entities.total) + ' bots=' + (r.json.entities && r.json.entities.bots) + ' mobs=' + (r.json.entities && r.json.entities.mobs) + ' bosses=' + (r.json.entities && r.json.entities.bosses));
-  check('status rings 120/8 moi vong', r.json.rings.every(x => x.mobs === 120 && x.bosses === 8), JSON.stringify(r.json.rings.map(x => x.mobs + '/' + x.bosses)));
+  check('status rings 480/8 moi vong', r.json.rings.every((x, i) => x.mobs === EXP_MOBS[i] && x.bosses === 8), JSON.stringify(r.json.rings.map(x => x.mobs + '/' + x.bosses)));
   // 2. 401
   let bad = await new Promise((resolve, reject) => {
     const body = JSON.stringify({ action: 'status' });
@@ -57,8 +64,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('spawn-mob ring1', r.json.ok && r.json.entity && r.json.entity.ring === 1 && r.json.entity.lvl >= 1 && r.json.entity.lvl <= 125,
     'id=' + mobId + ' ' + (r.json.entity && r.json.entity.name) + ' Lv.' + (r.json.entity && r.json.entity.lvl) + ' (' + (r.json.entity && r.json.entity.x) + ',' + (r.json.entity && r.json.entity.y) + ')');
   r = await gm('list-mobs', { ring: 1 });
-  // list-mobs tra ca quai thuong + boss: 121 quai (120 + 1 vua spawn) + 8 boss = 129
-  check('list-mobs ring1 = 129 (121 quai + 8 boss) sau spawn', r.json.ok && r.json.mobs.length === 129, 'n=' + (r.json.mobs && r.json.mobs.length));
+  // list-mobs tra ca quai thuong + boss: 481 quai (480 + 1 vua spawn) + 8 boss = 489
+  check('list-mobs ring1 = 489 (481 quai + 8 boss) sau spawn', r.json.ok && r.json.mobs.length === EXP_MOBS[0] + 9, 'n=' + (r.json.mobs && r.json.mobs.length));
   // 5. teleport bot
   r = await gm('list-bots');
   const bot = r.json.bots[0];
@@ -136,7 +143,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('log ghi du thao tac', r.json.entries.length >= 15 && ['spawn-mob', 'teleport-entity', 'bot-set', 'spawn-boss', 'boss-respawn', 'remove-entity', 'set-mob', 'player-heal', 'player-kick', 'event', 'clock'].every(a => acts.indexOf(a) >= 0), 'entries=' + r.json.entries.length);
   const h = await get('/health');
   const hj = JSON.parse(h.body);
-  check('/health gm:true + rings', hj.gm === true && hj.rings.length === 8 && hj.entities === 1054, 'entities=' + hj.entities);
+  check('/health gm:true + rings', hj.gm === true && hj.rings.length === 8 && hj.entities === EXP_TOTAL, 'entities=' + hj.entities);
   console.log('\nTONG: PASS ' + pass + ' / FAIL ' + fail);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('LOI SCRIPT', e); process.exit(2); });

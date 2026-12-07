@@ -11,13 +11,13 @@ Sources (read-only, never modified):
 Output: ~/workspace/game-moi-ba-lang/public/map53/ + public/map37/ + public/map.json
 
 Transform (no distortion, uniform scale):
-  - Outer: S_OUT = 16000/13056 = 1.2254902, tile 768 -> 941.176 new units.
-    17 cols fill width exactly; 10 rows = 9411.8 tall, centred vertically
-    (oy = 3294.1). Top/bottom bands mirror edge rows (old game's lotBien idea).
+  - Outer: S_OUT = 32000/13056 = 2.4509804, tile 768 -> 1882.353 new units.
+    17 cols fill width exactly; 10 rows = 18823.5 tall, centred vertically
+    (oy = 6588.2). Top/bottom bands mirror edge rows (old game's lotBien idea).
     Black column tx=16 mirrors tx=15. Black tiles are skipped (mini shows through).
   - Town: block tx16..30 x ty7..16 (15x10 tiles = 11520x7680 old px),
-    S_TOWN = 0.19 -> 2188.8 x 1459.2, centred at (8000,8000):
-    town rect x 6905..9094, y 7270..8729 (half-diagonal 1321 < V0 r1500).
+    S_TOWN = 0.19 -> 2188.8 x 1459.2, centred at (16000,16000):
+    town rect x 14905..17094, y 15270..16729 (half-diagonal 1321 < V0 r1500).
     Black tiles skipped (mini shows through).
   - Objects: same transforms; outer objects near top/bottom edges get
     mirrored copies into the bands. Line objects keep ax,ay,bx,by.
@@ -35,13 +35,13 @@ OUT = '/home/hatch/workspace/game-moi-ba-lang/public'
 TILE_PX = 512
 TILE_Q = 80
 
-S_OUT = 16000 / 13056
-OY_OUT = (16000 - 7680 * S_OUT) / 2.0
-TILE_OUT = 768 * S_OUT  # 941.176
+S_OUT = 32000 / 13056
+OY_OUT = (32000 - 7680 * S_OUT) / 2.0
+TILE_OUT = 768 * S_OUT  # 1882.353
 S_TOWN = 0.19
 TOWN_TX0, TOWN_TY0, TOWN_COLS, TOWN_ROWS = 16, 7, 15, 10
-TOWN_OX = 8000 - (TOWN_COLS * 768 * S_TOWN) / 2.0
-TOWN_OY = 8000 - (TOWN_ROWS * 768 * S_TOWN) / 2.0
+TOWN_OX = 16000 - (TOWN_COLS * 768 * S_TOWN) / 2.0
+TOWN_OY = 16000 - (TOWN_ROWS * 768 * S_TOWN) / 2.0
 print(f'S_OUT={S_OUT:.6f} OY_OUT={OY_OUT:.1f} TILE_OUT={TILE_OUT:.1f}')
 print(f'TOWN_OX={TOWN_OX:.1f} TOWN_OY={TOWN_OY:.1f} town rect '
       f'{TOWN_OX:.0f}..{TOWN_OX + TOWN_COLS * 768 * S_TOWN:.0f} x '
@@ -141,7 +141,7 @@ shutil.copyfile(os.path.join(SRC53, 'mini.jpg'), os.path.join(OUT, 'map53', 'min
 outer_objs, used53 = [], set()
 for o in o53['objs']:
     d = xform_obj(o, o53['imgs'], S_OUT, 0, OY_OUT)
-    if d['x'] < -600 or d['x'] > 16600 or d['y'] < -600 or d['y'] > 16600:
+    if d['x'] < -600 or d['x'] > 32600 or d['y'] < -600 or d['y'] > 32600:
         continue
     outer_objs.append(d)
     used53.add(o[0])
@@ -159,8 +159,8 @@ for d in list(outer_objs):
         if 0 <= my <= OY_OUT:
             outer_objs.append(m)
             mirrored += 1
-    elif d['y'] > (16000 - OY_OUT) - 1200:  # near bottom edge
-        b = 16000 - OY_OUT
+    elif d['y'] > (32000 - OY_OUT) - 1200:  # near bottom edge
+        b = 32000 - OY_OUT
         m = dict(d)
         my = 2 * b - d['y']
         m['y'] = my
@@ -168,7 +168,7 @@ for d in list(outer_objs):
         if 'by' in m:
             m['by'] = 2 * b - d['by']
         m['key'] = 2 * b - d['key']
-        if b <= my <= 16000:
+        if b <= my <= 32000:
             outer_objs.append(m)
             mirrored += 1
 n53, bytes53 = copy_used_pngs(SRC53, o53, used53, os.path.join(OUT, 'map53', 'o'))
@@ -217,7 +217,7 @@ manifest = {
     'outer': {'scale': S_OUT, 'ox': 0, 'oy': OY_OUT, 'tile': TILE_OUT,
               'cols': 17, 'rows': 10, 'dir': 'map53',
               'mini': 'map53/mini.jpg',
-              'miniRect': [0, OY_OUT, 16000, 7680 * S_OUT]},
+              'miniRect': [0, OY_OUT, 32000, 7680 * S_OUT]},
     'town': {'scale': S_TOWN, 'ox': TOWN_OX, 'oy': TOWN_OY,
              'tile': 768 * S_TOWN, 'tx0': TOWN_TX0, 'ty0': TOWN_TY0,
              'cols': TOWN_COLS, 'rows': TOWN_ROWS, 'dir': 'map37',

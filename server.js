@@ -14,7 +14,7 @@
  * - WS: cùng cổng 8080.
  * - Vòng/quái/boss: 8 vòng CHỮ NHẬT đồng tâm, đọc từ public/map.json
  *   (thanhMoi.rings: outer/inner + lvlMin/lvlMax) + public/mob-data.json
- *   (8 loại quái/vòng, 120 con/vòng, 64 boss, lịch hồi sinh theo giờ).
+ *   (8 loại quái/vòng, 480 con/vòng, 64 boss, lịch hồi sinh theo giờ).
  *   Đọc file thất bại -> giữ 4 vòng tròn + quái placeholder cũ để game
  *   vẫn chạy (log lỗi rõ lúc boot).
  * - Bảng quản trị: POST /gm/api (mã GM_CODE), GET /gm (admin/gm.html,
@@ -32,8 +32,8 @@ const WebSocket = require('ws');
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const TICK_MS = 50;                 // 20 Hz
 const TICK_S = TICK_MS / 1000;
-const MAP_SIZE = 16000;              // P1 (TONG-HOP-THIET-KE §2): 16000x16000, tam (8000,8000)
-const TOWN = { x: 8000, y: 8000, r: 1500 }; // V0 thanh Ba Lang, r<=1500 an toan
+const MAP_SIZE = 32000;              // Map gap 4 lan (Huy lenh 00:53 08/12/2026): 32000x32000, tam (16000,16000)
+const TOWN = { x: 16000, y: 16000, r: 1500 }; // V0 thanh Ba Lang, r<=1500 an toan (thanh giu nguyen co)
 const MAX_SPEED = 240;              // đơn vị/s (người chơi + bot)
 const ACCEL = 1200;                 // đơn vị/s^2
 const MOB_SPEED = 40;
@@ -84,13 +84,23 @@ try {
   console.error('[gd0] KHONG doc duoc map.json/mob-data.json (' + err.message + ') — ' +
     'giu 4 vong tron + quai placeholder cu de game van chay.');
   RINGS = [
-    { id: 1, rMin: 1500, rMax: 3500, name: 'Dong Co Xanh', shape: 'circle' },
-    { id: 2, rMin: 3500, rMax: 5500, name: 'Rung Suong Mu', shape: 'circle' },
-    { id: 3, rMin: 5500, rMax: 7500, name: 'Nui Da Den', shape: 'circle' },
-    { id: 4, rMin: 7500, rMax: 12000, name: 'Vuc Hac Am', shape: 'circle' },
+    { id: 1, rMin: 1500, rMax: 7000, name: 'Dong Co Xanh', shape: 'circle' },
+    { id: 2, rMin: 7000, rMax: 11000, name: 'Rung Suong Mu', shape: 'circle' },
+    { id: 3, rMin: 11000, rMax: 15000, name: 'Nui Da Den', shape: 'circle' },
+    { id: 4, rMin: 15000, rMax: 24000, name: 'Vuc Hac Am', shape: 'circle' },
   ];
 }
 var MOBS_PER_RING = DATA_OK ? (MOB_DATA.mobsPerRing || 120) : MOBS_PER_RING_FALLBACK;
+// So quai that moi vong lay tu mob-data.json (field `mobs` theo vong;
+// giu MOBS_PER_RING lam baseline V1 + fallback). Map 32k: 480/vong,
+// tong 3840 quai + 64 boss (Huy lenh 00:53 08/12/2026).
+function mobsForRing(ring) {
+  if (!DATA_OK || !MOB_DATA || !MOB_DATA.rings) return MOBS_PER_RING;
+  for (var i = 0; i < MOB_DATA.rings.length; i++) {
+    if (MOB_DATA.rings[i].id === ring.id) return MOB_DATA.rings[i].mobs || MOBS_PER_RING;
+  }
+  return MOBS_PER_RING;
+}
 var MOB_LEASH = DATA_OK ? (MOB_DATA.mobLeash || 300) : 300;
 var BOSS_LEASH = DATA_OK ? (MOB_DATA.bossLeash || 800) : 800;
 
@@ -188,7 +198,7 @@ function makeEntity(kind, name, x, y) {
   return e;
 }
 
-// ---- Quái: mỗi vòng 120 con, 8 loại/vòng, cấp trong [lvlMin, lvlMax] ----
+// ---- Quái: mỗi vòng 480 con, 8 loại/vòng, cấp trong [lvlMin, lvlMax] ----
 var ringSpawnCount = {}; // ringId -> số con đã spawn (type = types[i % 8])
 function mobDataForRing(ringId) {
   if (!DATA_OK) return null;
@@ -339,7 +349,8 @@ if (DATA_OK) {
   });
 }
 for (var ri = 0; ri < RINGS.length; ri++) {
-  for (var mi = 0; mi < MOBS_PER_RING; mi++) spawnMob(RINGS[ri]);
+  var n = mobsForRing(RINGS[ri]);
+  for (var mi = 0; mi < n; mi++) spawnMob(RINGS[ri]);
 }
 if (DATA_OK) bossDefs.forEach(function (def) { spawnBoss(def); });
 
@@ -379,9 +390,12 @@ function spawnBot(i) {
 for (var bi = 0; bi < BOT_COUNT; bi++) spawnBot(bi);
 
 function nearestLiveMob(x, y, range) {
+  // Bot KHONG danh boss (boss la noi dung tranh gianh cua nguoi choi;
+  // Huy lenh toi uu 08/12/2026): chi tim quai thuong con song gan nhat.
+  // Ap cho ca nao mac dinh (patrol/chase) lan GM hunt.
   var best = null, bestD = range;
   entities.forEach(function (e) {
-    if (e.kind !== 'mob' || e.state === 'dead') return;
+    if (e.kind !== 'mob' || e.state === 'dead' || e.boss) return;
     var d = dist(x, y, e.x, e.y);
     if (d < bestD) { bestD = d; best = e; }
   });
@@ -475,7 +489,7 @@ function botTick(b, now) {
     case 'chase': {
       b.state = 'chase';
       var m = entities.get(br.targetMob);
-      if (!m || m.state === 'dead' || dist(b.x, b.y, m.x, m.y) > 800) {
+      if (!m || m.state === 'dead' || m.boss || dist(b.x, b.y, m.x, m.y) > 800) {
         br.targetMob = null; br.state = 'patrol'; break;
       }
       if (dist(b.x, b.y, m.x, m.y) <= 150) { br.state = 'attack'; break; }
@@ -485,7 +499,7 @@ function botTick(b, now) {
     case 'attack': {
       b.state = 'attack';
       var m2 = entities.get(br.targetMob);
-      if (!m2 || m2.state === 'dead') { br.targetMob = null; br.state = 'patrol'; break; }
+      if (!m2 || m2.state === 'dead' || m2.boss) { br.targetMob = null; br.state = 'patrol'; break; }
       b.desVx = 0; b.desVy = 0;
       if (dist(b.x, b.y, m2.x, m2.y) > 200) { br.state = 'chase'; break; }
       // Gây sát thương + nhận sát thương lại từ quái.
@@ -550,18 +564,60 @@ function simStep() {
   });
 }
 
-function snapshot() {
+// ---- Snapshot delta + interest (toi uu 08/12/2026) ----
+// Truoc: moi tick (20 Hz) gui FULL ~1054 thuc the (~186 KB/ban,
+// ~3,6 MB/s/client) lam nghe duong truyen, tele Xa phu tre 5-15 s.
+// Sau: moi client chi nhan thuc the trong tam nhin (interest, ban kinh
+// 2600 quanh nguoi choi — man hinh zoom 1,2 ~1333x667 don vi the gioi,
+// 2600 du phu + bien) + chi nhan thuc the doi trang thai (delta).
+// Full refresh moi 20 tick (1 s) de client moi/lech tu dong phuc hoi.
+// Tin giu nguyen dang {type:'snapshot', t, tick, entities:[...]} + them
+// 2 field cong them (full, removed) — client cu bo qua field la; client
+// hien tai merge delta trong measure.js recordSnapshot(). Khong doi giao
+// thuc client, khong doi tick 20 Hz.
+var INTEREST_R = 2600;
+var INTEREST_R2 = INTEREST_R * INTEREST_R;
+var FULL_EVERY_TICKS = 20; // full refresh moi 1 s
+var clientSnap = new Map(); // ws -> {ws, last: Map(id->chuoi JSON lan gui truoc), hasBaseline}
+var netStats = { bytesSent: 0, snapsSent: 0, fullSnaps: 0, deltaSnaps: 0, entSent: 0 };
+
+function snapEnt(e) {
+  var o = { id: e.id, name: e.name, kind: e.kind,
+    x: +e.x.toFixed(2), y: +e.y.toFixed(2),
+    vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2),
+    state: e.state, hp: Math.round(e.hp), maxHp: e.maxHp,
+    seg: e.seg, ring: e.ring };
+  if (e.kind === 'mob') { o.mobType = e.mobType; o.lvl = e.lvl; o.boss = e.boss; }
+  return o;
+}
+
+// Snapshot rieng cho 1 client: chi thuc the trong interest + chi thuc the
+// doi so voi lan gui truoc (so chuoi JSON). Tra null neu client chua join
+// (chua co tam interest).
+function snapshotForClient(st, nowMs, isFull) {
+  var pl = players.get(st.ws);
+  if (!pl) return null;
+  var px = pl.x, py = pl.y;
   var list = [];
+  var seen = new Set();
   entities.forEach(function (e) {
-    var o = { id: e.id, name: e.name, kind: e.kind,
-      x: +e.x.toFixed(2), y: +e.y.toFixed(2),
-      vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2),
-      state: e.state, hp: Math.round(e.hp), maxHp: e.maxHp,
-      seg: e.seg, ring: e.ring };
-    if (e.kind === 'mob') { o.mobType = e.mobType; o.lvl = e.lvl; o.boss = e.boss; }
-    list.push(o);
+    var dx = e.x - px, dy = e.y - py;
+    if (dx * dx + dy * dy > INTEREST_R2) return;
+    seen.add(e.id);
+    var ent = snapEnt(e);
+    var sig = JSON.stringify(ent);
+    if (isFull || st.last.get(e.id) !== sig) {
+      list.push(ent);
+      st.last.set(e.id, sig);
+    }
   });
-  return { type: 'snapshot', t: Date.now(), tick: tick, entities: list };
+  var removed = [];
+  st.last.forEach(function (_v, id) {
+    if (!seen.has(id)) { removed.push(id); st.last.delete(id); }
+  });
+  var snap = { type: 'snapshot', t: nowMs, tick: tick, full: isFull, entities: list };
+  if (removed.length) snap.removed = removed;
+  return snap;
 }
 
 // ---- Tóm tắt thực thể cho API GM ----
@@ -801,7 +857,11 @@ const httpServer = http.createServer(function (req, res) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true, tick: tick, entities: entities.size,
         uptimeMs: Date.now() - serverStartMs, clientErrors: clientErrorCount,
-        rings: ringCounts(), gm: true }));
+        rings: ringCounts(), gm: true,
+        net: { bytesSent: netStats.bytesSent, snapsSent: netStats.snapsSent,
+          fullSnaps: netStats.fullSnaps, deltaSnaps: netStats.deltaSnaps,
+          entSent: netStats.entSent,
+          kbPerSnap: netStats.snapsSent ? +(netStats.bytesSent / netStats.snapsSent / 1024).toFixed(2) : 0 } }));
       return;
     }
     // Bảng quản trị: trang HTML (ngoài public/, không đoán được qua /gm.html).
@@ -917,17 +977,31 @@ wss.on('connection', function (ws) {
   });
   ws.on('close', function () {
     if (player) { entities.delete(player.id); players.delete(ws); player = null; }
+    clientSnap.delete(ws);
   });
   ws.on('error', function (err) { console.error('[ws]', err.message); });
 });
 
-// ---- Tick + broadcast 20 Hz ----
+// ---- Tick + broadcast 20 Hz (snapshot delta + interest moi client) ----
 var tickTimer = setInterval(function () {
   try {
     simStep();
-    var snap = JSON.stringify(snapshot());
+    var nowMs = Date.now();
+    var isFull = (tick % FULL_EVERY_TICKS) === 0;
     wss.clients.forEach(function (c) {
-      if (c.readyState === WebSocket.OPEN) c.send(snap);
+      if (c.readyState !== WebSocket.OPEN) return;
+      var st = clientSnap.get(c);
+      if (!st) { st = { ws: c, last: new Map(), hasBaseline: false }; clientSnap.set(c, st); }
+      var full = isFull || !st.hasBaseline;
+      var snap = snapshotForClient(st, nowMs, full);
+      if (!snap) return; // chua join
+      st.hasBaseline = true;
+      var str = JSON.stringify(snap);
+      c.send(str);
+      netStats.bytesSent += str.length;
+      netStats.snapsSent++;
+      netStats.entSent += snap.entities.length;
+      if (full) netStats.fullSnaps++; else netStats.deltaSnaps++;
     });
   } catch (err) {
     console.error('[tick]', err);

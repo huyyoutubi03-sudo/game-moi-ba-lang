@@ -1,0 +1,210 @@
+{
+  "tool": "measure-run.js/1",
+  "seconds": 120,
+  "url": "ws://localhost:8080",
+  "finishedAt": "2026-12-07T17:54:30.685Z",
+  "server": {
+    "snapsReceived": 2381,
+    "tickGaps": 0,
+    "wsErrors": 0,
+    "lastTick": 5810
+  },
+  "measure": {
+    "rows": 7547470,
+    "rowsGate": 221774,
+    "big": 10,
+    "bigGate": 10,
+    "joined": 10,
+    "joinedGate": 10,
+    "joinedRate": 1,
+    "joinedRateAll": 1,
+    "dat": 0,
+    "datGate": 0,
+    "snap": 128,
+    "snapGate": 0,
+    "starved": 4,
+    "early": 6,
+    "catchUpRows": 0,
+    "byClass": {
+      "reset": 0,
+      "chen": 0,
+      "i-a": 1,
+      "i-b": 9,
+      "i-c": 0,
+      "i-d": 0,
+      "i-e": 0,
+      "i-f": 0,
+      "iv-run": 0,
+      "iv-edge": 0,
+      "v": 0
+    },
+    "byClassGate": {
+      "reset": 0,
+      "chen": 0,
+      "i-a": 1,
+      "i-b": 9,
+      "i-c": 0,
+      "i-d": 0,
+      "i-e": 0,
+      "i-f": 0,
+      "iv-run": 0,
+      "iv-edge": 0,
+      "v": 0
+    },
+    "indep": {
+      "reset": 0,
+      "chen": 128,
+      "i-a": 1,
+      "i-b": 137,
+      "i-c": 10,
+      "i-d": 0,
+      "i-e": 128,
+      "i-f": 0,
+      "iv-run": 0,
+      "iv-edge": 1,
+      "v": 0
+    },
+    "indepGate": {
+      "reset": 0,
+      "chen": 0,
+      "i-a": 1,
+      "i-b": 9,
+      "i-c": 10,
+      "i-d": 0,
+      "i-e": 0,
+      "i-f": 0,
+      "iv-run": 0,
+      "iv-edge": 1,
+      "v": 0
+    },
+    "overlapHist": {
+      "0": 0,
+      "1": 0,
+      "2": 9,
+      "3+": 1
+    },
+    "rawBig": 909,
+    "rawBigGate": 909,
+    "rawByClass": {
+      "reset": 0,
+      "chen": 0,
+      "i-a": 34,
+      "i-b": 637,
+      "i-c": 0,
+      "i-d": 0,
+      "i-e": 0,
+      "i-f": 0,
+      "iv-run": 3,
+      "iv-edge": 0,
+      "v": 235
+    },
+    "rawByClassGate": {
+      "reset": 0,
+      "chen": 0,
+      "i-a": 34,
+      "i-b": 637,
+      "i-c": 0,
+      "i-d": 0,
+      "i-e": 0,
+      "i-f": 0,
+      "iv-run": 3,
+      "iv-edge": 0,
+      "v": 235
+    },
+    "ratio": {
+      "n": 7155,
+      "med": 1,
+      "gt13": 0,
+      "max": 1.1429
+    },
+    "disp": {
+      "n": 7547470,
+      "mean": 0.535,
+      "med": 0.5,
+      "p90": 0.5,
+      "p99": 1.5,
+      "max": 200.5
+    },
+    "dispGate": {
+      "n": 221774,
+      "mean": 1.259,
+      "med": 0.5,
+      "p90": 3.5,
+      "p99": 4.5,
+      "max": 24.5
+    },
+    "perKind": {
+      "player": {
+        "rows": 7154,
+        "big": 0,
+        "joined": 0,
+        "snap": 0,
+        "dat": 0,
+        "byClass": {
+          "reset": 0,
+          "chen": 0,
+          "i-a": 0,
+          "i-b": 0,
+          "i-c": 0,
+          "i-d": 0,
+          "i-e": 0,
+          "i-f": 0,
+          "iv-run": 0,
+          "iv-edge": 0,
+          "v": 0
+        }
+      },
+      "bot": {
+        "rows": 214620,
+        "big": 10,
+        "joined": 10,
+        "snap": 0,
+        "dat": 0,
+        "byClass": {
+          "reset": 0,
+          "chen": 0,
+          "i-a": 0,
+          "i-b": 0,
+          "i-c": 0,
+          "i-d": 0,
+          "i-e": 0,
+          "i-f": 0,
+          "iv-run": 0,
+          "iv-edge": 0,
+          "v": 0
+        }
+      },
+      "mob": {
+        "rows": 7325696,
+        "big": 0,
+        "joined": 0,
+        "snap": 128,
+        "dat": 0,
+        "byClass": {
+          "reset": 0,
+          "chen": 0,
+          "i-a": 0,
+          "i-b": 0,
+          "i-c": 0,
+          "i-d": 0,
+          "i-e": 0,
+          "i-f": 0,
+          "iv-run": 0,
+          "iv-edge": 0,
+          "v": 0
+        }
+      }
+    },
+    "gate": {
+      "population": "player+bot",
+      "pass": true,
+      "rule": "joined>=95% (hoac 0 buoc lon) VA dat=0 VA snap=0"
+    },
+    "snapsBuffered": 40
+  },
+  "gate": {
+    "population": "player+bot",
+    "pass": true,
+    "rule": "joined>=95% (hoac 0 buoc lon) VA dat=0 VA snap=0"
+  }
+}

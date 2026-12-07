@@ -110,9 +110,9 @@ async function main() {
       await sleep(1000);
       const p = await player();
       console.log('  t+' + (i + 1) + 's:', JSON.stringify(p));
-      // Tele thanh cong = nguoi choi roi khoi thanh (x<6905 hoac x>9094 hoac y<7270 hoac y>8730) va vao V1.
-      if (p && p.x >= 6042 && p.x <= 9958 && p.y >= 6362 && p.y <= 9638 &&
-          (p.x < 6905 || p.x > 9094 || p.y < 7270 || p.y > 8730)) { landed = true; break; }
+      // Tele thanh cong = nguoi choi roi khoi thanh (x<14905 hoac x>17094 hoac y<15270 hoac y>16729) va vao V1 (map 32k).
+      if (p && p.x >= 12084 && p.x <= 19916 && p.y >= 12724 && p.y <= 19276 &&
+          (p.x < 14905 || p.x > 17094 || p.y < 15270 || p.y > 16729)) { landed = true; break; }
     }
     if (!landed && attempt < 3) {
       // Mo lai dialog Xa phu (dialog xac nhan da thay the danh sach bac).
