@@ -2,7 +2,7 @@
 
 **Game mới Ba Lăng — xong kiểm chứng, đã lên live.**
 **Live:** https://game-moi-ba-lang.onrender.com
-**HEAD code đợt này:** (ghi sau khi push — xem mục 5)
+**HEAD code đợt này:** `04afa68598032c8aa697740c9d9e2369157f82d4` (push 08/12/2026, 7 file text) — đã xác minh live (mục 5).
 **HEAD trước đợt:** `7cc7cdbd` (map 32k, 480 quái đều/vòng, 3935 thực thể)
 **Nhiệm vụ:** Muse đã chốt hướng tối ưu theo lệnh Huy 00:42 ngày 08/12/2026
 ("cái nào tối ưu nhất thì bạn cứ quyết định"): mật độ quái theo diện tích
@@ -116,9 +116,42 @@ Lần 2 rớt: xem §6a (nhiễu đo, không phải lỗi game — chạy lại 
 - Không đụng: `public/client.js`, `public/map.json`, `public/measure.js`,
   art (`art2/`, `art.json`) — worker art đang làm riêng.
 
-## 5. Xác minh live (điền sau deploy)
-- (Chờ push + Render deploy rồi điền: HEAD mới, /health đủ số
-  quái/vòng mới, md5 live khớp local, CDP 60 s 0 lỗi, tele Xa phu <2 s.)
+## 5. Xác minh live (sau push `04afa685`, Render deploy)
+- **HEAD:** `04afa68598032c8aa697740c9d9e2369157f82d4` (push 08/12/2026,
+  7 file text: `server.js`, `public/mob-data.json`,
+  `tools/cdp-probe-map.js`, 3 file `ket-qua-gd0-matdo*.json`,
+  `BAO-CAO-MAT-DO-VONG.md`).
+- `/health`: `{"ok":true,"tick":485,"entities":12687,"rings":[480/8, 792/8,
+  1104/8, 1416/8, 1732/8, 2044/8, 2356/8, 2668/8],"gm":true,
+  "net":{"kbPerSnap":30.44}}` — 12.687 = 12.686 + 1 người đang online.
+  Deploy mới lên giữa 2 lần poll (lần 1–2 còn code cũ 3.935 thực thể).
+- md5 live vs local **KHỚP** (raw.githubusercontent.com tại `04afa685`):
+  `server.js` (eb1c1dd9…), `mob-data.json` (22cbf6c8…),
+  `tools/cdp-probe-map.js` (f1a8949e…).
+- CDP 60 s (`tools/cdp-probe-map.js`, URL gốc — demo `?thanh=moi` đã bị
+  xóa theo lệnh Huy 00:36): **17/17 check ĐẠT, 0 lỗi console**,
+  FPS headless 60 → 59,9 (37,8 lúc chụp tele), xanh fallback 0%,
+  199 màu. File: `tools/ket-qua-cdp-matdo.json` + ảnh
+  `tools/ket-qua-cdp-matdo-*.png`.
+  - `/health` 12.686 thực thể + đủ số quái/vòng mới: ĐẠT.
+  - Mobs trong tầm nhìn tại thành: **V1 = 186 (≥100), V2–V8 = 0**: ĐẠT
+    — quái V1 gần thành hiện đủ trên live, không còn 44 như trước.
+  - Zones: 12 nhà khu, 4 Xa phu, 8 vòng, 20 bậc: ĐẠT.
+  - Tele Xa phu cổng tây bậc 50–99: **2 lần đều tới Vòng 1 trong 1 s**
+    ((15312,17776), (19758,17790)): ĐẠT (<2 s).
+- Lưu ý khi xem ảnh chụp CDP: ảnh V1 là nền placeholder phẳng màu
+  xanh ô-liu, không thấy quái — vì (1) tiles VL1 cũ đã bị xóa khỏi game
+  theo lệnh Huy 00:36 (đang chờ art mới của worker art, không phải việc
+  đợt này), và (2) `__gd0.goto()` chỉ dời camera, người chơi vẫn ở
+  thành nên interest (2600 quanh người chơi) không phủ vùng camera —
+  quái ở đó không nằm trong live set nên không vẽ. Số liệu (186 quái
+  V1 trong tầm nhìn tại thành) mới là bằng chứng mật độ, không phải
+  ảnh chụp góc camera này.
+- Measure trong trang (CDP) báo snapGate 1 trước tele / 26 sau tele,
+  starved 158/236 — cùng hiện tượng đã biết từ đợt snapshot: đo trong
+  trang trên headless đếm cả bước nhảy do khung chậm; cổng chuẩn là
+  harness Node 60 fps đều (mục 3: ĐẠT 2/3, lần rớt do nhiễu, chạy lại
+  đạt). Không tự hạ ngưỡng để cho qua.
 
 ## 6. Nói thật: điểm chưa đạt trọn
 
