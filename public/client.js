@@ -512,18 +512,20 @@
       }
     }
     // Lát đá quảng trường: vẽ 1 lần vào canvas offscreen (1200x900),
-    // mỗi frame chỉ drawImage (đỡ ~700 fillRect/frame).
-    function stonePattern(c2, w, h, seed) {
+    // mỗi frame chỉ drawImage (đỡ ~700 fillRect/frame). Viên nhỏ hơn
+    // (34x26 thay vì 46x34 như đường) + biến thiên tone mạnh hơn để sân
+    // đọc được là nền lát đá, không phải tường gạch.
+    function stonePattern(c2, w, h, seed, cw, ch, dvRange) {
+      cw = cw || 46; ch = ch || 34; dvRange = dvRange || 12;
       c2.fillStyle = '#6f6a5c';
       c2.fillRect(0, 0, w, h);
-      var cw = 46, ch = 34;
       for (var iy = 0; iy * ch < h; iy++) {
         var off = (iy % 2) ? cw / 2 : 0;
         for (var ix = -1; ix * cw < w + cw; ix++) {
           var sx = ix * cw + off, sy = iy * ch;
           if (sx >= w || sx + cw <= 0) continue;
           var hh = ((ix * 73856093) ^ (iy * 19349663) ^ (seed * 83492791)) >>> 0;
-          var dv = (hh % 25) - 12;
+          var dv = (hh % (dvRange * 2 + 1)) - dvRange;
           c2.fillStyle = 'rgb(' + (163 + dv) + ',' + (156 + dv) + ',' + (139 + dv) + ')';
           var ax = Math.max(sx, 0), ay = Math.max(sy, 0);
           var bx = Math.min(sx + cw, w), by = Math.min(sy + ch, h);
@@ -551,7 +553,7 @@
       plazaCv.width = M.plaza.x1 - M.plaza.x0;
       plazaCv.height = M.plaza.y1 - M.plaza.y0;
       var pc = plazaCv.getContext('2d');
-      stonePattern(pc, plazaCv.width, plazaCv.height, 7);
+      stonePattern(pc, plazaCv.width, plazaCv.height, 7, 34, 26, 18);
       // Biến thiên tone lớn (mảng mờ 120x90 xen kẽ tối/sáng nhẹ, vị trí cố
       // định theo chỉ số) để sân không phẳng đều một màu.
       for (var pi = 0; pi < 48; pi++) {

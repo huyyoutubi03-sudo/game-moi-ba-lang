@@ -200,6 +200,10 @@ async function main() {
   const measureBefore = await ev('window.__gd0 ? JSON.stringify(window.__gd0.measure()) : "no"');
   const pixels = await ev(PROBE_PIXELS);
   const res = await ev(PROBE_RES);
+  // Ảnh chính: camera khóa đúng tâm thành (8000,8000) để thấy trọn quảng
+  // trường + lầu + nhà 2 bên (không để người chơi spawn lệch làm lệch khung).
+  await ev('window.__gd0.goto(8000,8000)');
+  await sleep(1000);
   const shotTown = await shot('thanh');
 
   // --- Tương tác: zones + bấm từng nhà / Xa phu / Ngự Cát / lầu ---
