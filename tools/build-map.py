@@ -161,7 +161,14 @@ town_objs, used37 = [], set()
 for o in o37['objs']:
     if not (TX0_OLD <= o[1] <= TX1_OLD and TY0_OLD <= o[2] <= TY1_OLD):
         continue
-    d = xform_obj(o, o37['imgs'], S_TOWN, TOWN_OX, TOWN_OY)
+    # SUA LOI 07/12/2026: toa do vat trong objects.json goc la TUYET DOI theo
+    # toan map 37 (px), phai tru goc block (TX0_OLD, TY0_OLD) TRUOC khi scale
+    # roi moi cong TOWN_OX/TOWN_OY. Ban cu quen tru -> toan bo 3152 vat thanh
+    # lech (+2334.7, +1021.4), roi ra ngoai thanh ve phia dong/nam.
+    oo = [o[0], o[1] - TX0_OLD, o[2] - TY0_OLD, o[3] - TX0_OLD, o[4] - TY0_OLD]
+    if len(o) > 5:
+        oo += [o[5] - TX0_OLD, o[6] - TY0_OLD]
+    d = xform_obj(oo, o37['imgs'], S_TOWN, TOWN_OX, TOWN_OY)
     d['town'] = True
     town_objs.append(d)
     used37.add(o[0])

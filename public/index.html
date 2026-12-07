@@ -29,20 +29,34 @@
   #help { position: fixed; bottom: 8px; left: 8px; background: rgba(13,17,23,.85);
     border: 1px solid #30363d; border-radius: 8px; padding: 6px 10px; font-size: 12px;
     line-height: 1.5; pointer-events: none; }
-  #err { position: fixed; bottom: 8px; right: 8px; background: #3d0d0d; border: 1px solid #ff6b6b;
+  #err { position: fixed; bottom: 48px; right: 8px; background: #3d0d0d; border: 1px solid #ff6b6b;
     border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #ffb3b3; display: none; }
+  #area { color: #f0b429; font-weight: bold; }
+  #hpWrap { position: relative; width: 170px; height: 14px; background: #21262d;
+    border: 1px solid #30363d; border-radius: 7px; overflow: hidden; margin: 4px 0; }
+  #hpBar { height: 100%; width: 100%; background: #3ddc84; }
+  #hpText { position: absolute; left: 0; right: 0; top: 0; text-align: center;
+    font-size: 11px; line-height: 14px; color: #fff; text-shadow: 0 1px 2px #000; }
+  #hudTech { margin-top: 4px; padding-top: 4px; border-top: 1px solid #30363d; }
+  #btnDo { position: fixed; bottom: 8px; right: 8px; z-index: 5; padding: 4px 10px;
+    border: 1px solid #30363d; background: rgba(33,38,45,.85); color: #e6edf3;
+    border-radius: 6px; cursor: pointer; font-size: 12px; }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
   <div><b id="hudTitle">Chiến Võ Lâm Xưa (mới) — GĐ-0</b></div>
-  <div>FPS: <span id="fps">—</span> · frame: <span id="frameMs">—</span> ms</div>
-  <div>Tick máy chủ: <span id="tick">—</span> · thực thể: <span id="ents">—</span></div>
-  <div>Độ trễ render: 100 ms · vị trí: <span id="pos">—</span></div>
-  <div>Trạng thái: <span id="conn">đang kết nối…</span></div>
+  <div id="area">Ba Lăng Huyện</div>
+  <div id="hpWrap"><div id="hpBar"></div><span id="hpText">—</span></div>
+  <div>Tọa độ: <span id="pos">—</span></div>
+  <div id="hudTech" style="display:none">
+    <div>FPS: <span id="fps">—</span> · frame: <span id="frameMs">—</span> ms</div>
+    <div>Tick máy chủ: <span id="tick">—</span> · thực thể: <span id="ents">—</span></div>
+    <div>Trạng thái: <span id="conn">đang kết nối…</span></div>
+  </div>
 </div>
-<div id="panel">
+<div id="panel" style="display:none">
   <h2>Đo lường chuyển động (P-0β port)</h2>
   <div>Chạy: <span id="runTime">0</span>s · dòng đã đo: <span id="mRows">0</span></div>
   <div>Cổng GĐ-0 (player+bot): <span id="gate">—</span></div>
@@ -67,11 +81,11 @@
   <button id="btnCopy">Copy JSON</button>
 </div>
 <div id="help">
-  Di chuyển: <b>WASD / mũi tên</b> · Click chuột: đi tới điểm · Lăn chuột: zoom<br>
-  Xanh dương = bạn · Xanh lá = bot · Đỏ = quái · Xám = quái chết<br>
-  Demo tường thành: <b>?tuong=bienkinh</b> (Biện Kinh, mặc định) · <b>?tuong=votam</b> (Võ Tâm — tường thật copy từ Biện Kinh, không có art Võ Tâm cục bộ)
+  Di chuyển: <b>WASD / mũi tên</b> · Click chuột: đi tới điểm · Lăn chuột: zoom · <b>F9</b>: bảng đo<br>
+  Xanh dương = bạn · Xanh lá = bot · Đỏ = quái · Xám = quái chết
 </div>
 <div id="err"></div>
+<button id="btnDo" title="Hiện/ẩn bảng đo (F9)">Đo</button>
 <script src="measure.js"></script>
 <script src="client.js"></script>
 </body>

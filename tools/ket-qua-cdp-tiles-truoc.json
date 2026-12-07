@@ -1,0 +1,149 @@
+{
+  "tool": "cdp-probe-tiles.js/1",
+  "url": "https://game-moi-ba-lang.onrender.com/?tuong=bienkinh",
+  "seconds": 60,
+  "finishedAt": "2026-12-07T12:55:24.884Z",
+  "errors": [],
+  "samples": [
+    {
+      "t": 11,
+      "fps": "{\"fps\":8.4,\"frameMs\":135.1,\"err\":0}"
+    },
+    {
+      "t": 21,
+      "fps": "{\"fps\":4.6,\"frameMs\":239.1,\"err\":0}"
+    },
+    {
+      "t": 31,
+      "fps": "{\"fps\":5.6,\"frameMs\":193,\"err\":0}"
+    },
+    {
+      "t": 41,
+      "fps": "{\"fps\":6,\"frameMs\":176.9,\"err\":0}"
+    },
+    {
+      "t": 52,
+      "fps": "{\"fps\":6.1,\"frameMs\":168.4,\"err\":0}"
+    },
+    {
+      "t": 62,
+      "fps": "{\"fps\":6.2,\"frameMs\":167.9,\"err\":0}"
+    }
+  ],
+  "pixels": {
+    "w": 1920,
+    "h": 763,
+    "total": 1344,
+    "distinctColors": 1160,
+    "fallbackGreenPct": 0,
+    "topColors": [
+      [
+        "154,154,138",
+        21
+      ],
+      [
+        "80,109,79",
+        17
+      ],
+      [
+        "81,110,80",
+        15
+      ],
+      [
+        "83,112,82",
+        14
+      ],
+      [
+        "74,66,56",
+        13
+      ],
+      [
+        "0,0,0",
+        11
+      ],
+      [
+        "82,111,81",
+        9
+      ],
+      [
+        "79,108,78",
+        8
+      ]
+    ]
+  },
+  "detail": {
+    "rowY": 648,
+    "samples": 1920,
+    "adjacentChanges": 1872,
+    "changeRate": 0.976
+  },
+  "res": {
+    "imgFetches": 1181,
+    "distinctUrls": 789,
+    "maxRepeat": 4,
+    "topRepeated": [
+      [
+        "o/68.png",
+        4
+      ],
+      [
+        "o/69.png",
+        4
+      ],
+      [
+        "o/67.png",
+        4
+      ],
+      [
+        "o/63.png",
+        4
+      ],
+      [
+        "o/64.png",
+        4
+      ],
+      [
+        "o/73.png",
+        4
+      ],
+      [
+        "o/77.png",
+        4
+      ],
+      [
+        "o/28.png",
+        4
+      ],
+      [
+        "o/60.png",
+        4
+      ],
+      [
+        "o/86.png",
+        4
+      ]
+    ],
+    "pending": 0,
+    "byCat": {
+      "mini": {
+        "urls": 2,
+        "fetches": 4
+      },
+      "tileOuter": {
+        "urls": 55,
+        "fetches": 110
+      },
+      "tileTown": {
+        "urls": 135,
+        "fetches": 270
+      },
+      "object": {
+        "urls": 597,
+        "fetches": 797
+      }
+    },
+    "repeatedUrls": 262
+  },
+  "screenshot": "tools/ket-qua-cdp-tiles-truoc.png",
+  "lastMeasure": "{\"rows\":27192,\"rowsGate\":13592,\"big\":131,\"bigGate\":103,\"joined\":131,\"joinedGate\":103,\"joinedRate\":1,\"joinedRateAll\":1,\"dat\":0,\"datGate\":0,\"snap\":3693,\"snapGate\":3660,\"starved\":15,\"early\":4,\"catchUpRows\":39,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":106,\"i-b\":25,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"byClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":78,\"i-b\":25,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"indep\":{\"reset\":0,\"chen\":11,\"i-a\":3758,\"i-b\":26,\"i-c\":2404,\"i-d\":0,\"i-e\":342,\"i-f\":0,\"iv-run\":1658,\"iv-edge\":260,\"v\":0},\"indepGate\":{\"reset\":0,\"chen\":0,\"i-a\":3700,\"i-b\":25,\"i-c\":2361,\"i-d\":0,\"i-e\":309,\"i-f\":0,\"iv-run\":1627,\"iv-edge\":257,\"v\":0},\"overlapHist\":{\"0\":0,\"1\":33,\"2\":36,\"3+\":62},\"rawBig\":13145,\"rawBigGate\":5712,\"rawByClass\":{\"reset\":0,\"chen\":2,\"i-a\":11814,\"i-b\":904,\"i-c\":196,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":205,\"iv-edge\":0,\"v\":24},\"rawByClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":4472,\"i-b\":874,\"i-c\":137,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":205,\"iv-edge\":0,\"v\":24},\"ratio\":{\"n\":426,\"med\":1.1259,\"gt13\":30,\"max\":36.7368},\"disp\":{\"n\":27192,\"mean\":15.651,\"med\":6.5,\"p90\":43.5,\"p99\":77.5,\"max\":200.5},\"dispGate\":{\"n\":13592,\"mean\":25.277,\"med\":24.5,\"p90\":50.5,\"p99\":87.5,\"max\":144.5},\"perKind\":{\"player\":{\"rows\":842,\"big\":0,\"joined\":0,\"snap\":0,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"bot\":{\"rows\":12750,\"big\":103,\"joined\":103,\"snap\":3660,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"mob\":{\"rows\":13600,\"big\":28,\"joined\":28,\"snap\":33,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}}},\"gate\":{\"population\":\"player+bot\",\"pass\":false,\"rule\":\"joined>=95% (hoac 0 buoc lon) VA dat=0 VA snap=0\"},\"snapsBuffered\":40}"
+}

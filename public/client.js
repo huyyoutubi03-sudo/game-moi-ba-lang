@@ -24,7 +24,7 @@
   var serverOffset = 0;        // serverTime - Date.now()
   var lastTick = 0;
   var lastSnapT = 0;
-  var cam = { x: 8000, y: 8000, scale: 0.25 }; // tam map P1 (8000,8000)
+  var cam = { x: 8000, y: 8000, scale: 1.2 }; // tam map P1 (8000,8000); zoom mac dinh 1.2 ~ khung nhin 1600x750 don vi the gioi (gan nhu VL1), lan chuot zoom them
   var keys = {};
   var inputSent = { x: 0, y: 0 };
   var inputTimer = null;
@@ -33,6 +33,7 @@
   var startMs = Date.now();
   var rendered = new Map();    // id -> {x,y,kind,name,state,hp,maxHp,ring}
   var playerPos = null;
+  var lastArea = '', lastHp = -1; // HUD tối giản: chỉ cập nhật tên khu / máu khi đổi
 
   // ---- Map thật (Huy lệnh 07/12/2026): nền Ba Lăng map 53 + thành Biện Kinh
   // map 37 ở tâm. Chỉ đổi PHẦN NHÌN, không đổi đồng bộ/tick/vùng logic.
@@ -51,13 +52,34 @@
     (wallStyle === 'votam' ? 'Võ Tâm' : 'Biện Kinh');
   var mapData = null;          // fetch('map.json') -> {outer, town, wall, objects, townObjects}
   var mapFailed = false;
-  var imgCache = new Map();    // src -> Image (tile + vật + cổng), cap LRU đơn giản
-  var IMG_CAP = 500;
+  var frameNo = 0;             // tăng mỗi frame trong draw(), để cache biết ảnh nào đang dùng
+  // Cache ảnh LRU thật (sửa lỗi 07/12/2026: cap 500 FIFO xóa ảnh đang tải dở
+  // vì mỗi frame cần ~790 URL khác nhau ở tâm thành -> không ảnh nào kịp tải
+  // xong, trình duyệt tạo ~800 Image/frame -> FPS 2.1 trên Chrome thật).
+  // Luật mới: KHÔNG xóa ảnh đang tải dở; KHÔNG xóa ảnh dùng trong frame hiện
+  // tại; chỉ xóa ảnh ĐÃ tải xong và lâu nhất không dùng. Cap 1500 > tập làm
+  // việc ở zoom mặc định mới (~470 URL), đủ chỗ cho cả 2 mini + tiles + vật.
+  var imgCache = new Map();    // src -> Image (có thêm _st: {done, lastUsed})
+  var IMG_CAP = 1500;
   function loadImg(src) {
     var im = imgCache.get(src);
-    if (im) return im;
-    if (imgCache.size >= IMG_CAP) { var fk = imgCache.keys().next().value; imgCache.delete(fk); }
+    if (im) { im._st.lastUsed = frameNo; return im; }
+    if (imgCache.size >= IMG_CAP) {
+      var victimKey = null, victimUsed = Infinity;
+      imgCache.forEach(function (cand, key) {
+        // Chỉ xét ảnh đã tải xong (done) và không dùng trong frame hiện tại.
+        if (cand._st.done && cand._st.lastUsed < frameNo && cand._st.lastUsed < victimUsed) {
+          victimKey = key; victimUsed = cand._st.lastUsed;
+        }
+      });
+      if (victimKey !== null) imgCache.delete(victimKey);
+      // Không có victim (toàn ảnh đang tải hoặc đang dùng): cho cache vượt
+      // cap tạm thời, không xóa gì — ảnh sẽ hoàn tất rồi mới bị xóa sau.
+    }
     im = new Image();
+    im._st = { done: false, lastUsed: frameNo };
+    im.onload = function () { im._st.done = true; };
+    im.onerror = function () { im._st.done = true; }; // 404: nhớ để khỏi tải lại
     im.src = src;
     imgCache.set(src, im);
     return im;
@@ -155,7 +177,7 @@
   });
   canvas.addEventListener('wheel', function (ev) {
     ev.preventDefault();
-    cam.scale = Math.max(0.08, Math.min(1.2, cam.scale * (ev.deltaY < 0 ? 1.15 : 1 / 1.15)));
+    cam.scale = Math.max(0.08, Math.min(2.0, cam.scale * (ev.deltaY < 0 ? 1.15 : 1 / 1.15)));
   }, { passive: false });
 
   // ---- Vòng render: nội suy + đo lường ----
@@ -287,6 +309,7 @@
   }
 
   function draw() {
+    frameNo++;
     var w = canvas.width, h = canvas.height;
     ctx.fillStyle = '#0d1117';
     ctx.fillRect(0, 0, w, h);
@@ -390,34 +413,67 @@
       ctx.fillText('không tải được map.json', X(8000), Y(8000));
     }
 
-    // Thực thể: hình tròn + tên + vạch máu (bot/quái).
+    // Thực thể: hình người / hình quái vẽ bằng khối đơn giản (TẠM — chưa phải
+    // art VL1 thật, file .spr gốc không tái phân phối được). Nhìn vào phải ra
+    // đang chơi game, không phải biểu đồ chấm.
     rendered.forEach(function (e, id) {
       var px = X(e.x), py = Y(e.y);
-      if (px < -40 || px > w + 40 || py < -40 || py > h + 40) return;
-      var r = e.kind === 'player' ? 9 : (e.kind === 'bot' ? 8 : 7);
-      var col = e.kind === 'player' ? '#35c4ff' : (e.kind === 'bot' ? '#3ddc84' :
-        (e.state === 'dead' ? '#666666' : '#ff6b6b'));
-      if (id === myId) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; }
-      else { ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1; }
-      ctx.fillStyle = col;
-      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Vạch vận tốc.
-      if (e.kind !== 'mob' || e.state !== 'dead') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-        ctx.beginPath(); ctx.moveTo(px, py);
-        ctx.lineTo(px + (e.vx || 0) * 0.05 * s, py + (e.vy || 0) * 0.05 * s); ctx.stroke();
+      if (px < -60 || px > w + 60 || py < -80 || py > h + 60) return;
+      var dead = e.kind === 'mob' && e.state === 'dead';
+      // Bóng tiếp đất.
+      ctx.fillStyle = 'rgba(0,0,0,0.30)';
+      ctx.beginPath(); ctx.ellipse(px, py, 11 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+      var figH; // chiều cao hình (đơn vị màn hình) để đặt tên + thanh máu phía trên
+      if (e.kind === 'mob') {
+        figH = 34 * s;
+        if (dead) {
+          ctx.fillStyle = '#666666';
+          ctx.beginPath(); ctx.ellipse(px, py - 4 * s, 15 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Thân quái: bầu dục đỏ sậm + sừng + mắt.
+          ctx.fillStyle = '#c0392b';
+          ctx.beginPath(); ctx.ellipse(px, py - 13 * s, 15 * s, 13 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#7b241c';
+          ctx.beginPath(); ctx.moveTo(px - 12 * s, py - 22 * s); ctx.lineTo(px - 16 * s, py - 32 * s); ctx.lineTo(px - 6 * s, py - 25 * s); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(px + 12 * s, py - 22 * s); ctx.lineTo(px + 16 * s, py - 32 * s); ctx.lineTo(px + 6 * s, py - 25 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(px - 5 * s, py - 16 * s, 2.5 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 5 * s, py - 16 * s, 2.5 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1a1a1a';
+          ctx.beginPath(); ctx.arc(px - 5 * s, py - 16 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 5 * s, py - 16 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        // Người: thân áo + đầu + nón + kiếm (màu theo loại: bạn xanh dương, bot xanh lá).
+        figH = 32 * s;
+        ctx.fillStyle = e.kind === 'player' ? '#2f7fc4' : '#2e9e5b';
+        ctx.beginPath();
+        ctx.moveTo(px - 7 * s, py); ctx.lineTo(px - 5 * s, py - 20 * s);
+        ctx.lineTo(px + 5 * s, py - 20 * s); ctx.lineTo(px + 7 * s, py); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f2c89b'; // đầu
+        ctx.beginPath(); ctx.arc(px, py - 25 * s, 6 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = e.kind === 'player' ? '#8a6a4a' : '#3a5a3a'; // nón
+        ctx.beginPath(); ctx.arc(px, py - 27 * s, 6.5 * s, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = '#d7dde3'; // kiếm bên hông
+        ctx.lineWidth = Math.max(1, 2 * s);
+        ctx.beginPath(); ctx.moveTo(px + 7 * s, py - 13 * s); ctx.lineTo(px + 12 * s, py - 26 * s); ctx.stroke();
+        if (id === myId) { // vòng trắng mỏng dưới chân để nhận ra mình
+          ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(px, py, 13 * s, 5 * s, 0, 0, Math.PI * 2); ctx.stroke();
+        }
       }
-      // Tên + máu.
-      ctx.fillStyle = id === myId ? '#ffffff' : 'rgba(230,237,243,0.9)';
+      // Tên + thanh máu phía trên đầu.
       ctx.font = '11px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(e.name, px, py - r - 4);
-      if (e.kind !== 'player' && e.maxHp) {
+      var nameY = py - figH - 12;
+      ctx.fillStyle = id === myId ? '#ffffff' : 'rgba(230,237,243,0.9)';
+      ctx.fillText(e.name, px, nameY);
+      if (e.kind !== 'player' && e.maxHp && !dead) {
         var bw = 26, frac = Math.max(0, e.hp / e.maxHp);
         ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.fillRect(px - bw / 2, py + r + 2, bw, 4);
+        ctx.fillRect(px - bw / 2, nameY + 3, bw, 4);
         ctx.fillStyle = frac > 0.3 ? '#3ddc84' : '#ff6b6b';
-        ctx.fillRect(px - bw / 2, py + r + 2, bw * frac, 4);
+        ctx.fillRect(px - bw / 2, nameY + 3, bw * frac, 4);
       }
     });
 
@@ -426,7 +482,44 @@
     $('tick').textContent = String(lastTick);
     $('ents').textContent = String(rendered.size);
     $('pos').textContent = playerPos ? Math.round(playerPos.x) + '/' + Math.round(playerPos.y) : '—';
+    // HUD tối giản kiểu game: tên khu + thanh máu (chỉ cập nhật khi đổi).
+    if (playerPos) {
+      var an = areaName(playerPos.x, playerPos.y);
+      if (an !== lastArea) { lastArea = an; $('area').textContent = an; }
+      var hp = (typeof playerPos.hp === 'number') ? playerPos.hp : 100;
+      var mhp = playerPos.maxHp || 100;
+      var hf = Math.max(0, Math.min(1, hp / mhp));
+      var hpPct = Math.round(hf * 100);
+      if (hpPct !== lastHp) {
+        lastHp = hpPct;
+        $('hpBar').style.width = hpPct + '%';
+        $('hpBar').style.background = hf > 0.3 ? '#3ddc84' : '#ff6b6b';
+        $('hpText').textContent = Math.max(0, Math.round(hp)) + '/' + Math.round(mhp);
+      }
+    }
   }
+
+  // ---- Demo trực quan (Huy lệnh 07/12/2026): màn hình đầu tiên phải như đang
+  // chơi game — bảng đo + số kỹ thuật ẨN mặc định, chỉ hiện khi bấm F9 / nút Đo.
+  // Đo cổng vẫn chạy ngầm (measure.step trong frame()).
+  function areaName(x, y) {
+    var dx = x - 8000, dy = y - 8000, r = Math.sqrt(dx * dx + dy * dy);
+    if (r <= 1500) return 'Ba Lăng Huyện';
+    if (r <= 3500) return 'Đồng Cỏ Xanh';
+    if (r <= 5500) return 'Rừng Sương Mù';
+    if (r <= 7500) return 'Núi Đá Đen';
+    return 'Vực Hắc Ám';
+  }
+  function toggleMeasure() {
+    var p = $('panel'), t = $('hudTech');
+    var show = p.style.display === 'none';
+    p.style.display = show ? 'block' : 'none';
+    t.style.display = show ? 'block' : 'none';
+  }
+  window.addEventListener('keydown', function (ev) {
+    if (ev.code === 'F9') { ev.preventDefault(); toggleMeasure(); }
+  });
+  $('btnDo').addEventListener('click', toggleMeasure);
 
   function fmtRate(v) { return v === null ? '— (0 bước lớn)' : (v * 100).toFixed(2) + '%'; }
   function updatePanel() {
