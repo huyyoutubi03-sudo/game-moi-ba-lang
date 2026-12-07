@@ -7,10 +7,12 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "postinstall": "node tools/unzip-art.js",
     "measure": "node tools/measure-run.js",
     "cdp-check": "node tools/cdp-check.js"
   },
   "dependencies": {
+    "adm-zip": "^0.6.1",
     "ws": "^8.18.0"
   }
 }

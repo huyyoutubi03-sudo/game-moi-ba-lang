@@ -1,0 +1,9 @@
+{
+  "tool": "cdp-check.js/1",
+  "seconds": 135,
+  "url": "http://localhost:8080/?tuong=votam",
+  "finishedAt": "2026-12-07T11:51:52.080Z",
+  "errors": [],
+  "fpsSamples": [],
+  "lastMeasure": null
+}

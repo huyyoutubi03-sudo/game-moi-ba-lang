@@ -1,0 +1,9 @@
+{
+  "tool": "cdp-check.js/1",
+  "seconds": 135,
+  "url": "http://localhost:8080/?tuong=bienkinh",
+  "finishedAt": "2026-12-07T11:48:51.033Z",
+  "errors": [],
+  "fpsSamples": [],
+  "lastMeasure": null
+}

@@ -34,6 +34,41 @@
   var rendered = new Map();    // id -> {x,y,kind,name,state,hp,maxHp,ring}
   var playerPos = null;
 
+  // ---- Map thật (Huy lệnh 07/12/2026): nền Ba Lăng map 53 + thành Biện Kinh
+  // map 37 ở tâm. Chỉ đổi PHẦN NHÌN, không đổi đồng bộ/tick/vùng logic.
+  // Vùng V0–V4 vẫn là logic theo bán kính (server.js), KHÔNG vẽ vòng tròn.
+  // ?tuong=bienkinh (mặc định): tường gạch vẽ lại theo mẫu Biện Kinh + cổng.
+  // ?tuong=votam: tường = vật tường thật copy từ Biện Kinh (không có art Võ Tâm
+  //   cục bộ — xem BAO-CAO-MAP-MOI.md), chỉ cổng nhà (ảnh thật o/182.png).
+  var wallStyle = (function () {
+    try {
+      var m = /[?&]tuong=(bienkinh|votam)/.exec(location.search || '');
+      return m ? m[1] : 'bienkinh';
+    } catch (e) { return 'bienkinh'; }
+  })();
+  var hudT = document.getElementById('hudTitle');
+  if (hudT) hudT.textContent = 'Chiến Võ Lâm Xưa (mới) — GĐ-0 · tường ' +
+    (wallStyle === 'votam' ? 'Võ Tâm' : 'Biện Kinh');
+  var mapData = null;          // fetch('map.json') -> {outer, town, wall, objects, townObjects}
+  var mapFailed = false;
+  var imgCache = new Map();    // src -> Image (tile + vật + cổng), cap LRU đơn giản
+  var IMG_CAP = 500;
+  function loadImg(src) {
+    var im = imgCache.get(src);
+    if (im) return im;
+    if (imgCache.size >= IMG_CAP) { var fk = imgCache.keys().next().value; imgCache.delete(fk); }
+    im = new Image();
+    im.src = src;
+    imgCache.set(src, im);
+    return im;
+  }
+  function drawImgIfReady(im, dx, dy, dw, dh) {
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, dx, dy, dw, dh);
+  }
+  fetch('map.json').then(function (r) { return r.json(); }).then(function (j) {
+    mapData = j;
+  }).catch(function () { mapFailed = true; });
+
   function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
@@ -154,6 +189,103 @@
     if ((frame._n = (frame._n || 0) + 1) % 30 === 0) updatePanel();
   }
 
+  // ---- Thành Ba Lăng (mẫu Biện Kinh, map 37) ----
+  // bienkinh: tường gạch vẽ lại hoàn chỉnh (khép kín, 4 cổng, tháp góc) +
+  //   cổng nhà ảnh thật o/182.png. votam: không vẽ tường lại — chỉ vật
+  //   tường thật copy từ Biện Kinh (đã vẽ cùng vật thành) + cổng nhà thật.
+  function drawTown(W, vx0, vx1, vy0, vy1) {
+    if (W.x1 < vx0 || W.x0 > vx1 || W.y1 < vy0 || W.y0 > vy1) return;
+    var s = cam.scale;
+    function X(x) { return x * s + (canvas.width / 2 - cam.x * s); }
+    function Y(y) { return y * s + (canvas.height / 2 - cam.y * s); }
+    var gx = [8000, 8000, W.x0, W.x1]; // cổng N, S, W, E
+    var gy = [W.y0, W.y1, 8000, 8000];
+    var gim = loadImg(W.gateImg);
+    // Cổng nhà (ảnh thật) ở cả 2 demo.
+    for (var gi = 0; gi < 4; gi++) {
+      drawImgIfReady(gim, X(gx[gi] - W.gateW / 2), Y(gy[gi] - W.gateH + 20),
+        W.gateW * s, W.gateH * s);
+    }
+    if (wallStyle !== 'bienkinh') return;
+    var t = W.thick, g = W.gate / 2, cx = 8000;
+    // Bóng tiếp đất của tường (chuẩn VL1: bóng lệch hướng sáng thống nhất),
+    // vẽ theo đúng từng đoạn tường (chừa cổng).
+    var segs = [
+      [W.x0, W.y0, cx - g - W.x0, t], [cx + g, W.y0, W.x1 - cx - g, t],
+      [W.x0, W.y1 - t, cx - g - W.x0, t], [cx + g, W.y1 - t, W.x1 - cx - g, t],
+      [W.x0, W.y0, t, 8000 - g - W.y0], [W.x0, 8000 + g, t, W.y1 - 8000 - g],
+      [W.x1 - t, W.y0, t, 8000 - g - W.y0], [W.x1 - t, 8000 + g, t, W.y1 - 8000 - g],
+    ];
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    for (var si = 0; si < segs.length; si++) {
+      ctx.fillRect(X(segs[si][0]) + 16 * s, Y(segs[si][1]) + 20 * s,
+        segs[si][2] * s, segs[si][3] * s);
+    }
+    // Dải tường: đá xám-nâu đậm như Biện Kinh + mạch gạch + mép sáng.
+    function band(x, y, w, h, horiz) {
+      ctx.fillStyle = '#4a4238';
+      ctx.fillRect(X(x), Y(y), w * s, h * s);
+      ctx.strokeStyle = 'rgba(0,0,0,0.20)';
+      ctx.lineWidth = 1;
+      var i, p;
+      if (horiz) {
+        for (p = y + 22; p < y + h; p += 22) {
+          ctx.beginPath(); ctx.moveTo(X(x), Y(p)); ctx.lineTo(X(x + w), Y(p)); ctx.stroke();
+        }
+        for (i = 0; i * 44 < w; i++) {
+          p = x + i * 44 + ((Math.floor((y) / 22) % 2) ? 22 : 0);
+          if (p > x && p < x + w) {
+            ctx.beginPath(); ctx.moveTo(X(p), Y(y)); ctx.lineTo(X(p), Y(y + h)); ctx.stroke();
+          }
+        }
+      } else {
+        for (p = x + 22; p < x + w; p += 22) {
+          ctx.beginPath(); ctx.moveTo(X(p), Y(y)); ctx.lineTo(X(p), Y(y + h)); ctx.stroke();
+        }
+        for (i = 0; i * 44 < h; i++) {
+          p = y + i * 44 + ((Math.floor((x) / 22) % 2) ? 22 : 0);
+          if (p > y && p < y + h) {
+            ctx.beginPath(); ctx.moveTo(X(x), Y(p)); ctx.lineTo(X(x + w), Y(p)); ctx.stroke();
+          }
+        }
+      }
+      ctx.fillStyle = '#8a7f6d'; // mép sáng trên
+      if (horiz) ctx.fillRect(X(x), Y(y), w * s, 8 * s);
+      else ctx.fillRect(X(x), Y(y), 8 * s, h * s);
+      // Răng tường (merlon) dọc giữa dải.
+      ctx.fillStyle = '#5d5346';
+      var n = Math.floor((horiz ? w : h) / 110);
+      for (i = 0; i <= n; i++) {
+        var c = (horiz ? x : y) + i * 110;
+        if (horiz) ctx.fillRect(X(c - 17), Y(y + t / 2 - 15), 34 * s, 30 * s);
+        else ctx.fillRect(X(x + t / 2 - 15), Y(c - 17), 30 * s, 34 * s);
+      }
+    }
+    // Tường Bắc/Nam + Tây/Đông (chừa cổng giữa mỗi phía).
+    for (var bi = 0; bi < segs.length; bi++) {
+      band(segs[bi][0], segs[bi][1], segs[bi][2], segs[bi][3], bi < 4);
+    }
+    // Đường đá qua cổng.
+    ctx.fillStyle = '#9a9a8a';
+    ctx.fillRect(X(cx - g), Y(W.y0 - 60), W.gate * s, (t + 120) * s);
+    ctx.fillRect(X(cx - g), Y(W.y1 - t - 60), W.gate * s, (t + 120) * s);
+    ctx.fillRect(X(W.x0 - 60), Y(8000 - g), (t + 120) * s, W.gate * s);
+    ctx.fillRect(X(W.x1 - t - 60), Y(8000 - g), (t + 120) * s, W.gate * s);
+    // Tháp góc: khối vuông + mái chóp 3 lớp.
+    var corners = [[W.x0, W.y0], [W.x1, W.y0], [W.x0, W.y1], [W.x1, W.y1]];
+    for (var ci = 0; ci < 4; ci++) {
+      var px = corners[ci][0], py = corners[ci][1], ts = 220;
+      ctx.fillStyle = '#544a3d';
+      ctx.fillRect(X(px - ts / 2), Y(py - ts / 2), ts * s, ts * s);
+      ctx.fillStyle = '#6b4a35';
+      ctx.fillRect(X(px - 85), Y(py - 85), 170 * s, 170 * s);
+      ctx.fillStyle = '#7d5a41';
+      ctx.fillRect(X(px - 60), Y(py - 60), 120 * s, 120 * s);
+      ctx.fillStyle = '#8a6a4a';
+      ctx.fillRect(X(px - 35), Y(py - 35), 70 * s, 70 * s);
+    }
+  }
+
   function draw() {
     var w = canvas.width, h = canvas.height;
     ctx.fillStyle = '#0d1117';
@@ -162,40 +294,101 @@
     function X(x) { return x * s + ox; }
     function Y(y) { return y * s + oy; }
 
-    // Lưới nền mỗi 1000 đơn vị (map P1 16000x16000).
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.lineWidth = 1;
-    for (var g = 0; g <= 16000; g += 1000) {
-      ctx.beginPath(); ctx.moveTo(X(g), Y(0)); ctx.lineTo(X(g), Y(16000)); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(X(0), Y(g)); ctx.lineTo(X(16000), Y(g)); ctx.stroke();
+    // ---- Nền map thật ----
+    // Màu nền cỏ (hiện trong lúc mini/tiles chưa tải xong).
+    ctx.fillStyle = '#5d7a52';
+    ctx.fillRect(0, 0, w, h);
+    if (mapData) {
+      var O = mapData.outer, T = mapData.town, W = mapData.wall;
+      // Mini làm nền tức thì (kẻo đen trong lúc tiles tải).
+      var miniO = loadImg(O.mini);
+      drawImgIfReady(miniO, X(O.miniRect[0]), Y(O.miniRect[1]),
+        (O.miniRect[2]) * s, (O.miniRect[3]) * s);
+      var miniT = loadImg(T.mini);
+      if (miniT.complete && miniT.naturalWidth) {
+        ctx.drawImage(miniT,
+          T.miniRect[0] / T.miniSize[0] * miniT.naturalWidth,
+          T.miniRect[1] / T.miniSize[1] * miniT.naturalHeight,
+          T.miniRect[2] / T.miniSize[0] * miniT.naturalWidth,
+          T.miniRect[3] / T.miniSize[1] * miniT.naturalHeight,
+          X(T.ox), Y(T.oy), T.cols * T.tile * s, T.rows * T.tile * s);
+      }
+      // Tiles trong khung nhìn (+1 vòng). Ngoài: mirror hàng biên (kiểu lotBien
+      // của game cũ); cột đen tx=16 của map 53 mirror sang tx=15.
+      var vx0 = cam.x - w / 2 / s, vx1 = cam.x + w / 2 / s;
+      var vy0 = cam.y - h / 2 / s, vy1 = cam.y + h / 2 / s;
+      var tx0 = Math.max(0, Math.floor(vx0 / O.tile) - 1);
+      var tx1 = Math.min(O.cols - 1, Math.floor(vx1 / O.tile) + 1);
+      var ty0 = Math.max(-4, Math.floor(vy0 / O.tile) - 1);
+      var ty1 = Math.min(O.rows + 3, Math.floor(vy1 / O.tile) + 1);
+      for (var ty = ty0; ty <= ty1; ty++) {
+        var sty = ty < 0 ? -ty - 1 : (ty >= O.rows ? 2 * O.rows - ty - 1 : ty);
+        for (var tx = tx0; tx <= tx1; tx++) {
+          var stx = tx >= O.cols - 1 ? O.cols - 2 : tx; // cột 16 đen -> mirror 15
+          var tim = loadImg(O.dir + '/' + stx + '_' + sty + '.jpg');
+          drawImgIfReady(tim, X(tx * O.tile), Y(ty * O.tile), O.tile * s, O.tile * s);
+        }
+      }
+      // Tiles thành (block map 37), bỏ ô đen (mini thành lộ ra dưới).
+      var ttx0 = Math.max(T.tx0, Math.floor((vx0 - T.ox) / T.tile) + T.tx0 - 1);
+      var ttx1 = Math.min(T.tx0 + T.cols - 1, Math.floor((vx1 - T.ox) / T.tile) + T.tx0 + 1);
+      var tty0 = Math.max(T.ty0, Math.floor((vy0 - T.oy) / T.tile) + T.ty0 - 1);
+      var tty1 = Math.min(T.ty0 + T.rows - 1, Math.floor((vy1 - T.oy) / T.tile) + T.ty0 + 1);
+      for (var tty = tty0; tty <= tty1; tty++) {
+        for (var ttx = ttx0; ttx <= ttx1; ttx++) {
+          if (T.skipTiles) {
+            var skipped = false;
+            for (var si = 0; si < T.skipTiles.length; si++) {
+              if (T.skipTiles[si][0] === ttx && T.skipTiles[si][1] === tty) { skipped = true; break; }
+            }
+            if (skipped) continue; // ô đen gốc: không tải, mini thành lộ ra dưới
+          }
+          var ttim = loadImg(T.dir + '/' + ttx + '_' + tty + '.jpg');
+          drawImgIfReady(ttim,
+            X(T.ox + (ttx - T.tx0) * T.tile), Y(T.oy + (tty - T.ty0) * T.tile),
+            T.tile * s, T.tile * s);
+        }
+      }
+      // Vật trong khung nhìn, xếp theo chân (như map.js objectsIn).
+      var vis = [];
+      var i, o;
+      for (i = 0; i < mapData.objects.length; i++) {
+        o = mapData.objects[i];
+        if (o.x + o.w < vx0 || o.x > vx1 || o.y + o.h < vy0 || o.y > vy1) continue;
+        vis.push(o);
+      }
+      for (i = 0; i < mapData.townObjects.length; i++) {
+        o = mapData.townObjects[i];
+        if (o.x + o.w < vx0 || o.x > vx1 || o.y + o.h < vy0 || o.y > vy1) continue;
+        vis.push(o);
+      }
+      vis.sort(function (a, b) { return a.key - b.key; });
+      for (i = 0; i < vis.length; i++) {
+        o = vis[i];
+        var oim = loadImg((o.town ? T.dir : O.dir) + '/o/' + o.i + '.png');
+        if (!oim.complete || !oim.naturalWidth) continue;
+        // Bóng tiếp đất (vật điểm rộng >= 40 đơn vị mới).
+        if (!o.line && o.w >= 40) {
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.beginPath();
+          ctx.ellipse(X(o.ax), Y(o.ay), o.w * 0.4 * s, Math.max(2, o.w * 0.11 * s), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.drawImage(oim, X(o.x), Y(o.y), o.w * s, o.h * s);
+      }
+      // ---- Thành Ba Lăng ở tâm ----
+      drawTown(W, vx0, vx1, vy0, vy1);
+      // Tên thành ở quảng trường (nhỏ, không che người chơi lúc spawn).
+      ctx.fillStyle = 'rgba(230,237,243,0.85)';
+      ctx.font = 'bold 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Ba Lăng', X(8000), Y(7450));
+    } else if (mapFailed) {
+      ctx.fillStyle = 'rgba(230,237,243,0.7)';
+      ctx.font = '13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('không tải được map.json', X(8000), Y(8000));
     }
-    // Vòng quái P1 (placeholder, màu khác nhau). V4 r>7500, vẽ tới góc map (~11314).
-    var rings = [
-      { r: 11314, c: 'rgba(120,40,40,0.20)', label: 'Vòng 4 — Vực Hắc Ám (71–100)' },
-      { r: 7500, c: 'rgba(140,110,40,0.22)', label: 'Vòng 3 — Núi Đá Đen (46–70)' },
-      { r: 5500, c: 'rgba(40,110,60,0.25)', label: 'Vòng 2 — Rừng Sương Mù (21–45)' },
-      { r: 3500, c: 'rgba(40,90,110,0.25)', label: 'Vòng 1 — Đồng Cỏ Xanh (1–20)' },
-      { r: 1500, c: 'rgba(60,90,140,0.35)', label: 'Ba Lăng' },
-    ];
-    rings.forEach(function (rg) {
-      ctx.fillStyle = rg.c;
-      ctx.beginPath(); ctx.arc(X(8000), Y(8000), rg.r * s, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.beginPath(); ctx.arc(X(8000), Y(8000), rg.r * s, 0, Math.PI * 2); ctx.stroke();
-    });
-    ctx.fillStyle = '#e6edf3';
-    ctx.font = 'bold 15px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Ba Lăng', X(8000), Y(8000) - 8);
-    ctx.font = '12px system-ui, sans-serif';
-    ctx.fillStyle = 'rgba(230,237,243,0.75)';
-    ctx.fillText('Vòng 1 — Đồng Cỏ Xanh', X(8000), Y(8000 - 2500));
-    ctx.fillText('Vòng 2 — Rừng Sương Mù', X(8000), Y(8000 - 4500));
-    ctx.fillText('Vòng 3 — Núi Đá Đen', X(8000), Y(8000 - 6500));
-    ctx.fillText('Vòng 4 — Vực Hắc Ám', X(8000), Y(8000 - 9400));
-    // Biên map.
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-    ctx.strokeRect(X(0), Y(0), 16000 * s, 16000 * s);
 
     // Thực thể: hình tròn + tên + vạch máu (bot/quái).
     rendered.forEach(function (e, id) {

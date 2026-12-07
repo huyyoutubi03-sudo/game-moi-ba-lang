@@ -141,3 +141,13 @@ game-moi-ba-lang/
   3500–5500 / 5500–7500 / r>7500). Đã sửa code + đo lại từ đầu trên map
   mới (smoke 30 s + đo chính thức 120 s + kiểm tra Chrome). Số đo cũ
   trên map 12000 HỦY, không dùng làm bằng chứng.
+- Đính chính 07/12/2026 (Huy lệnh sau khi xem mắt trên Render): bỏ
+  vòng tròn placeholder, dùng map thật — nền Ba Lăng map 53 làm rộng
+  ra 16000×16000, thành ở tâm theo mẫu Biện Kinh map 37, 2 demo tường
+  qua `?tuong=bienkinh` / `?tuong=votam`. Chỉ đổi PHẦN NHÌN
+  (client.js + art trong public/map53, public/map37, public/map.json);
+  logic/tick/giao thức/vùng bán kính KHÔNG đổi. Chi tiết + số đo:
+  `BAO-CAO-MAP-MOI.md`. Lưu ý: map 37 là Biện Kinh, map 53 mới là
+  Ba Lăng Huyện (brief đầu ghi nhầm 37 là Ba Lăng); không tìm được art
+  tường thành Võ Tâm Offline trong file cục bộ nên demo votam dùng
+  tường thật copy từ Biện Kinh (tham chiếu gần nhất, không bịa).

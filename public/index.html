@@ -36,7 +36,7 @@
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
-  <div><b>Chiến Võ Lâm Xưa (mới) — GĐ-0</b></div>
+  <div><b id="hudTitle">Chiến Võ Lâm Xưa (mới) — GĐ-0</b></div>
   <div>FPS: <span id="fps">—</span> · frame: <span id="frameMs">—</span> ms</div>
   <div>Tick máy chủ: <span id="tick">—</span> · thực thể: <span id="ents">—</span></div>
   <div>Độ trễ render: 100 ms · vị trí: <span id="pos">—</span></div>
@@ -67,8 +67,9 @@
   <button id="btnCopy">Copy JSON</button>
 </div>
 <div id="help">
-  Di chuyển: <b>WASD / mũi tên</b> · Click chuột: đi tới điểm · Lăn chuột: zoom · Kéo chuột phải: không dùng<br>
-  Xanh dương = bạn · Xanh lá = bot · Đỏ = quái · Xám = quái chết · V0 Ba Lăng + V1 Đồng Cỏ Xanh + V2 Rừng Sương Mù + V3 Núi Đá Đen + V4 Vực Hắc Ám
+  Di chuyển: <b>WASD / mũi tên</b> · Click chuột: đi tới điểm · Lăn chuột: zoom<br>
+  Xanh dương = bạn · Xanh lá = bot · Đỏ = quái · Xám = quái chết<br>
+  Demo tường thành: <b>?tuong=bienkinh</b> (Biện Kinh, mặc định) · <b>?tuong=votam</b> (Võ Tâm — tường thật copy từ Biện Kinh, không có art Võ Tâm cục bộ)
 </div>
 <div id="err"></div>
 <script src="measure.js"></script>
