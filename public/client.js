@@ -14,10 +14,13 @@
  *   sau cờ ?art=moi2 MẶC ĐỊNH TẮT. Không đổi mặc định khi chưa Huy duyệt.
  * - Cờ tắt: nền placeholder (đồng cỏ V1 xanh + đá quảng trường + tường
  *   procedural) — game vẫn chạy được sau khi gỡ tiles VL1 cũ (00:36).
- * - Cờ bật: nạp động art2-data.js, vẽ cảnh kiểm art2 (tường trim-sheet +
- *   cổng + nhà + cây + lầu + sói V1 + boss Lang Vương) với Y-sort chuẩn:
+ * - Cờ bật: nạp động art2-data.js, vẽ toàn bộ thành Ba Lăng (tường trim-sheet +
+ *   4 cổng + 12 nhà khu + Ngự Cát + 24 tháp canh + 8 cây đào + Tháp Thí Luyện
+ *   giữa quảng trường + 4 Xa phu + sói V1 + boss Lang Vương) với Y-sort chuẩn:
  *   danh sách vẽ theo chân Y; vật cao tách 2 (phần dưới vào Y-sort,
  *   phần trên vẽ đè lên thực thể); cổng là 1 vật trong danh sách.
+ * - Tháp Thí Luyện (Huy chốt 02:20 08/12/2026): lầu giữa thành CHÍNH LÀ Ải
+ *   Thí Luyện — tháp 5 tầng, cửa vòm vàng nổi bật, bấm vào mở Ải Thí Luyện.
  * - Sói/boss chạy walk 8 khung, đổi khung theo bước đi, lật sprite theo
  *   hướng di chuyển (mẫu gốc quay trái).
  * - KHÔNG còn ?tuong= / ?thanh=moi, KHÔNG nạp tiles map53/map37, KHÔNG
@@ -324,16 +327,23 @@
     }
     for (i = 0; i < M.xaPhu.length; i++) {
       var xp = M.xaPhu[i];
-      if (Math.abs(wx - xp.x) <= 40 && Math.abs(wy - xp.y) <= 40) {
+      if (Math.abs(wx - xp.x) <= 70 && Math.abs(wy - xp.y) <= 70) {
         openXaPhu(xp);
         return true;
       }
     }
     var pv = M.pavilion;
-    if (Math.abs(wx - pv.x) <= pv.size / 2 && Math.abs(wy - pv.y) <= pv.size / 2) {
-      openDialog('Lầu Ba Lăng',
-        '<p>Điểm nhấn giữa thành — lầu lớn trên quảng trường đá. ' +
-        'Quảng trường này cũng là sân đấu lôi đài.</p>');
+    if (Math.abs(wx - pv.x) <= 200 && Math.abs(wy - pv.y) <= 260) {
+      openDialog('Ải Thí Luyện — Tháp Ba Lăng',
+        '<p>Tháp thí luyện cao nhất thành — 5 tầng, cửa vòm vàng. ' +
+        'Vào ải để thử thách bản thân, leo từng tầng tháp.</p>' +
+        '<p><button id="btnVaoAi" style="margin:2px;padding:6px 10px">Vào Ải Thí Luyện</button></p>' +
+        '<p style="color:#8b949e;font-size:12px">Quảng trường này cũng là sân đấu lôi đài.</p>');
+      var btnAi = document.getElementById('btnVaoAi');
+      if (btnAi) btnAi.addEventListener('click', function () {
+        openDialog('Ải Thí Luyện — Tháp Ba Lăng',
+          '<p>Ải Thí Luyện chưa mở — tháp đang hoàn thiện, sẽ mở ở phần sau.</p>');
+      });
       return true;
     }
     return false;
@@ -652,10 +662,11 @@
         }
       }
     }
-    addWallTowers(W.y0 + t / 2, true, [0, -1], 2);  // Bắc
-    addWallTowers(W.y1 - t / 2, true, [0, 1], 2);   // Nam
-    addWallTowers(W.x0 + t / 2, false, [-1, 0], 1); // Tây
-    addWallTowers(W.x1 - t / 2, false, [1, 0], 1);  // Đông
+    // Thành đầy đủ: tháp san sát (Bắc/Nam 6, Tây/Đông 4 mỗi phía + 4 góc = 24).
+    addWallTowers(W.y0 + t / 2, true, [0, -1], 3);  // Bắc
+    addWallTowers(W.y1 - t / 2, true, [0, 1], 3);   // Nam
+    addWallTowers(W.x0 + t / 2, false, [-1, 0], 2); // Tây
+    addWallTowers(W.x1 - t / 2, false, [1, 0], 2);  // Đông
     return list;
   }
   // ---- Sói/boss đi bộ: trạng thái theo thực thể / demo ----
@@ -734,10 +745,12 @@
       ctx.drawImage(pcv, X(M.plaza.x0), Y(M.plaza.y0),
         (M.plaza.x1 - M.plaza.x0) * s, (M.plaza.y1 - M.plaza.y0) * s);
     }
-    drawPavingRect(cx - g, W.y0 - 60, W.gate, t + 120);
-    drawPavingRect(cx - g, W.y1 - t - 60, W.gate, t + 120);
-    drawPavingRect(W.x0 - 60, CY - g, t + 120, W.gate);
-    drawPavingRect(W.x1 - t - 60, CY - g, t + 120, W.gate);
+    // SỬA 02:20 08/12/2026: drawPavingRect(x0,y0,x1,y1) — trước đây truyền
+    // (rộng, cao) vào chỗ (x1, y1) nên đường đá qua cổng KHÔNG vẽ ra.
+    drawPavingRect(cx - g, W.y0 - 60, cx + g, W.y0 + t + 60);
+    drawPavingRect(cx - g, W.y1 - t - 60, cx + g, W.y1 + 60);
+    drawPavingRect(14480, CY - g, W.x0 + t + 60, CY + g); // tây: kéo tới shop Ngự Cát
+    drawPavingRect(W.x1 - t - 60, CY - g, W.x1 + 60, CY + g);
     // Ranh giới 8 vòng (đường mỏng nhạt + nhãn tầng quái) — không tô tint.
     ctx.strokeStyle = 'rgba(255,255,255,0.14)';
     ctx.lineWidth = 2;
@@ -813,9 +826,11 @@
     for (var hi = 0; hi < allHouses.length; hi++) {
       (function (hh) {
         var footY = hh.y + hh.h / 2;
+        // Nhà xen kẽ 2 mẫu (mái xanh-đen / mái đỏ) cho đỡ lặp; Ngự Cát mái đỏ.
+        var hname = (hh === M.nguCat || hi % 2 === 1) ? 'house2' : 'house';
         addSingle(footY, function () {
-          if (art2Ready && a2('house')) {
-            drawA2('house', hh.x, footY, 300, 300, false);
+          if (art2Ready && a2(hname)) {
+            drawA2(hname, hh.x, footY, 300, 300, false);
           } else {
             ctx.fillStyle = '#544a3d';
             ctx.fillRect(X(hh.x - hh.w / 2), Y(hh.y - hh.h / 2), hh.w * s, hh.h * s);
@@ -841,7 +856,7 @@
         });
       })(allHouses[hi]);
     }
-    // Lầu điểm nhấn (tách 2: mái vẽ sau).
+    // Tháp Thí Luyện — Ải Thí Luyện (tách 2: tầng trên vẽ sau).
     (function () {
       var pv = M.pavilion, footY = pv.y + pv.size / 2;
       if (!addSplit('pavilion', pv.x, footY, 512, 512, 0.45, false)) {
@@ -858,10 +873,10 @@
           ctx.fillRect(X(pv.x - 5), Y(pv.y - pv.size * 0.14 - 44), 10 * s, 44 * s);
         });
       }
-      // Biển hiệu lầu (vẽ cùng phần dưới).
+      // Biển hiệu tháp (đặt lệch trái bậc thềm — không che cửa vòm vàng).
       addSingle(footY, function () {
         var pbw = 150, pbh = 26;
-        var pbx = X(pv.x) - pbw * s / 2, pby = Y(pv.y + pv.size / 2 - 34);
+        var pbx = X(pv.x - 210) - pbw * s / 2, pby = Y(pv.y + pv.size / 2 - 34);
         ctx.fillStyle = '#6b4a2f';
         ctx.fillRect(pbx, pby, pbw * s, pbh * s);
         ctx.strokeStyle = '#d8b36a';
@@ -870,18 +885,21 @@
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold ' + Math.max(10, 14 * s) + 'px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Lầu Ba Lăng', X(pv.x), pby + (pbh * s) / 2 + 5);
+        ctx.fillText('Ải Thí Luyện', X(pv.x - 210), pby + (pbh * s) / 2 + 5);
       });
     })();
-    // Tháp canh (16): sprite tháp, tách 2; nòng pháo chĩa đông trong mẫu
-    // GĐ-1 (cần sửa đợt 2) — tháp tường tây lật ngang cho nòng chĩa tây.
+    // Tháp canh (24): nòng pháo chĩa ra ngoài theo tường — Bắc towerN (chĩa bắc),
+    // Nam towerS (chĩa nam), Đông tower (chĩa đông), Tây tower lật ngang (chĩa tây).
     var tws = towerList(W);
     for (var ti = 0; ti < tws.length; ti++) {
       (function (tw) {
         var footY = tw.y + tw.ts / 2;
         var dw = tw.ts, dh = tw.ts * 320 / 256;
-        var flip = tw.dx < 0;
-        if (!addSplit('tower', tw.x, footY, dw, dh, 0.40, flip)) {
+        var tname = 'tower', flip = false;
+        if (tw.dy < 0) { tname = 'towerN'; flip = tw.dx > 0; }
+        else if (tw.dy > 0) { tname = 'towerS'; flip = tw.dx > 0; }
+        else { flip = tw.dx < 0; }
+        if (!addSplit(tname, tw.x, footY, dw, dh, 0.40, flip)) {
           addSingle(footY, function () {
             ctx.fillStyle = '#544a3d';
             ctx.fillRect(X(tw.x - tw.ts / 2), Y(tw.y - tw.ts / 2), tw.ts * s, tw.ts * s);
@@ -893,8 +911,9 @@
         }
       })(tws[ti]);
     }
-    // Cây đào (4 cây trong quảng trường, lùi khỏi biển hiệu nhà khu).
-    var trees = [[15600, 15800], [16400, 15800], [15600, 16200], [16400, 16200]];
+    // Cây đào (8 cây trong quảng trường, lùi khỏi biển hiệu nhà khu).
+    var trees = [[15600, 15800], [16400, 15800], [15600, 16200], [16400, 16200],
+      [15500, 15650], [16500, 15650], [15500, 16350], [16500, 16350]];
     for (var tri = 0; tri < trees.length; tri++) {
       (function (tx, ty) {
         addSingle(ty, function () {
@@ -910,6 +929,43 @@
           }
         });
       })(trees[tri][0], trees[tri][1]);
+    }
+    // Xa phu (4 cổng): sprite người + ngựa + xe, biển hiệu gỗ "Xa phu" đặt
+    // lệch trái (đứng cạnh người đánh xe, không che ngựa/xe). Cổng tây lật ngang.
+    for (var xi = 0; xi < M.xaPhu.length; xi++) {
+      (function (xp) {
+        var footY = xp.y + 30;
+        addSingle(footY, function () {
+          if (art2Ready && a2('xaphu')) {
+            ctx.fillStyle = 'rgba(0,0,0,0.30)';
+            ctx.beginPath(); ctx.ellipse(X(xp.x), Y(footY), 60 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fill();
+            drawA2('xaphu', xp.x, footY, 256, 256, xp.gate === 'W');
+          } else {
+            ctx.fillStyle = 'rgba(0,0,0,0.30)';
+            ctx.beginPath(); ctx.ellipse(X(xp.x), Y(footY), 14 * s, 5 * s, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#273543';
+            ctx.beginPath();
+            ctx.moveTo(X(xp.x - 8), Y(footY)); ctx.lineTo(X(xp.x - 6), Y(footY - 42));
+            ctx.lineTo(X(xp.x + 6), Y(footY - 42)); ctx.lineTo(X(xp.x + 8), Y(footY));
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#f2c89b';
+            ctx.beginPath(); ctx.arc(X(xp.x), Y(footY - 48), 7 * s, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#d8b36a';
+            ctx.beginPath(); ctx.arc(X(xp.x), Y(footY - 50), 8 * s, Math.PI, 0); ctx.fill();
+          }
+          var bw = 96, bh = 24;
+          var bx = X(xp.x - 160) - bw * s / 2, by = Y(footY - 26);
+          ctx.fillStyle = '#6b4a2f';
+          ctx.fillRect(bx, by, bw * s, bh * s);
+          ctx.strokeStyle = '#d8b36a';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(bx, by, bw * s, bh * s);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold ' + Math.max(10, 13 * s) + 'px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Xa phu', X(xp.x - 160), by + (bh * s) / 2 + 5);
+        });
+      })(M.xaPhu[xi]);
     }
     // Sói V1 + boss Lang Vương demo (đi vòng tròn ngoài cổng nam, cỏ V1).
     if (art2Ready) {
@@ -1270,6 +1326,15 @@
     // Trạng thái art2 (Cổng 1/3): cờ bật không, atlas đã tải không, lỗi không.
     art2: function () {
       return { flag: art2, ready: art2Ready, failed: art2Failed,
+        frames: art2Frames ? Object.keys(art2Frames).length : 0 };
+    },
+    // Thống kê thành (Cổng 1/3): tháp/nhà/cây/Xa phu/tháp thí luyện.
+    city: function () {
+      if (!mapData || !mapData.thanhMoi) return { loaded: false };
+      return { loaded: true, towers: towerList(mapData.wall).length,
+        houses: mapData.thanhMoi.houses.length, trees: 8,
+        xaPhu: mapData.thanhMoi.xaPhu.length,
+        pavilion: 'Ải Thí Luyện',
         frames: art2Frames ? Object.keys(art2Frames).length : 0 };
     },
   };

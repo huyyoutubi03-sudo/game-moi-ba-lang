@@ -119,13 +119,17 @@ def bbox_of(rgba):
     return a.getbbox()
 
 
-def fit_frame(rgba, fw, fh, body_w, name=''):
-    """Thu nhỏ sao cho chiều rộng bbox = body_w, đặt đáy giữa khung (chân đế = đáy khung)."""
+def fit_frame(rgba, fw, fh, body_w, name='', fit_h=None):
+    """Thu nhỏ sao cho chiều rộng bbox = body_w, đặt đáy giữa khung (chân đế = đáy khung).
+    fit_h: trần chiều cao bbox (dùng cho sprite cao như tháp — scale = min(theo rộng, theo cao))."""
     bb = bbox_of(rgba)
     if not bb:
         raise ValueError('empty sprite: ' + name)
     bw = bb[2] - bb[0]
+    bh = bb[3] - bb[1]
     scale = body_w / float(bw)
+    if fit_h:
+        scale = min(scale, fit_h / float(bh))
     nw = max(1, int(round(rgba.size[0] * scale)))
     nh = max(1, int(round(rgba.size[1] * scale)))
     r = rgba.resize((nw, nh), Image.LANCZOS)
@@ -494,11 +498,19 @@ def main():
     raws = {
         'paving': 'media-generation-art2-paving-raw-0-37ae95d4-0976-4410-bd63-f4a034bacd9a.png',
         'walltrim': 'media-generation-art2-walltrim-raw-0-abb2500e-095c-41b7-afd4-601ddf3a40ba.png',
-        'pavilion': 'media-generation-art2-pavilion-raw-0-fefada54-0a12-473a-858b-fdbc501acfe1.png',
+        # Tháp Thí Luyện (Huy chốt 02:20 08/12/2026: lầu giữa thành = Ải Thí Luyện).
+        # Thay lầu 3 tầng cũ bằng tháp 5 tầng, cửa vòm vàng nổi bật.
+        'pavilion': 'media-generation-art2-thap-thi-luyen-raw-0-71d0cdec-3488-44a5-9cf1-8a51ec56be45.webp',
         'gate': 'media-generation-art2-gate-raw-0-b3490124-cec1-4706-bbc6-346fa7372fb0.png',
         'house': 'media-generation-art2-house-raw-0-87cc12b0-c5ae-4a1d-bac0-497952a79eba.png',
         'tree': 'media-generation-art2-tree-raw-0-311f43bd-ace1-4208-803d-e3c22e422002.png',
         'tower': 'media-generation-art2-tower-raw-0-ba64f2be-093e-4ec6-ae7b-f1982d64e6ef.png',
+        # Thành đầy đủ (Huy lệnh 02:13 08/12/2026): tháp nòng chĩa bắc/nam,
+        # Xa phu (người + ngựa + xe), nhà mái đỏ (biến thể nhà khu).
+        'towerN': 'media-generation-art2-towern-raw-0-34747f7a-046e-4f26-b3ae-5d58d10c33fc.webp',
+        'towerS': 'media-generation-art2-towers-raw-0-c8d9612d-43da-4f69-bc97-6a41d72b047a.webp',
+        'xaphu': 'media-generation-art2-xaphu-raw-0-cc0ac230-bf51-4bc0-9163-5c97305e328b.webp',
+        'house2': 'media-generation-art2-house2-raw-0-e21c35f3-d6a3-42c0-bcbd-2436780aeb00.webp',
         'corner': 'media-generation-art2-corner-raw-0-6ccf226a-8f17-4284-a6fc-79a490bf4101.png',
         'wolfkey': 'media-generation-art2-wolfkey-raw-0-0b2e087b-66be-4f73-9c73-e4b7baba0bd7.png',
         'wolfwalk': 'media-generation-art2-wolfwalk-raw-0-b71e6cac-528e-4c6f-8e3f-e3ff9b480ac4.png',
@@ -519,20 +531,24 @@ def main():
     report['assets']['walltrim'] = {'frame': trim.size, 'colors': count_colors(trim), **tinfo}
     # 2. sprite tĩnh: tách nền → vừa khung → khóa palette
     specs = [
-        ('pavilion', 512, 512, 300),
-        ('gate', 448, 448, 420),
-        ('house', 320, 320, 300),
-        ('tree', 256, 256, 200),
-        ('tower', 256, 320, 200),
-        ('corner', 256, 256, 200),
-        ('wolfkey', 256, 256, 90),
-        ('bosskey', 384, 384, 170),
+        ('pavilion', 512, 512, 300, 480),  # tháp thí luyện: cao 480, rộng theo tỉ lệ
+        ('gate', 448, 448, 420, None),
+        ('house', 320, 320, 300, None),
+        ('tree', 256, 256, 200, None),
+        ('tower', 256, 320, 200, None),
+        ('towerN', 256, 256, 200, None),
+        ('towerS', 256, 256, 200, None),
+        ('xaphu', 256, 256, 240, None),
+        ('house2', 256, 256, 240, None),
+        ('corner', 256, 256, 200, None),
+        ('wolfkey', 256, 256, 90, None),
+        ('bosskey', 384, 384, 170, None),
     ]
     frames = [('paving', paving), ('walltrim', trim)]
-    for fid, fw, fh, body in specs:
+    for fid, fw, fh, body, fit_h in specs:
         rgba = cutout(os.path.join(RAW, raws[fid]))
         bb = bbox_of(rgba)
-        fr = fit_frame(rgba, fw, fh, body, fid)
+        fr = fit_frame(rgba, fw, fh, body, fid, fit_h=fit_h)
         fr = palette_snap(fr, fid)
         frames.append((fid, fr))
         report['assets'][fid] = {'frame': (fw, fh), 'body_w': body,
