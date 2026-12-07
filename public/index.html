@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiến Võ Lâm Xưa (mới) — GĐ-0 Prototype chuyển động</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0d1117; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #e6edf3; }
+  #game { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+  #hud { position: fixed; top: 8px; left: 8px; background: rgba(13,17,23,.85);
+    border: 1px solid #30363d; border-radius: 8px; padding: 8px 10px; font-size: 13px;
+    line-height: 1.5; pointer-events: none; min-width: 230px; }
+  #hud b { color: #58a6ff; }
+  #panel { position: fixed; top: 8px; right: 8px; width: 330px; max-height: calc(100vh - 16px);
+    overflow-y: auto; background: rgba(13,17,23,.92); border: 1px solid #30363d;
+    border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.55; }
+  #panel h2 { margin: 0 0 6px; font-size: 14px; color: #f0b429; }
+  #panel h3 { margin: 10px 0 4px; font-size: 12px; color: #58a6ff; }
+  #panel table { border-collapse: collapse; width: 100%; }
+  #panel td { padding: 1px 4px 1px 0; vertical-align: top; }
+  #panel td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: #3ddc84; font-weight: bold; }
+  .bad { color: #ff6b6b; font-weight: bold; }
+  .warn { color: #f0b429; font-weight: bold; }
+  #panel button { margin: 4px 4px 0 0; padding: 5px 9px; border: 1px solid #30363d;
+    background: #21262d; color: #e6edf3; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  #panel button:hover { background: #30363d; }
+  #help { position: fixed; bottom: 8px; left: 8px; background: rgba(13,17,23,.85);
+    border: 1px solid #30363d; border-radius: 8px; padding: 6px 10px; font-size: 12px;
+    line-height: 1.5; pointer-events: none; }
+  #err { position: fixed; bottom: 8px; right: 8px; background: #3d0d0d; border: 1px solid #ff6b6b;
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #ffb3b3; display: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div><b>Chiến Võ Lâm Xưa (mới) — GĐ-0</b></div>
+  <div>FPS: <span id="fps">—</span> · frame: <span id="frameMs">—</span> ms</div>
+  <div>Tick máy chủ: <span id="tick">—</span> · thực thể: <span id="ents">—</span></div>
+  <div>Độ trễ render: 100 ms · vị trí: <span id="pos">—</span></div>
+  <div>Trạng thái: <span id="conn">đang kết nối…</span></div>
+</div>
+<div id="panel">
+  <h2>Đo lường chuyển động (P-0β port)</h2>
+  <div>Chạy: <span id="runTime">0</span>s · dòng đã đo: <span id="mRows">0</span></div>
+  <div>Cổng GĐ-0 (player+bot): <span id="gate">—</span></div>
+  <table>
+    <tr><td>Bước lớn (khóa)</td><td class="r" id="mBig">0</td></tr>
+    <tr><td>Nối được (khóa)</td><td class="r" id="mJoined">0</td></tr>
+    <tr><td>Tỉ lệ nối khóa</td><td class="r" id="mRate">—</td></tr>
+    <tr><td>DAT-snap</td><td class="r" id="mDat">0</td></tr>
+    <tr><td>Snap (&gt;40)</td><td class="r" id="mSnap">0</td></tr>
+    <tr><td>Bước lớn (raw, không chuỗi yên)</td><td class="r" id="mRaw">0</td></tr>
+    <tr><td>Khung thiếu snapshot (starved)</td><td class="r" id="mStarved">0</td></tr>
+    <tr><td>Khung bắt kịp (catch-up)</td><td class="r" id="mCatch">0</td></tr>
+    <tr><td>disp p50 / p90 / p99 / max</td><td class="r" id="mDisp">—</td></tr>
+    <tr><td>Lỗi console</td><td class="r" id="mErr">0</td></tr>
+  </table>
+  <h3>Phân rã khóa (player+bot)</h3>
+  <div id="mClasses">—</div>
+  <h3>Quần thể</h3>
+  <div id="mKinds">—</div>
+  <button id="btnJson">Tải JSON đo</button>
+  <button id="btnReset">Reset đo</button>
+  <button id="btnCopy">Copy JSON</button>
+</div>
+<div id="help">
+  Di chuyển: <b>WASD / mũi tên</b> · Click chuột: đi tới điểm · Lăn chuột: zoom · Kéo chuột phải: không dùng<br>
+  Xanh dương = bạn · Xanh lá = bot · Đỏ = quái · Xám = quái chết · V0 Ba Lăng + V1 Đồng Cỏ Xanh + V2 Rừng Sương Mù + V3 Núi Đá Đen + V4 Vực Hắc Ám
+</div>
+<div id="err"></div>
+<script src="measure.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

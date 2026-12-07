@@ -1,0 +1,16 @@
+{
+  "name": "game-moi-ba-lang",
+  "version": "0.1.0",
+  "description": "Chien Vo Lam Xua (moi) - GĐ-0 prototype chuyen dong: 1 map Ba Lang, Node + WebSocket tu viet, tick 20Hz",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "measure": "node tools/measure-run.js",
+    "cdp-check": "node tools/cdp-check.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

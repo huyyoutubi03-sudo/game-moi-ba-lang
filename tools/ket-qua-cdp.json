@@ -1,0 +1,9 @@
+{
+  "tool": "cdp-check.js/1",
+  "seconds": 135,
+  "url": "http://localhost:8080/",
+  "finishedAt": "2026-12-07T08:08:37.052Z",
+  "errors": [],
+  "fpsSamples": [],
+  "lastMeasure": null
+}
