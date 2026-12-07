@@ -344,6 +344,20 @@ wss.on('connection', function (ws) {
         var my = clamp(+msg.y || 0, 0, MAP_SIZE);
         player.tx = mx; player.ty = my;
         player.inputX = 0; player.inputY = 0;
+      } else if (msg.type === 'teleport') {
+        // Demo thành mới (?thanh=moi): Xa phu tele tới bãi quái theo bậc cấp.
+        // Chỉ dùng trong demo (GĐ-0 chưa có cấp/kiểm quyền thật — client đã
+        // khóa bậc vượt quá +1 theo cấp demo). Dịch chuyển có chủ đích:
+        // seg++ để client KHÔNG nội suy xuyên qua điểm nhảy (như respawn).
+        // LƯU Ý đo lường: tele tạo 1 bước nhảy disp>40 của player nên cổng
+        // GĐ-0 sẽ đếm snapGate+1 NẾU đo sau tele — lấy số cổng TRƯỚC khi
+        // bấm tele (xem BAO-CAO-THANH-MOI.md). Harness không tele nên không ảnh hưởng.
+        var tx2 = clamp(+msg.x || 0, 0, MAP_SIZE);
+        var ty2 = clamp(+msg.y || 0, 0, MAP_SIZE);
+        player.x = tx2; player.y = ty2; player.vx = 0; player.vy = 0;
+        player.tx = null; player.ty = null; player.inputX = 0; player.inputY = 0;
+        player.desVx = 0; player.desVy = 0; player.seg++;
+        player.ring = ringOf(tx2, ty2);
       } else if (msg.type === 'client-error') {
         clientErrorCount++;
         console.error('[client-error]', String(msg.msg || '').slice(0, 500));

@@ -41,6 +41,19 @@
   #btnDo { position: fixed; bottom: 8px; right: 8px; z-index: 5; padding: 4px 10px;
     border: 1px solid #30363d; background: rgba(33,38,45,.85); color: #e6edf3;
     border-radius: 6px; cursor: pointer; font-size: 12px; }
+  /* Khung đối thoại thành mới (?thanh=moi): bấm nhà khu / Xa phu / lầu / Ngự Cát */
+  #dlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 420px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px);
+    overflow-y: auto; background: rgba(13,17,23,.96); border: 1px solid #d8b36a;
+    border-radius: 10px; padding: 14px 16px; z-index: 10; font-size: 14px; line-height: 1.6; }
+  #dlgTitle { font-size: 16px; font-weight: bold; color: #f0b429; margin-bottom: 6px; }
+  #dlgBody p { margin: 6px 0; }
+  #dlgBody button { margin: 2px; padding: 6px 10px; border: 1px solid #30363d;
+    background: #21262d; color: #e6edf3; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  #dlgBody button:hover:not(:disabled) { background: #30363d; }
+  #dlgBody button:disabled { opacity: .45; cursor: not-allowed; }
+  #dlgClose { margin-top: 10px; padding: 6px 14px; border: 1px solid #30363d;
+    background: #21262d; color: #e6edf3; border-radius: 6px; cursor: pointer; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -85,6 +98,11 @@
   Xanh dương = bạn · Xanh lá = bot · Đỏ = quái · Xám = quái chết
 </div>
 <div id="err"></div>
+<div id="dlg" style="display:none">
+  <div id="dlgTitle"></div>
+  <div id="dlgBody"></div>
+  <button id="dlgClose">Đóng</button>
+</div>
 <button id="btnDo" title="Hiện/ẩn bảng đo (F9)">Đo</button>
 <script src="measure.js"></script>
 <script src="client.js"></script>

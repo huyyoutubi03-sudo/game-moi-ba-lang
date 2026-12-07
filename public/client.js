@@ -47,8 +47,18 @@
       return m ? m[1] : 'bienkinh';
     } catch (e) { return 'bienkinh'; }
   })();
+  // Demo thành mới (?thanh=moi, Huy duyệt 23:02 07/12/2026): GIỮ NGUYÊN 2
+  // demo cũ (?tuong=bienkinh / ?tuong=votam) — chỉ đổi phần nhìn của thành
+  // + khu + Xa phu (xem TONG-HOP-THANH-BA-LANG-MOI.md + bổ sung 22:37 /
+  // 22:41 / 22:48 / 23:02). Không đổi đồng bộ/tick/vùng logic máy chủ.
+  var thanhMoi = (function () {
+    try { return /[?&]thanh=moi/.test(location.search || ''); }
+    catch (e) { return false; }
+  })();
   var hudT = document.getElementById('hudTitle');
-  if (hudT) hudT.textContent = 'Chiến Võ Lâm Xưa (mới) — GĐ-0 · tường ' +
+  if (hudT) hudT.textContent = thanhMoi ?
+    'Chiến Võ Lâm Xưa (mới) — GĐ-0 · thành Ba Lăng mới' :
+    'Chiến Võ Lâm Xưa (mới) — GĐ-0 · tường ' +
     (wallStyle === 'votam' ? 'Võ Tâm' : 'Biện Kinh');
   var mapData = null;          // fetch('map.json') -> {outer, town, wall, objects, townObjects}
   var mapFailed = false;
@@ -61,6 +71,7 @@
   // việc ở zoom mặc định mới (~470 URL), đủ chỗ cho cả 2 mini + tiles + vật.
   var imgCache = new Map();    // src -> Image (có thêm _st: {done, lastUsed})
   var IMG_CAP = 1500;
+  var plazaCv = null; // cache offscreen: lát đá quảng trường vẽ 1 lần, vẽ lại mỗi frame bằng drawImage (đỡ ~700 fillRect/frame)
   function loadImg(src) {
     var im = imgCache.get(src);
     if (im) { im._st.lastUsed = frameNo; return im; }
@@ -190,9 +201,112 @@
     return { x: cam.x + (sx - canvas.width / 2) / cam.scale,
              y: cam.y + (sy - canvas.height / 2) / cam.scale };
   }
+
+  // ---- Thành mới (?thanh=moi): bấm nhà khu / Xa phu / lầu / Ngự Cát mở
+  // đối thoại (không đi tới). Không đụng handler click-to-move của 2 demo cũ.
+  var DEMO_LEVEL = 1; // demo Xa phu: cấp người chơi (GĐ-0 chưa có cấp thật)
+  var dlgEl = null;
+  function openDialog(title, bodyHtml) {
+    if (!dlgEl) dlgEl = document.getElementById('dlg');
+    if (!dlgEl) return;
+    document.getElementById('dlgTitle').textContent = title;
+    document.getElementById('dlgBody').innerHTML = bodyHtml;
+    dlgEl.style.display = 'block';
+  }
+  function closeDialog() {
+    if (dlgEl) dlgEl.style.display = 'none';
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  // Điểm ngẫu nhiên trong 1 vòng chữ nhật (vành giữa inner và outer).
+  function randPointInRectRing(R) {
+    for (var t = 0; t < 20; t++) {
+      var x = R.outer.x0 + Math.random() * (R.outer.x1 - R.outer.x0);
+      var y = R.outer.y0 + Math.random() * (R.outer.y1 - R.outer.y0);
+      if (x < R.inner.x0 || x > R.inner.x1 || y < R.inner.y0 || y > R.inner.y1) {
+        return { x: Math.round(x), y: Math.round(y) };
+      }
+    }
+    return { x: Math.round((R.outer.x1 + R.inner.x1) / 2),
+             y: Math.round((R.outer.y0 + R.outer.y1) / 2) };
+  }
+  function openXaPhu(xp) {
+    var M = mapData.thanhMoi;
+    var curBand = Math.floor((DEMO_LEVEL - 1) / 50); // bậc chứa cấp hiện tại
+    var html = '<p>Cấp của bạn (demo): <b>' + DEMO_LEVEL + '</b> — chỉ đi được bậc ' +
+      'hiện tại và hơn 1 bậc. Chọn bậc là tự tele tới tọa độ ngẫu nhiên trong ' +
+      'bãi quái bậc đó.</p><div id="xaBands">';
+    for (var i = 0; i < M.bands.length; i++) {
+      var b = M.bands[i];
+      var locked = b.i > curBand + 1;
+      html += '<button data-band="' + b.i + '"' + (locked ? ' disabled' : '') +
+        ' style="margin:2px;padding:6px 8px">' + b.min + '–' + b.max +
+        (locked ? ' (khóa)' : '') + '</button>';
+    }
+    var nextMin = M.bands[curBand + 1] ? M.bands[curBand + 1].min : 999;
+    html += '</div><p style="color:#8b949e;font-size:12px">Bậc khóa: chưa đủ cấp ' +
+      '(lên cấp ' + nextMin + ' mới mở được bậc tiếp theo).</p>';
+    openDialog('Xa phu — cổng ' + xp.gate, html);
+    var btns = document.querySelectorAll('#xaBands button[data-band]');
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener('click', function (ev) {
+        var bi = parseInt(ev.currentTarget.getAttribute('data-band'), 10);
+        var band = M.bands[bi];
+        var R = M.rings[band.ring - 1];
+        var p = randPointInRectRing(R);
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'teleport', x: p.x, y: p.y }));
+        }
+        openDialog('Xa phu — cổng ' + xp.gate,
+          '<p>Đã tele tới bãi quái <b>' + band.min + '–' + band.max + '</b> (Vòng ' +
+          band.ring + ', quái cấp ' + R.lvlMin + '–' + R.lvlMax + ') tại tọa độ ' +
+          p.x + '/' + p.y + '.</p>');
+      });
+    }
+  }
+  // Trả true nếu click trúng 1 khu / Xa phu / lầu / Ngự Cát (đã mở đối thoại).
+  function handleZoneClick(wx, wy) {
+    var M = mapData.thanhMoi;
+    var i, h;
+    for (i = 0; i < M.houses.length; i++) {
+      h = M.houses[i];
+      if (wx >= h.x - h.w / 2 && wx <= h.x + h.w / 2 &&
+          wy >= h.y - h.h / 2 && wy <= h.y + h.h / 2) {
+        openDialog(h.name, '<p>' + esc(h.desc) + '</p>');
+        return true;
+      }
+    }
+    var nc = M.nguCat;
+    if (wx >= nc.x - nc.w / 2 && wx <= nc.x + nc.w / 2 &&
+        wy >= nc.y - nc.h / 2 && wy <= nc.y + nc.h / 2) {
+      openDialog(nc.name, '<p>' + esc(nc.desc) + '</p>' +
+        '<p>Tiêu Kíp Tán: <b>50.000 lượng/cái</b> (−1 điểm PK).</p>');
+      return true;
+    }
+    for (i = 0; i < M.xaPhu.length; i++) {
+      var xp = M.xaPhu[i];
+      if (Math.abs(wx - xp.x) <= 40 && Math.abs(wy - xp.y) <= 40) {
+        openXaPhu(xp);
+        return true;
+      }
+    }
+    var pv = M.pavilion;
+    if (Math.abs(wx - pv.x) <= pv.size / 2 && Math.abs(wy - pv.y) <= pv.size / 2) {
+      openDialog('Lầu Ba Lăng',
+        '<p>Điểm nhấn giữa thành — lầu lớn trên quảng trường đá. ' +
+        'Quảng trường này cũng là sân đấu lôi đài.</p>');
+      return true;
+    }
+    return false;
+  }
   canvas.addEventListener('click', function (ev) {
-    if (!ws || ws.readyState !== WebSocket.OPEN || myId === null) return;
     var w = screenToWorld(ev.clientX, ev.clientY);
+    // Thành mới: bấm nhà/Xa phu/lầu/Ngự Cát thì mở đối thoại, KHÔNG đi tới.
+    if (thanhMoi && mapData && mapData.thanhMoi) {
+      if (handleZoneClick(w.x, w.y)) return;
+    }
+    if (!ws || ws.readyState !== WebSocket.OPEN || myId === null) return;
     ws.send(JSON.stringify({ type: 'moveto', x: Math.round(w.x), y: Math.round(w.y) }));
   });
   canvas.addEventListener('wheel', function (ev) {
@@ -237,6 +351,8 @@
   //   tường thật copy từ Biện Kinh (đã vẽ cùng vật thành) + cổng nhà thật.
   function drawTown(W, vx0, vx1, vy0, vy1) {
     if (W.x1 < vx0 || W.x0 > vx1 || W.y1 < vy0 || W.y0 > vy1) return;
+    // Thành mới: vẽ riêng, không đụng 2 nhánh cũ (bienkinh/votam).
+    if (thanhMoi && mapData && mapData.thanhMoi) { drawThanhMoi(W, vx0, vx1, vy0, vy1); return; }
     var s = cam.scale;
     function X(x) { return x * s + (canvas.width / 2 - cam.x * s); }
     function Y(y) { return y * s + (canvas.height / 2 - cam.y * s); }
@@ -353,6 +469,222 @@
       ctx.fillRect(X(px - 60), Y(py - 60), 120 * s, 120 * s);
       ctx.fillStyle = '#8a6a4a';
       ctx.fillRect(X(px - 35), Y(py - 35), 70 * s, 70 * s);
+    }
+  }
+
+  // ---- Thành Ba Lăng mới (?thanh=moi) — Huy duyệt 23:02 07/12/2026 ----
+  // Tường đá xám hình chữ nhật, 4 cổng vuông (ảnh o/182 vẽ vuông), quảng
+  // trường đá + lầu điểm nhấn (KHÔNG hồ nước — Huy không thích nước trong
+  // thành), 12 nhà khu có biển hiệu, 4 Xa phu ở cổng, shop Ngự Cát ngoài
+  // cổng tây, 8 vòng chữ nhật đồng tâm. Toàn bộ vẽ procedural từ code có
+  // sẵn (band/stoneRoad) — không art mới, không thêm URL ảnh nào.
+  function drawThanhMoi(W, vx0, vx1, vy0, vy1) {
+    var M = mapData.thanhMoi;
+    var s = cam.scale;
+    function X(x) { return x * s + (canvas.width / 2 - cam.x * s); }
+    function Y(y) { return y * s + (canvas.height / 2 - cam.y * s); }
+    var t = W.thick, g = W.gate / 2, cx = 8000;
+    var pal = M.wallColor;
+    // Lát đá (mẫu viên 46x34 so le như stoneRoad cũ — khớp đường đá trong
+    // tiles, không dùng mảng phẳng): đường qua cổng + 4 lối ra lầu.
+    function stoneFill(x, y, w, h, seed) {
+      ctx.fillStyle = '#6f6a5c';
+      ctx.fillRect(X(x), Y(y), w * s, h * s);
+      var cw = 46, ch = 34;
+      for (var iy = 0; iy * ch < h; iy++) {
+        var off = (iy % 2) ? cw / 2 : 0;
+        for (var ix = -1; ix * cw < w + cw; ix++) {
+          var sx = x + ix * cw + off, sy = y + iy * ch;
+          if (sx >= x + w || sx + cw <= x) continue;
+          var hh = ((ix * 73856093) ^ (iy * 19349663) ^ (seed * 83492791)) >>> 0;
+          var dv = (hh % 25) - 12;
+          ctx.fillStyle = 'rgb(' + (163 + dv) + ',' + (156 + dv) + ',' + (139 + dv) + ')';
+          var ax = Math.max(sx, x), ay = Math.max(sy, y);
+          var bx = Math.min(sx + cw, x + w), by = Math.min(sy + ch, y + h);
+          ctx.fillRect(X(ax) + 1.5 * s, Y(ay) + 1.5 * s,
+            Math.max(0, bx - ax - 3) * s, Math.max(0, by - ay - 3) * s);
+        }
+      }
+    }
+    // Lát đá quảng trường: vẽ 1 lần vào canvas offscreen (1200x900),
+    // mỗi frame chỉ drawImage (đỡ ~700 fillRect/frame).
+    function stonePattern(c2, w, h, seed) {
+      c2.fillStyle = '#6f6a5c';
+      c2.fillRect(0, 0, w, h);
+      var cw = 46, ch = 34;
+      for (var iy = 0; iy * ch < h; iy++) {
+        var off = (iy % 2) ? cw / 2 : 0;
+        for (var ix = -1; ix * cw < w + cw; ix++) {
+          var sx = ix * cw + off, sy = iy * ch;
+          if (sx >= w || sx + cw <= 0) continue;
+          var hh = ((ix * 73856093) ^ (iy * 19349663) ^ (seed * 83492791)) >>> 0;
+          var dv = (hh % 25) - 12;
+          c2.fillStyle = 'rgb(' + (163 + dv) + ',' + (156 + dv) + ',' + (139 + dv) + ')';
+          var ax = Math.max(sx, 0), ay = Math.max(sy, 0);
+          var bx = Math.min(sx + cw, w), by = Math.min(sy + ch, h);
+          c2.fillRect(ax + 1.5, ay + 1.5, Math.max(0, bx - ax - 3), Math.max(0, by - ay - 3));
+        }
+      }
+    }
+    // 1. Ranh giới 8 vòng chữ nhật đồng tâm (đường mỏng nhạt) + nhãn tầng quái.
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 2;
+    ctx.font = 'bold 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (var ri = 0; ri < M.rings.length; ri++) {
+      var R = M.rings[ri];
+      if (R.outer.x1 < vx0 || R.outer.x0 > vx1 || R.outer.y1 < vy0 || R.outer.y0 > vy1) continue;
+      ctx.strokeRect(X(R.outer.x0), Y(R.outer.y0),
+        (R.outer.x1 - R.outer.x0) * s, (R.outer.y1 - R.outer.y0) * s);
+      ctx.fillStyle = 'rgba(230,237,243,0.55)';
+      ctx.fillText('Vòng ' + R.id + ' · quái ' + R.lvlMin + '–' + R.lvlMax,
+        X(8000), Y(R.outer.y0) + 18);
+    }
+    // 2. Quảng trường đá (phủ kín ao cũ tile 21-22 x ty13) — KHÔNG hồ nước.
+    if (!plazaCv) {
+      plazaCv = document.createElement('canvas');
+      plazaCv.width = M.plaza.x1 - M.plaza.x0;
+      plazaCv.height = M.plaza.y1 - M.plaza.y0;
+      stonePattern(plazaCv.getContext('2d'), plazaCv.width, plazaCv.height, 7);
+    }
+    ctx.drawImage(plazaCv, X(M.plaza.x0), Y(M.plaza.y0),
+      (M.plaza.x1 - M.plaza.x0) * s, (M.plaza.y1 - M.plaza.y0) * s);
+    // 3. Đường đá qua 4 cổng (420 rộng, khớp ô cổng vuông).
+    stoneFill(cx - g, W.y0 - 60, W.gate, t + 120, 0);
+    stoneFill(cx - g, W.y1 - t - 60, W.gate, t + 120, 1);
+    stoneFill(W.x0 - 60, 8000 - g, t + 120, W.gate, 2);
+    stoneFill(W.x1 - t - 60, 8000 - g, t + 120, W.gate, 3);
+    // 4. Tường đá xám: bóng + dải (mạch + mép sáng + răng tường).
+    var segs = [
+      [W.x0, W.y0, cx - g - W.x0, t], [cx + g, W.y0, W.x1 - cx - g, t],
+      [W.x0, W.y1 - t, cx - g - W.x0, t], [cx + g, W.y1 - t, W.x1 - cx - g, t],
+      [W.x0, W.y0, t, 8000 - g - W.y0], [W.x0, 8000 + g, t, W.y1 - 8000 - g],
+      [W.x1 - t, W.y0, t, 8000 - g - W.y0], [W.x1 - t, 8000 + g, t, W.y1 - 8000 - g],
+    ];
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    for (var si = 0; si < segs.length; si++) {
+      ctx.fillRect(X(segs[si][0]) + 16 * s, Y(segs[si][1]) + 20 * s,
+        segs[si][2] * s, segs[si][3] * s);
+    }
+    function grayBand(x, y, w, h, horiz) {
+      ctx.fillStyle = pal.fill;
+      ctx.fillRect(X(x), Y(y), w * s, h * s);
+      ctx.strokeStyle = pal.mortar;
+      ctx.lineWidth = 1;
+      var i, p;
+      if (horiz) {
+        for (p = y + 22; p < y + h; p += 22) {
+          ctx.beginPath(); ctx.moveTo(X(x), Y(p)); ctx.lineTo(X(x + w), Y(p)); ctx.stroke();
+        }
+        for (i = 0; i * 44 < w; i++) {
+          p = x + i * 44 + ((Math.floor((y) / 22) % 2) ? 22 : 0);
+          if (p > x && p < x + w) {
+            ctx.beginPath(); ctx.moveTo(X(p), Y(y)); ctx.lineTo(X(p), Y(y + h)); ctx.stroke();
+          }
+        }
+      } else {
+        for (p = x + 22; p < x + w; p += 22) {
+          ctx.beginPath(); ctx.moveTo(X(p), Y(y)); ctx.lineTo(X(p), Y(y + h)); ctx.stroke();
+        }
+        for (i = 0; i * 44 < h; i++) {
+          p = y + i * 44 + ((Math.floor((x) / 22) % 2) ? 22 : 0);
+          if (p > y && p < y + h) {
+            ctx.beginPath(); ctx.moveTo(X(x), Y(p)); ctx.lineTo(X(x + w), Y(p)); ctx.stroke();
+          }
+        }
+      }
+      ctx.fillStyle = pal.top;
+      if (horiz) ctx.fillRect(X(x), Y(y), w * s, 8 * s);
+      else ctx.fillRect(X(x), Y(y), 8 * s, h * s);
+      ctx.fillStyle = pal.merlon;
+      var n = Math.floor((horiz ? w : h) / 110);
+      for (i = 0; i <= n; i++) {
+        var c = (horiz ? x : y) + i * 110;
+        if (horiz) ctx.fillRect(X(c - 17), Y(y + t / 2 - 15), 34 * s, 30 * s);
+        else ctx.fillRect(X(x + t / 2 - 15), Y(c - 17), 30 * s, 34 * s);
+      }
+    }
+    for (var bi = 0; bi < segs.length; bi++) {
+      grayBand(segs[bi][0], segs[bi][1], segs[bi][2], segs[bi][3], bi < 4);
+    }
+    // 5. Cổng vuông: ảnh cổng thật o/182.png vẽ vuông (gateW = gateH).
+    var gim = loadImg(M.gate.img);
+    var gx = [8000, 8000, W.x0, W.x1];
+    var gy = [W.y0, W.y1, 8000, 8000];
+    for (var gi = 0; gi < 4; gi++) {
+      drawImgIfReady(gim, X(gx[gi] - M.gate.imgSize / 2), Y(gy[gi] - M.gate.imgSize + 20),
+        M.gate.imgSize * s, M.gate.imgSize * s);
+    }
+    // 6. Tháp góc (kiểu cũ: khối vuông + mái chóp 3 lớp).
+    var corners = [[W.x0, W.y0], [W.x1, W.y0], [W.x0, W.y1], [W.x1, W.y1]];
+    for (var ci = 0; ci < 4; ci++) {
+      var px = corners[ci][0], py = corners[ci][1], ts = 220;
+      ctx.fillStyle = pal.tower;
+      ctx.fillRect(X(px - ts / 2), Y(py - ts / 2), ts * s, ts * s);
+      ctx.fillStyle = pal.towerRoof[0];
+      ctx.fillRect(X(px - 85), Y(py - 85), 170 * s, 170 * s);
+      ctx.fillStyle = pal.towerRoof[1];
+      ctx.fillRect(X(px - 60), Y(py - 60), 120 * s, 120 * s);
+      ctx.fillStyle = pal.towerRoof[2];
+      ctx.fillRect(X(px - 35), Y(py - 35), 70 * s, 70 * s);
+    }
+    // 7. Lầu điểm nhấn giữa quảng trường (đế đá + 3 tầng mái).
+    var pv = M.pavilion, psz = pv.size;
+    ctx.fillStyle = '#8a8578';
+    ctx.fillRect(X(pv.x - psz / 2 - 20), Y(pv.y - psz / 2 - 20), (psz + 40) * s, (psz + 40) * s);
+    ctx.fillStyle = pal.tower;
+    ctx.fillRect(X(pv.x - psz / 2), Y(pv.y - psz / 2), psz * s, psz * s);
+    ctx.fillStyle = pal.towerRoof[0];
+    ctx.fillRect(X(pv.x - psz * 0.38), Y(pv.y - psz * 0.38), psz * 0.76 * s, psz * 0.76 * s);
+    ctx.fillStyle = pal.towerRoof[1];
+    ctx.fillRect(X(pv.x - psz * 0.26), Y(pv.y - psz * 0.26), psz * 0.52 * s, psz * 0.52 * s);
+    ctx.fillStyle = pal.towerRoof[2];
+    ctx.fillRect(X(pv.x - psz * 0.14), Y(pv.y - psz * 0.14), psz * 0.28 * s, psz * 0.28 * s);
+    // 4 lối đá từ lầu ra 4 phía quảng trường.
+    stoneFill(pv.x - 40, M.plaza.y0, 80, pv.y - psz / 2 - 20 - M.plaza.y0, 11);
+    stoneFill(pv.x - 40, pv.y + psz / 2 + 20, 80, M.plaza.y1 - (pv.y + psz / 2 + 20), 12);
+    stoneFill(M.plaza.x0, pv.y - 40, pv.x - psz / 2 - 20 - M.plaza.x0, 80, 13);
+    stoneFill(pv.x + psz / 2 + 20, pv.y - 40, M.plaza.x1 - (pv.x + psz / 2 + 20), 80, 14);
+    // 8. Nhà khu + biển hiệu (mặt tiền dùng lại ảnh cổng o/182).
+    for (var hi = 0; hi < M.houses.length; hi++) {
+      drawHouse(M.houses[hi]);
+    }
+    // 9. Shop Ngự Cát ngoài cổng tây (nhà + biển hiệu).
+    drawHouse(M.nguCat);
+    // 10. Xa phu ở 4 cổng: hình người áo nâu + nhãn.
+    for (var xi = 0; xi < M.xaPhu.length; xi++) {
+      var xp = M.xaPhu[xi];
+      var pxp = X(xp.x), pyp = Y(xp.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.30)';
+      ctx.beginPath(); ctx.ellipse(pxp, pyp, 11 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b5651d';
+      ctx.beginPath();
+      ctx.moveTo(pxp - 7 * s, pyp); ctx.lineTo(pxp - 5 * s, pyp - 20 * s);
+      ctx.lineTo(pxp + 5 * s, pyp - 20 * s); ctx.lineTo(pxp + 7 * s, pyp); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f2c89b';
+      ctx.beginPath(); ctx.arc(pxp, pyp - 25 * s, 6 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8a6a4a';
+      ctx.beginPath(); ctx.arc(pxp, pyp - 27 * s, 6.5 * s, Math.PI, 0); ctx.fill();
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffd479';
+      ctx.fillText('Xa phu', pxp, pyp - 34 * s);
+    }
+    function drawHouse(h) {
+      var hx = X(h.x - h.w / 2), hy = Y(h.y - h.h / 2);
+      drawImgIfReady(gim, hx, hy, h.w * s, h.h * s);
+      // Biển hiệu gỗ trên cửa: nền nâu + viền vàng + tên khu (chữ trắng).
+      var bw = Math.min(h.w * 0.92, 132), bh = 26;
+      var bx = X(h.x) - bw * s / 2, by = Y(h.y + h.h / 2 - 34);
+      ctx.fillStyle = '#6b4a2f';
+      ctx.fillRect(bx, by, bw * s, bh * s);
+      ctx.strokeStyle = '#d8b36a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, bw * s, bh * s);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold ' + Math.max(10, 14 * s) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(h.name, X(h.x), by + (bh * s) / 2 + 5);
     }
   }
 
@@ -553,6 +885,19 @@
   // chơi game — bảng đo + số kỹ thuật ẨN mặc định, chỉ hiện khi bấm F9 / nút Đo.
   // Đo cổng vẫn chạy ngầm (measure.step trong frame()).
   function areaName(x, y) {
+    // Thành mới: tên khu theo vòng chữ nhật đồng tâm (mỗi vòng 1 tầng quái).
+    if (thanhMoi && mapData && mapData.thanhMoi) {
+      var M = mapData.thanhMoi;
+      var W = mapData.wall;
+      if (x >= W.x0 && x <= W.x1 && y >= W.y0 && y <= W.y1) return 'Ba Lăng Huyện';
+      for (var i = 0; i < M.rings.length; i++) {
+        var R = M.rings[i];
+        if (x >= R.outer.x0 && x <= R.outer.x1 && y >= R.outer.y0 && y <= R.outer.y1) {
+          return 'Vòng ' + R.id + ' · quái ' + R.lvlMin + '–' + R.lvlMax;
+        }
+      }
+      return 'Ngoài đảo';
+    }
     var dx = x - 8000, dy = y - 8000, r = Math.sqrt(dx * dx + dy * dy);
     if (r <= 1500) return 'Ba Lăng Huyện';
     if (r <= 3500) return 'Đồng Cỏ Xanh';
@@ -570,6 +915,8 @@
     if (ev.code === 'F9') { ev.preventDefault(); toggleMeasure(); }
   });
   $('btnDo').addEventListener('click', toggleMeasure);
+  var dlgCloseBtn = $('dlgClose');
+  if (dlgCloseBtn) dlgCloseBtn.addEventListener('click', closeDialog);
 
   function fmtRate(v) { return v === null ? '— (0 bước lớn)' : (v * 100).toFixed(2) + '%'; }
   function updatePanel() {
@@ -621,6 +968,33 @@
   window.__gd0 = {
     measure: function () { return measure.summary(); },
     fps: function () { return { fps: +fpsEMA.toFixed(1), frameMs: +frameMsEMA.toFixed(1), err: errCount }; },
+    // Hook kiểm demo thành mới (không phải cheat): dời camera, liệt kê
+    // vùng bấm được, bấm chuột thật tại tọa độ màn hình.
+    goto: function (x, y) { cam.x = +x || 8000; cam.y = +y || 8000; },
+    zones: function () {
+      if (!thanhMoi || !mapData || !mapData.thanhMoi) return { thanhMoi: false };
+      var M = mapData.thanhMoi, out = { thanhMoi: true, houses: [], xaPhu: [], nguCat: null, pavilion: null };
+      M.houses.forEach(function (h) { out.houses.push({ name: h.name, x: h.x, y: h.y, w: h.w, h: h.h }); });
+      M.xaPhu.forEach(function (p) { out.xaPhu.push({ gate: p.gate, x: p.x, y: p.y }); });
+      out.nguCat = { name: M.nguCat.name, x: M.nguCat.x, y: M.nguCat.y, w: M.nguCat.w, h: M.nguCat.h };
+      out.pavilion = { x: M.pavilion.x, y: M.pavilion.y, size: M.pavilion.size };
+      out.rings = M.rings.map(function (r) { return { id: r.id, lvlMin: r.lvlMin, lvlMax: r.lvlMax }; });
+      out.bands = M.bands.length;
+      return out;
+    },
+    clickAt: function (sx, sy) {
+      var r = canvas.getBoundingClientRect();
+      canvas.dispatchEvent(new MouseEvent('click', {
+        clientX: r.left + sx, clientY: r.top + sy, bubbles: true }));
+      return true;
+    },
+    dlg: function () {
+      var d = document.getElementById('dlg');
+      if (!d || d.style.display === 'none') return null;
+      return { title: document.getElementById('dlgTitle').textContent,
+               body: document.getElementById('dlgBody').textContent.slice(0, 500) };
+    },
+    player: function () { return playerPos ? { x: Math.round(playerPos.x), y: Math.round(playerPos.y) } : null; },
   };
 
   connect();
