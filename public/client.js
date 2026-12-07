@@ -554,14 +554,25 @@
       plazaCv.height = M.plaza.y1 - M.plaza.y0;
       var pc = plazaCv.getContext('2d');
       stonePattern(pc, plazaCv.width, plazaCv.height, 7, 34, 26, 18);
-      // Biến thiên tone lớn (mảng mờ 120x90 xen kẽ tối/sáng nhẹ, vị trí cố
+      // Biến thiên tone lớn (mảng mờ 200x140 xen kẽ tối/sáng, vị trí cố
       // định theo chỉ số) để sân không phẳng đều một màu.
-      for (var pi = 0; pi < 48; pi++) {
-        var ppx = ((pi * 911) % (plazaCv.width - 120));
-        var ppy = ((pi * 613) % (plazaCv.height - 90));
-        pc.fillStyle = (pi % 2) ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.04)';
-        pc.fillRect(ppx, ppy, 120, 90);
+      for (var pi = 0; pi < 24; pi++) {
+        var ppx = ((pi * 911) % (plazaCv.width - 200));
+        var ppy = ((pi * 613) % (plazaCv.height - 140));
+        pc.fillStyle = (pi % 2) ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.05)';
+        pc.fillRect(ppx, ppy, 200, 140);
       }
+      // Vòng tròn đồng tâm quanh lầu (điểm nhấn bố cục sân): 2 vòng đá tối
+      // + 1 vòng sáng, tâm là lầu (tọa độ cục bộ 600,450 trong sân).
+      pc.strokeStyle = 'rgba(0,0,0,0.14)';
+      pc.lineWidth = 12;
+      pc.beginPath(); pc.arc(600, 450, 260, 0, Math.PI * 2); pc.stroke();
+      pc.strokeStyle = 'rgba(255,255,255,0.10)';
+      pc.lineWidth = 6;
+      pc.beginPath(); pc.arc(600, 450, 300, 0, Math.PI * 2); pc.stroke();
+      pc.strokeStyle = 'rgba(0,0,0,0.10)';
+      pc.lineWidth = 8;
+      pc.beginPath(); pc.arc(600, 450, 220, 0, Math.PI * 2); pc.stroke();
       // Viền sân: dải đá tối quanh mép + đường sáng trong để đọc được là
       // sân lát đá (không phải tường gạch).
       pc.fillStyle = '#5d584c';
@@ -643,30 +654,94 @@
       drawImgIfReady(gim, X(gx[gi] - M.gate.imgSize / 2), Y(gy[gi] - M.gate.imgSize + 20),
         M.gate.imgSize * s, M.gate.imgSize * s);
     }
-    // 6. Tháp góc (kiểu cũ: khối vuông + mái chóp 3 lớp).
-    var corners = [[W.x0, W.y0], [W.x1, W.y0], [W.x0, W.y1], [W.x1, W.y1]];
-    for (var ci = 0; ci < 4; ci++) {
-      var px = corners[ci][0], py = corners[ci][1], ts = 220;
+    // 6. Tháp canh + pháo hạng nặng (Huy 23:26 07/12/2026): tháp canh san
+    // sát dọc tường thành (không chỉ tháp góc), trên MỖI tháp 1 pháo hạng
+    // nặng, nòng chĩa ra ngoài — kiểu sẵn sàng chiến đấu. Pháo vẽ bằng
+    // hình khối đơn giản (nòng + bánh xe, kim loại tối), không art mới.
+    function drawTower(tx, ty, dx, dy, ts) {
+      // Thân tháp + mái chóp 3 lớp (kiểu tháp góc cũ).
       ctx.fillStyle = pal.tower;
-      ctx.fillRect(X(px - ts / 2), Y(py - ts / 2), ts * s, ts * s);
+      ctx.fillRect(X(tx - ts / 2), Y(ty - ts / 2), ts * s, ts * s);
       ctx.fillStyle = pal.towerRoof[0];
-      ctx.fillRect(X(px - 85), Y(py - 85), 170 * s, 170 * s);
+      ctx.fillRect(X(tx - ts * 0.386), Y(ty - ts * 0.386), ts * 0.772 * s, ts * 0.772 * s);
       ctx.fillStyle = pal.towerRoof[1];
-      ctx.fillRect(X(px - 60), Y(py - 60), 120 * s, 120 * s);
+      ctx.fillRect(X(tx - ts * 0.273), Y(ty - ts * 0.273), ts * 0.546 * s, ts * 0.546 * s);
       ctx.fillStyle = pal.towerRoof[2];
-      ctx.fillRect(X(px - 35), Y(py - 35), 70 * s, 70 * s);
+      ctx.fillRect(X(tx - ts * 0.159), Y(ty - ts * 0.159), ts * 0.318 * s, ts * 0.318 * s);
+      // Pháo hạng nặng trên nóc tháp: 2 bánh xe kim loại tối + nòng chĩa
+      // ra ngoài (dx,dy), nhô khỏi mép tháp 30 đơn vị.
+      var pxp = X(tx), pyp = Y(ty);
+      ctx.save();
+      ctx.translate(pxp, pyp);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.fillStyle = '#2b2f33';
+      ctx.beginPath(); ctx.arc(0, -13 * s, 11 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 13 * s, 11 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#565b61';
+      ctx.beginPath(); ctx.arc(0, -13 * s, 4 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 13 * s, 4 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3a3f44';
+      ctx.fillRect(0, -7 * s, (ts / 2 + 30) * s, 14 * s);
+      ctx.fillStyle = '#23262a';
+      ctx.fillRect((ts / 2 + 22) * s, -9 * s, 8 * s, 18 * s);
+      ctx.fillStyle = '#4a4f55';
+      ctx.beginPath(); ctx.arc(-4 * s, 0, 9 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
-    // 7. Lầu điểm nhấn giữa quảng trường: đế đá + nhà thật o/182 vẽ lớn
-    // (giữ dáng + chi tiết gốc, có bóng tiếp đất) + biển hiệu — KHÔNG dùng
-    // khối vuông lồng nhau (nhìn phẳng như bia bắn).
+    var towerList = [];
+    var ti, fx;
+    // Tháp góc (220) — pháo chĩa chéo ra ngoài.
+    var cornerDirs = [[-0.7071, -0.7071], [0.7071, -0.7071], [-0.7071, 0.7071], [0.7071, 0.7071]];
+    var corners = [[W.x0, W.y0], [W.x1, W.y0], [W.x0, W.y1], [W.x1, W.y1]];
+    for (ti = 0; ti < 4; ti++) {
+      towerList.push({ x: corners[ti][0], y: corners[ti][1],
+        dx: cornerDirs[ti][0], dy: cornerDirs[ti][1], ts: 220 });
+    }
+    // Tháp dọc tường (140): tường Bắc/Nam 2 tháp mỗi đoạn (giữa cổng và
+    // góc), tường Đông/Tây 1 tháp giữa mỗi đoạn — pháo chĩa thẳng ra ngoài.
+    // Đoạn tường thu vào 110 mỗi đầu (nửa tháp góc) để tháp không đè nhau.
+    function addWallTowers(fixed, isHoriz, d, perSeg) {
+      var segs = isHoriz ?
+        [[W.x0, cx - g], [cx + g, W.x1]] :
+        [[W.y0, 8000 - g], [8000 + g, W.y1]];
+      for (var si2 = 0; si2 < 2; si2++) {
+        var a = segs[si2][0] + 110, b = segs[si2][1] - 110;
+        for (fx = 1; fx <= perSeg; fx++) {
+          var v = a + (b - a) * fx / (perSeg + 1);
+          if (isHoriz) towerList.push({ x: v, y: fixed, dx: d[0], dy: d[1], ts: 140 });
+          else towerList.push({ x: fixed, y: v, dx: d[0], dy: d[1], ts: 140 });
+        }
+      }
+    }
+    addWallTowers(W.y0 + t / 2, true, [0, -1], 2);  // Bắc
+    addWallTowers(W.y1 - t / 2, true, [0, 1], 2);   // Nam
+    addWallTowers(W.x0 + t / 2, false, [-1, 0], 1); // Tây
+    addWallTowers(W.x1 - t / 2, false, [1, 0], 1);  // Đông
+    for (ti = 0; ti < towerList.length; ti++) {
+      var tw = towerList[ti];
+      drawTower(tw.x, tw.y, tw.dx, tw.dy, tw.ts);
+    }
+    // 7. Lầu điểm nhấn giữa quảng trường: tháp lớn cùng ngôn ngữ tháp góc
+    // (khối vuông + mái chóp 3 lớp, có bóng tiếp đất + đế đá + chóp vàng),
+    // to gấp ~1,5 lần tháp góc để làm điểm nhấn — KHÔNG vẽ ảnh nhà o/182
+    // phóng lớn (mái nhà chiếm hết khung, đọc sai tỉ lệ, đã thử và bỏ).
     var pv = M.pavilion, psz = pv.size;
     ctx.fillStyle = 'rgba(0,0,0,0.30)';
     ctx.beginPath(); ctx.ellipse(X(pv.x), Y(pv.y + psz * 0.42), psz * 0.42 * s, psz * 0.10 * s, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#8a8578';
     ctx.fillRect(X(pv.x - psz / 2 - 20), Y(pv.y - psz / 2 - 20), (psz + 40) * s, (psz + 40) * s);
-    // o/182.png 297x322: vẽ lớn giữ tỉ lệ, chân chạm đế đá.
-    var pw = psz * 1.15, ph = pw * 322 / 297;
-    drawImgIfReady(gim, X(pv.x - pw / 2), Y(pv.y + psz / 2 - ph), pw * s, ph * s);
+    ctx.fillStyle = pal.tower;
+    ctx.fillRect(X(pv.x - psz / 2), Y(pv.y - psz / 2), psz * s, psz * s);
+    ctx.fillStyle = pal.towerRoof[0];
+    ctx.fillRect(X(pv.x - psz * 0.38), Y(pv.y - psz * 0.38), psz * 0.76 * s, psz * 0.76 * s);
+    ctx.fillStyle = pal.towerRoof[1];
+    ctx.fillRect(X(pv.x - psz * 0.26), Y(pv.y - psz * 0.26), psz * 0.52 * s, psz * 0.52 * s);
+    ctx.fillStyle = pal.towerRoof[2];
+    ctx.fillRect(X(pv.x - psz * 0.14), Y(pv.y - psz * 0.14), psz * 0.28 * s, psz * 0.28 * s);
+    // Chóp vàng trên nóc làm điểm nhấn chiều cao.
+    ctx.fillStyle = '#d8b36a';
+    ctx.fillRect(X(pv.x - 5), Y(pv.y - psz * 0.14 - 44), 10 * s, 44 * s);
+    ctx.beginPath(); ctx.arc(X(pv.x), Y(pv.y - psz * 0.14 - 48), 9 * s, 0, Math.PI * 2); ctx.fill();
     // Biển hiệu gỗ như nhà khu (nền nâu + viền vàng + chữ trắng).
     var pbw = 150, pbh = 26;
     var pbx = X(pv.x) - pbw * s / 2, pby = Y(pv.y + psz / 2 - 34);

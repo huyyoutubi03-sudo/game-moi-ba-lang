@@ -205,6 +205,11 @@ async function main() {
   await ev('window.__gd0.goto(8000,8000)');
   await sleep(1000);
   const shotTown = await shot('thanh');
+  // Ảnh tường thành: camera ở phía bắc thành để thấy tường + tháp canh
+  // san sát + pháo trên mỗi tháp + cổng bắc (Huy 23:26 07/12/2026).
+  await ev('window.__gd0.goto(8000,7480)');
+  await sleep(1000);
+  const shotWall = await shot('tuong-bac');
 
   // --- Tương tác: zones + bấm từng nhà / Xa phu / Ngự Cát / lầu ---
   const checks = [];
@@ -305,7 +310,7 @@ async function main() {
     const report = { tool: 'cdp-probe-thanh-moi.js/1', url: URL, seconds: SECONDS,
       finishedAt: new Date().toISOString(), errors, samples, pixels, res,
       measureBefore, measureAfter, checks,
-      screenshotTown: shotTown, screenshotTele: shotTele };
+      screenshotTown: shotTown, screenshotWall: shotWall, screenshotTele: shotTele };
     fs.writeFileSync(OUT, JSON.stringify(report, null, 2));
     console.log('JSON: ' + OUT);
     console.log('=== CHECKS ===');
@@ -323,7 +328,7 @@ async function main() {
   // Không có zones (trang lỗi): vẫn ghi báo cáo rồi thoát 1.
   const report = { tool: 'cdp-probe-thanh-moi.js/1', url: URL, seconds: SECONDS,
     finishedAt: new Date().toISOString(), errors, samples, pixels, res,
-    measureBefore, checks, screenshotTown: shotTown };
+    measureBefore, checks, screenshotTown: shotTown, screenshotWall: shotWall };
   fs.writeFileSync(OUT, JSON.stringify(report, null, 2));
   console.log('JSON: ' + OUT);
   try { cdp.close(); } catch (e) {}
