@@ -937,7 +937,7 @@
     // 3. Vẽ theo chân Y, rồi phần trên vật cao đè lên.
     drawList.sort(function (a, b) { return a.y - b.y; });
     for (var di = 0; di < drawList.length; di++) drawList[di].fn();
-    for (var ui = 0; ui < upperList.length; ui++) upperList[ui].fn();
+    for (var ui = 0; ui < upperList.length; ui++) upperList[ui]();
     // Tên thành ở quảng trường (nhỏ, không che người chơi lúc spawn).
     ctx.fillStyle = 'rgba(230,237,243,0.85)';
     ctx.font = 'bold 15px system-ui, sans-serif';
