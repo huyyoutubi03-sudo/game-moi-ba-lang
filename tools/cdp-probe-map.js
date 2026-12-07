@@ -81,6 +81,7 @@ const PROBE_RES = `(function(){
   function cat(u){
     if (/mini\\.jpg$/.test(u)) return 'mini';
     if (/\\/o\\//.test(u)) return 'object';
+    if (/\\/art2\\//.test(u)) return 'art2'; // art moi (Huy lenh 00:36 08/12: bo tiles cu)
     if (/map37\\//.test(u)) return 'tileTown';
     return 'tileOuter';
   }
@@ -220,14 +221,16 @@ async function main() {
   let mo = null;
   try { mo = JSON.parse(mobs); } catch (e) {}
   check('mobs total 1024 (960 quai + 64 boss)', mo && mo.total === 1024 && mo.bosses === 64, mobs && mobs.slice(0, 300));
+  // Luu y: byRing[].mobs dem ca boss (kind='mob' gom boss) nen moi vong la
+  // 128 = 120 quai thuong + 8 boss; truong bosses rieng dem 8 boss.
   if (mo && mo.byRing) {
     let okRings = true, detail = [];
     for (let i = 1; i <= 8; i++) {
       const b = mo.byRing[i];
       detail.push('V' + i + ':' + (b ? b.mobs + '/' + b.bosses : '?'));
-      if (!b || b.mobs !== 120 || b.bosses !== 8) okRings = false;
+      if (!b || b.mobs !== 128 || b.bosses !== 8) okRings = false;
     }
-    check('mobs moi vong 120 quai + 8 boss', okRings, detail.join(' '));
+    check('mobs moi vong 128 (120 quai + 8 boss)', okRings, detail.join(' '));
   }
 
   // --- Hồi quy demo thành: zones ---
@@ -274,8 +277,18 @@ async function main() {
       check('Xa phu cong tay mo danh sach', dlg && /^Xa phu/.test(dlg.title || ''), dlg ? dlg.title : String(d).slice(0, 80));
       if (dlg && /^Xa phu/.test(dlg.title || '')) {
         await ev('(function(){ var b = document.querySelector("#xaBands button[data-band=\\"1\\"]"); if (b) b.click(); return true; })()');
-        await sleep(1500);
-        const p = await ev('window.__gd0 ? JSON.stringify(window.__gd0.player()) : "no"');
+        // Tin gui len qua duong headless co the tre ~4s (snapshot 3,7 MB/s
+        // lam nghe duong len) nen doi toi da 12s, lay mau moi giay.
+        let p = '"no"';
+        for (let w = 0; w < 12; w++) {
+          await sleep(1000);
+          p = await ev('window.__gd0 ? JSON.stringify(window.__gd0.player()) : "no"');
+          let tp = null;
+          try { tp = JSON.parse(p); } catch (e) {}
+          const inV1 = tp && tp.x >= 6042 && tp.x <= 9958 && tp.y >= 6362 && tp.y <= 9638;
+          const outTown = tp && (tp.x < 6905 || tp.x > 9094 || tp.y < 7270 || tp.y > 8730);
+          if (inV1 && outTown) break;
+        }
         let telePos = null;
         try { telePos = JSON.parse(p); } catch (e) {}
         const inV1 = telePos && telePos.x >= 6042 && telePos.x <= 9958 && telePos.y >= 6362 && telePos.y <= 9638;
