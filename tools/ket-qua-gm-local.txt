@@ -1,0 +1,36 @@
+PASS status — total=1054 bots=30 mobs=960 bosses=64
+PASS status rings 120/8 moi vong — ["120/8","120/8","120/8","120/8","120/8","120/8","120/8","120/8"]
+PASS 401 khong code
+PASS 401 sai code
+PASS GET /gm 200 + co 16 action — len=10364
+PASS GET /gm.html 404 (khong lo link)
+PASS spawn-mob ring1 — id=1068 Ong Vàng Lv.36 (6303,7485)
+PASS list-mobs ring1 = 129 (121 quai + 8 boss) sau spawn — n=129
+PASS list-bots 30 con, squad 1-13 — bot0 id=1025
+PASS teleport bot -> (8000,8000), seg+1 — seg 4->5
+PASS bot-set task idle
+PASS bot-set task null (ve nao mac dinh)
+PASS bot-set enabled:false
+PASS bot tat -> state off — state=off
+PASS tim duoc boss low vong 1 — Ong Chúa hp=8000
+PASS set-mob hp=0 -> dead — state=dead
+PASS spawn-boss khi dang chet — id=1069 hp=8000
+PASS spawn-boss khi dang song -> loi — boss already alive
+PASS boss-respawn doi id moi — id moi=1070
+PASS set-mob hp 200->50
+PASS remove-entity quai thuong
+PASS remove-entity bot -> loi — only mob/boss can be removed
+PASS WS join player test — id=1071
+PASS list-players thay KiemTraGM — n=1
+PASS player-heal hp 100/100
+PASS player-kick
+PASS list-players rong sau kick
+PASS event tongkim mo
+PASS status phan anh tongkim=true
+PASS clock doc duoc — clockMin=1042
+PASS clock dat 720
+PASS clock dat 1500 -> loi — bad min (0-1439)
+PASS log ghi du thao tac — entries=50
+PASS /health gm:true + rings — entities=1054
+
+TONG: PASS 34 / FAIL 0

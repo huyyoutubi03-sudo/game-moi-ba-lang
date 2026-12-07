@@ -124,6 +124,75 @@
   fetch('map.json').then(function (r) { return r.json(); }).then(function (j) {
     mapData = j;
   }).catch(function () { mapFailed = true; });
+  // Dữ liệu vòng/quái/boss (mob-data.json) — tải giống map.json. Tải lỗi
+  // thì mobData=null và mọi phần mới dưới đây về lại hành vi cũ (quái đỏ
+  // 1 màu), không làm vỡ game.
+  var mobData = null;
+  fetch('mob-data.json').then(function (r) { return r.json(); }).then(function (j) {
+    mobData = j;
+  }).catch(function () { mobData = null; });
+
+  // ---- Tra cứu mob-data.json (chỉ đọc; không sửa dữ liệu) ----
+  function mobRingById(id) {
+    if (!mobData || !mobData.rings) return null;
+    for (var i = 0; i < mobData.rings.length; i++) {
+      if (mobData.rings[i].id === id) return mobData.rings[i];
+    }
+    return null;
+  }
+  // Hình học vòng chữ nhật từ map.json (outer/inner), khớp theo id.
+  function ringGeomById(id) {
+    if (!mapData || !mapData.thanhMoi || !mapData.thanhMoi.rings) return null;
+    for (var i = 0; i < mapData.thanhMoi.rings.length; i++) {
+      if (mapData.thanhMoi.rings[i].id === id) return mapData.thanhMoi.rings[i];
+    }
+    return null;
+  }
+  function hexA(hex, alpha) {
+    var h = String(hex || '#888888').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    if (isNaN(n)) return 'rgba(128,128,128,' + alpha + ')';
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' +
+      (n & 255) + ',' + alpha + ')';
+  }
+  // Loại quái của 1 thực thể mob. Server sau này có thể gửi e.mobType
+  // (tên) hoặc e.type (chỉ số); hiện tại chưa có field đó nên chọn xác
+  // định theo id (ổn định giữa các frame, mỗi con 1 loại trong vòng).
+  function mobTypeFor(e, id) {
+    var R = mobRingById(e.ring);
+    if (!R || !R.mobTypes || !R.mobTypes.length) return null;
+    var i, want = e.mobType || e.type;
+    if (typeof want === 'string') {
+      for (i = 0; i < R.mobTypes.length; i++) {
+        if (R.mobTypes[i].name === want) return R.mobTypes[i];
+      }
+    }
+    if (typeof want === 'number') {
+      return R.mobTypes[((want % R.mobTypes.length) + R.mobTypes.length) % R.mobTypes.length];
+    }
+    var s = String(id == null ? '' : id) + ':' + String(e.name || '');
+    var h = 0;
+    for (i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+    return R.mobTypes[h % R.mobTypes.length];
+  }
+  // Boss của 1 thực thể mob (null nếu là quái thường). Khớp tên boss
+  // trong vòng trước; nếu server chỉ gửi cờ e.boss thì chọn xác định theo id.
+  function bossFor(e, id) {
+    var R = mobRingById(e.ring);
+    if (!R || !R.bosses || !R.bosses.length) return null;
+    var i, nm = e.bossName || (typeof e.name === 'string' ? e.name : '');
+    for (i = 0; i < R.bosses.length; i++) {
+      if (R.bosses[i].name === nm) return R.bosses[i];
+    }
+    if (e.boss === true || e.isBoss === true) {
+      var s = String(id == null ? '' : id);
+      var h = 0;
+      for (i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+      return R.bosses[h % R.bosses.length];
+    }
+    return null;
+  }
 
   function resize() {
     canvas.width = window.innerWidth;
@@ -868,6 +937,49 @@
           else drawImgIfReady(ttim, tdx, tdy, T.tile * s, T.tile * s);
         }
       }
+      // Nền từng vòng (CHỈ ?thanh=moi + mobData đã tải): tô vành vòng
+      // (outer trừ inner) bằng terrain.tint ở terrain.alpha — tiles thật
+      // vẫn lộ ra dưới lớp tô (alpha thấp). Không tô ở 2 demo cũ.
+      if (thanhMoi && mobData && mobData.rings && mapData.thanhMoi) {
+        for (var ri2 = 0; ri2 < mobData.rings.length; ri2++) {
+          var RD = mobData.rings[ri2];
+          var RG = ringGeomById(RD.id);
+          if (!RG || !RD.terrain) continue;
+          if (RG.outer.x1 < vx0 || RG.outer.x0 > vx1 ||
+              RG.outer.y1 < vy0 || RG.outer.y0 > vy1) continue;
+          ctx.beginPath();
+          ctx.rect(X(RG.outer.x0), Y(RG.outer.y0),
+            (RG.outer.x1 - RG.outer.x0) * s, (RG.outer.y1 - RG.outer.y0) * s);
+          ctx.rect(X(RG.inner.x0), Y(RG.inner.y0),
+            (RG.inner.x1 - RG.inner.x0) * s, (RG.inner.y1 - RG.inner.y0) * s);
+          ctx.fillStyle = hexA(RD.terrain.tint, RD.terrain.alpha);
+          ctx.fill('evenodd');
+        }
+        // Chấm chi tiết xác định theo ô lưới ~120 đơn vị: chấm nếu
+        // hash%3==0, màu = tint vòng chứa ô, alpha 0.25, bán kính 3–6
+        // theo hash. Chỉ các ô trong khung nhìn và trong vành 1 vòng.
+        var CELL = 120;
+        for (var dgy = Math.floor(vy0 / CELL) * CELL; dgy <= vy1; dgy += CELL) {
+          for (var dgx = Math.floor(vx0 / CELL) * CELL; dgx <= vx1; dgx += CELL) {
+            var dh = ((dgx * 73856093) ^ (dgy * 19349663)) >>> 0;
+            if (dh % 3 !== 0) continue;
+            var dcx = dgx + CELL / 2, dcy = dgy + CELL / 2, dotRing = null;
+            for (var dr2 = 0; dr2 < mobData.rings.length; dr2++) {
+              var DR = mobData.rings[dr2], DG = ringGeomById(DR.id);
+              if (!DG) continue;
+              if (dcx >= DG.outer.x0 && dcx <= DG.outer.x1 &&
+                  dcy >= DG.outer.y0 && dcy <= DG.outer.y1 &&
+                  (dcx < DG.inner.x0 || dcx > DG.inner.x1 ||
+                   dcy < DG.inner.y0 || dcy > DG.inner.y1)) { dotRing = DR; break; }
+            }
+            if (!dotRing || !dotRing.terrain) continue;
+            ctx.fillStyle = hexA(dotRing.terrain.tint, 0.25);
+            ctx.beginPath();
+            ctx.arc(X(dcx), Y(dcy), (3 + (dh % 4)) * s, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
       // Vật trong khung nhìn, xếp theo chân (như map.js objectsIn).
       var vis = [];
       var i, o;
@@ -916,28 +1028,105 @@
       var px = X(e.x), py = Y(e.y);
       if (px < -60 || px > w + 60 || py < -80 || py > h + 60) return;
       var dead = e.kind === 'mob' && e.state === 'dead';
-      // Bóng tiếp đất.
-      ctx.fillStyle = 'rgba(0,0,0,0.30)';
-      ctx.beginPath(); ctx.ellipse(px, py, 11 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+      var isBoss = false, mobSize = 1; // boss / cỡ quái (dùng cho tên + thanh máu)
+      // Bóng tiếp đất (quái vẽ bóng riêng to theo cỡ trong nhánh mob).
+      if (e.kind !== 'mob') {
+        ctx.fillStyle = 'rgba(0,0,0,0.30)';
+        ctx.beginPath(); ctx.ellipse(px, py, 11 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+      }
       var figH; // chiều cao hình (đơn vị màn hình) để đặt tên + thanh máu phía trên
       if (e.kind === 'mob') {
-        figH = 34 * s;
+        // Quái theo loại trong mob-data.json (TẠM — hình khối cơ bản đã
+        // có, màu theo vòng, bóng tiếp đất; chờ hướng cố vấn art).
+        // Không có mobData (tải lỗi) thì về lại quái đỏ 1 màu như cũ.
+        var boss = bossFor(e, id);
+        var typ = boss ? null : mobTypeFor(e, id);
+        var mColor = boss ? boss.color : (typ ? typ.color : '#c0392b');
+        var mDark = boss ? '#3a2f18' : (typ && typ.dark ? typ.dark : '#7b241c');
+        var shape = boss ? boss.shape : (typ ? typ.shape : 'plain');
+        isBoss = !!boss;
+        if (boss && mobData && mobData.bossSize) mobSize = mobData.bossSize[boss.tier] || 1.8;
+        else if (typ && typ.size) mobSize = typ.size;
+        var u = s * mobSize; // đơn vị vẽ quái (đã nhân cỡ loại/boss)
+        figH = 34 * u;
+        // Bóng tiếp đất to theo cỡ.
+        ctx.fillStyle = 'rgba(0,0,0,0.30)';
+        ctx.beginPath(); ctx.ellipse(px, py, 11 * u, 4 * u, 0, 0, Math.PI * 2); ctx.fill();
         if (dead) {
           ctx.fillStyle = '#666666';
-          ctx.beginPath(); ctx.ellipse(px, py - 4 * s, 15 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(px, py - 4 * u, 15 * u, 6 * u, 0, 0, Math.PI * 2); ctx.fill();
         } else {
-          // Thân quái: bầu dục đỏ sậm + sừng + mắt.
-          ctx.fillStyle = '#c0392b';
-          ctx.beginPath(); ctx.ellipse(px, py - 13 * s, 15 * s, 13 * s, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#7b241c';
-          ctx.beginPath(); ctx.moveTo(px - 12 * s, py - 22 * s); ctx.lineTo(px - 16 * s, py - 32 * s); ctx.lineTo(px - 6 * s, py - 25 * s); ctx.closePath(); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(px + 12 * s, py - 22 * s); ctx.lineTo(px + 16 * s, py - 32 * s); ctx.lineTo(px + 6 * s, py - 25 * s); ctx.closePath(); ctx.fill();
+          // Cánh (vẽ trước thân để gốc cánh chìm dưới thân).
+          if (shape === 'wings' || shape === 'fly') {
+            ctx.fillStyle = shape === 'fly' ? 'rgba(255,255,255,0.45)' : mDark;
+            ctx.beginPath(); ctx.ellipse(px - 15 * u, py - 16 * u, 11 * u, 5 * u, -0.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(px + 15 * u, py - 16 * u, 11 * u, 5 * u, 0.5, 0, Math.PI * 2); ctx.fill();
+          }
+          // Thân: bầu dục; snake thì thân dài nằm ngang.
+          ctx.fillStyle = mColor;
+          ctx.beginPath();
+          if (shape === 'snake') ctx.ellipse(px, py - 10 * u, 22 * u, 8 * u, 0, 0, Math.PI * 2);
+          else if (shape === 'fly') ctx.ellipse(px, py - 12 * u, 8 * u, 7 * u, 0, 0, Math.PI * 2);
+          else ctx.ellipse(px, py - 13 * u, 15 * u, 13 * u, 0, 0, Math.PI * 2);
+          ctx.fill();
+          if (isBoss) { // viền vàng quanh thân boss
+            ctx.strokeStyle = '#ffd479';
+            ctx.lineWidth = Math.max(1, 2 * s);
+            ctx.beginPath();
+            if (shape === 'snake') ctx.ellipse(px, py - 10 * u, 22 * u, 8 * u, 0, 0, Math.PI * 2);
+            else if (shape === 'fly') ctx.ellipse(px, py - 12 * u, 8 * u, 7 * u, 0, 0, Math.PI * 2);
+            else ctx.ellipse(px, py - 13 * u, 15 * u, 13 * u, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          // Chi tiết nhỏ trên thân bầu dục sẵn có.
+          ctx.fillStyle = mDark;
+          if (shape === 'ears') {
+            ctx.beginPath(); ctx.moveTo(px - 12 * u, py - 22 * u); ctx.lineTo(px - 16 * u, py - 32 * u); ctx.lineTo(px - 6 * u, py - 25 * u); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(px + 12 * u, py - 22 * u); ctx.lineTo(px + 16 * u, py - 32 * u); ctx.lineTo(px + 6 * u, py - 25 * u); ctx.closePath(); ctx.fill();
+          } else if (shape === 'horns') {
+            ctx.beginPath(); ctx.moveTo(px - 10 * u, py - 22 * u);
+            ctx.quadraticCurveTo(px - 22 * u, py - 34 * u, px - 26 * u, py - 27 * u);
+            ctx.quadraticCurveTo(px - 17 * u, py - 23 * u, px - 6 * u, py - 22 * u);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(px + 10 * u, py - 22 * u);
+            ctx.quadraticCurveTo(px + 22 * u, py - 34 * u, px + 26 * u, py - 27 * u);
+            ctx.quadraticCurveTo(px + 17 * u, py - 23 * u, px + 6 * u, py - 22 * u);
+            ctx.closePath(); ctx.fill();
+          } else if (shape === 'spikes') {
+            for (var spi = -1; spi <= 1; spi++) {
+              ctx.beginPath();
+              ctx.moveTo(px + (spi * 9 - 4) * u, py - 22 * u);
+              ctx.lineTo(px + spi * 9 * u, py - 31 * u);
+              ctx.lineTo(px + (spi * 9 + 4) * u, py - 22 * u);
+              ctx.closePath(); ctx.fill();
+            }
+          } else if (shape === 'shell') {
+            ctx.beginPath(); ctx.ellipse(px, py - 15 * u, 12 * u, 8 * u, 0, Math.PI, 0); ctx.fill();
+            ctx.strokeStyle = mDark; ctx.lineWidth = Math.max(1, 1.5 * s);
+            ctx.beginPath(); ctx.moveTo(px - 12 * u, py - 15 * u); ctx.lineTo(px + 12 * u, py - 15 * u); ctx.stroke();
+          }
+          // Mắt (snake: mắt ở đầu trước bên phải).
+          var ey = shape === 'snake' ? py - 12 * u : py - 16 * u;
+          var ex1 = shape === 'snake' ? px + 13 * u : px - 5 * u;
+          var ex2 = shape === 'snake' ? px + 18 * u : px + 5 * u;
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(px - 5 * s, py - 16 * s, 2.5 * s, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(px + 5 * s, py - 16 * s, 2.5 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex1, ey, 2.5 * u, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex2, ey, 2.5 * u, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#1a1a1a';
-          ctx.beginPath(); ctx.arc(px - 5 * s, py - 16 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(px + 5 * s, py - 16 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex1, ey, 1.2 * u, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex2, ey, 1.2 * u, 0, Math.PI * 2); ctx.fill();
+          if (isBoss) { // vương miện vàng nhỏ trên đầu boss
+            ctx.fillStyle = '#ffd479';
+            ctx.beginPath();
+            ctx.moveTo(px - 9 * u, py - 24 * u);
+            ctx.lineTo(px - 9 * u, py - 32 * u);
+            ctx.lineTo(px - 4.5 * u, py - 27 * u);
+            ctx.lineTo(px, py - 33 * u);
+            ctx.lineTo(px + 4.5 * u, py - 27 * u);
+            ctx.lineTo(px + 9 * u, py - 32 * u);
+            ctx.lineTo(px + 9 * u, py - 24 * u);
+            ctx.closePath(); ctx.fill();
+          }
         }
       } else {
         // Người: thân áo + đầu + nón + kiếm (màu theo loại: bạn xanh dương, bot xanh lá).
@@ -958,14 +1147,17 @@
           ctx.beginPath(); ctx.ellipse(px, py, 13 * s, 5 * s, 0, 0, Math.PI * 2); ctx.stroke();
         }
       }
-      // Tên + thanh máu phía trên đầu.
+      // Tên + thanh máu phía trên đầu. Quái: tên + cấp (e.lvl, nếu có);
+      // boss: tên màu vàng. Thanh máu boss rộng hơn.
       ctx.font = '11px system-ui, sans-serif';
       ctx.textAlign = 'center';
       var nameY = py - figH - 12;
-      ctx.fillStyle = id === myId ? '#ffffff' : 'rgba(230,237,243,0.9)';
-      ctx.fillText(e.name, px, nameY);
+      var label = e.name;
+      if (e.kind === 'mob' && typeof e.lvl === 'number') label += ' · Lv.' + e.lvl;
+      ctx.fillStyle = isBoss ? '#ffd479' : (id === myId ? '#ffffff' : 'rgba(230,237,243,0.9)');
+      ctx.fillText(label, px, nameY);
       if (e.kind !== 'player' && e.maxHp && !dead) {
-        var bw = 26, frac = Math.max(0, e.hp / e.maxHp);
+        var bw = isBoss ? 40 : 26, frac = Math.max(0, e.hp / e.maxHp);
         ctx.fillStyle = 'rgba(0,0,0,0.6)';
         ctx.fillRect(px - bw / 2, nameY + 3, bw, 4);
         ctx.fillStyle = frac > 0.3 ? '#3ddc84' : '#ff6b6b';
@@ -999,14 +1191,19 @@
   // chơi game — bảng đo + số kỹ thuật ẨN mặc định, chỉ hiện khi bấm F9 / nút Đo.
   // Đo cổng vẫn chạy ngầm (measure.step trong frame()).
   function areaName(x, y) {
-    // Thành mới: tên khu theo vòng chữ nhật đồng tâm (mỗi vòng 1 tầng quái).
-    if (thanhMoi && mapData && mapData.thanhMoi) {
+    // Vòng chữ nhật bất cứ khi nào mapData.thanhMoi tồn tại (cả 3 demo):
+    // trong hình chữ nhật thành -> 'Ba Lăng Huyện'; trong vành vòng k ->
+    // tên vòng từ mobData nếu có, không có thì 'Vòng k · quái a–b';
+    // ngoài hết -> 'Ngoài đảo'.
+    if (mapData && mapData.thanhMoi) {
       var M = mapData.thanhMoi;
       var W = mapData.wall;
       if (x >= W.x0 && x <= W.x1 && y >= W.y0 && y <= W.y1) return 'Ba Lăng Huyện';
       for (var i = 0; i < M.rings.length; i++) {
         var R = M.rings[i];
         if (x >= R.outer.x0 && x <= R.outer.x1 && y >= R.outer.y0 && y <= R.outer.y1) {
+          var RD = mobRingById(R.id);
+          if (RD) return RD.name;
           return 'Vòng ' + R.id + ' · quái ' + R.lvlMin + '–' + R.lvlMax;
         }
       }
@@ -1110,6 +1307,33 @@
                body: document.getElementById('dlgBody').textContent.slice(0, 500) };
     },
     player: function () { return playerPos ? { x: Math.round(playerPos.x), y: Math.round(playerPos.y) } : null; },
+    // Hook __gd0 mới: thống kê quái/boss + vòng (đo CDP).
+    mobs: function () {
+      var out = { total: 0, bosses: 0, byRing: {} };
+      rendered.forEach(function (e, id) {
+        if (e.kind !== 'mob') return;
+        var r = e.ring || 0;
+        if (!out.byRing[r]) out.byRing[r] = { mobs: 0, bosses: 0 };
+        out.total++;
+        out.byRing[r].mobs++;
+        if (bossFor(e, id)) { out.bosses++; out.byRing[r].bosses++; }
+      });
+      return out;
+    },
+    rings: function () {
+      if (mobData && mobData.rings) {
+        return mobData.rings.map(function (r) {
+          return { id: r.id, name: r.name, lvlMin: r.lvlMin, lvlMax: r.lvlMax };
+        });
+      }
+      if (mapData && mapData.thanhMoi) {
+        return mapData.thanhMoi.rings.map(function (r) {
+          return { id: r.id, name: 'Vòng ' + r.id, lvlMin: r.lvlMin, lvlMax: r.lvlMax };
+        });
+      }
+      return [];
+    },
+    mobDataLoaded: function () { return !!mobData; },
   };
 
   connect();

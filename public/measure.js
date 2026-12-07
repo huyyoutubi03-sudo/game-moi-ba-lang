@@ -281,7 +281,8 @@
         if (rs.segEntryAge > 2) rs.datActive = false; // DAT chỉ xét 2 dòng đầu đoạn
       }
       out.set(id, { x: px, y: py, kind: kind, name: e.name, state: e.state,
-        hp: e.hp, maxHp: e.maxHp, ring: e.ring });
+        hp: e.hp, maxHp: e.maxHp, ring: e.ring,
+        lvl: e.lvl, boss: e.boss, mobType: e.mobType });
 
       // disp + chuỗi yên lặng + phân loại.
       if (rs.prevX === null) {
@@ -356,19 +357,31 @@
     return out;
   };
 
+  // dispStats theo histogram (không mở mảng): mọi giá trị trong 1 bucket đều
+  // bằng b+0.5 nên đi bộ theo bucket cho đúng cùng phân vị/mean/max như cách
+  // cũ mở mảng + sort — chỉ khác là O(số bucket) thay vì O(số dòng log).
+  // QUAN TRỌNG: summary() chạy mỗi 10 s (harness) và mỗi 30 frame (browser);
+  // với ~1055 thực thể, cách cũ sort ~7 triệu phần tử gây treo ~200 ms và
+  // tự sinh snap giả trong phép đo. Sửa này giữ nguyên số đo, bỏ treo.
   function dispStats(hist) {
-    var vals = [];
+    var keys = Object.keys(hist).map(Number).sort(function (a, b) { return a - b; });
     var total = 0, sum = 0;
-    for (var b in hist) {
-      var n = hist[b];
-      total += n; sum += (+b + 0.5) * n;
-      for (var i = 0; i < n; i++) vals.push(+b + 0.5);
+    for (var i = 0; i < keys.length; i++) {
+      var n = hist[keys[i]];
+      total += n; sum += (keys[i] + 0.5) * n;
     }
     if (total === 0) return { n: 0, med: null, p90: null, p99: null, max: null, mean: null };
-    vals.sort(function (a, b) { return a - b; });
-    function q(p) { return vals[Math.min(vals.length - 1, Math.floor(p * vals.length))]; }
+    function q(p) {
+      var idx = Math.min(total - 1, Math.floor(p * total));
+      var cum = 0;
+      for (var j = 0; j < keys.length; j++) {
+        cum += hist[keys[j]];
+        if (cum > idx) return keys[j] + 0.5;
+      }
+      return keys[keys.length - 1] + 0.5;
+    }
     return { n: total, mean: +(sum / total).toFixed(3), med: q(0.5),
-      p90: q(0.9), p99: q(0.99), max: vals[vals.length - 1] };
+      p90: q(0.9), p99: q(0.99), max: keys[keys.length - 1] + 0.5 };
   }
 
   GD0Measure.prototype.summary = function () {

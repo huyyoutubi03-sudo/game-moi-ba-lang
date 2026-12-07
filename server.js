@@ -12,11 +12,21 @@
  * - Chạy: node server.js  (mặc định cổng 8080; PORT=<cổng> node server.js)
  * - HTTP: phục vụ thư mục public/ (index.html, client.js, measure.js).
  * - WS: cùng cổng 8080.
+ * - Vòng/quái/boss: 8 vòng CHỮ NHẬT đồng tâm, đọc từ public/map.json
+ *   (thanhMoi.rings: outer/inner + lvlMin/lvlMax) + public/mob-data.json
+ *   (8 loại quái/vòng, 120 con/vòng, 64 boss, lịch hồi sinh theo giờ).
+ *   Đọc file thất bại -> giữ 4 vòng tròn + quái placeholder cũ để game
+ *   vẫn chạy (log lỗi rõ lúc boot).
+ * - Bảng quản trị: POST /gm/api (mã GM_CODE), GET /gm (admin/gm.html,
+ *   nằm ngoài public/). Xem BANG-DIEU-KHIEN-QUAN-TRI.md.
+ * - Thế giới là 8 vòng chữ nhật cho TẤT CẢ demo (?tuong=bienkinh,
+ *   ?tuong=votam, ?thanh=moi dùng chung máy chủ này).
  */
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const WebSocket = require('ws');
 
 const PORT = parseInt(process.env.PORT || '8080', 10);
@@ -24,17 +34,11 @@ const TICK_MS = 50;                 // 20 Hz
 const TICK_S = TICK_MS / 1000;
 const MAP_SIZE = 16000;              // P1 (TONG-HOP-THIET-KE §2): 16000x16000, tam (8000,8000)
 const TOWN = { x: 8000, y: 8000, r: 1500 }; // V0 thanh Ba Lang, r<=1500 an toan
-const RINGS = [
-  { id: 1, rMin: 1500, rMax: 3500, name: 'Dong Co Xanh' },   // V1, quai 1-20
-  { id: 2, rMin: 3500, rMax: 5500, name: 'Rung Suong Mu' },  // V2, quai 21-45
-  { id: 3, rMin: 5500, rMax: 7500, name: 'Nui Da Den' },     // V3, quai 46-70
-  { id: 4, rMin: 7500, rMax: 12000, name: 'Vuc Hac Am' },    // V4, quai 71-100 (r>7500)
-];
 const MAX_SPEED = 240;              // đơn vị/s (người chơi + bot)
 const ACCEL = 1200;                 // đơn vị/s^2
 const MOB_SPEED = 40;
 const BOT_COUNT = 30;
-const MOBS_PER_RING = 8;
+const MOBS_PER_RING_FALLBACK = 8;
 const MOB_HP = 200;
 const BOT_DPS = 20;                 // sát thương bot gây ra / giây
 const MOB_DPS = 4;                  // sát thương quái gây ra / giây
@@ -52,23 +56,108 @@ const BOT_NAMES = [
   'Bao Kiem', 'Thiet Quyen', 'Nhu Phong', 'Van Du', 'Tieu Dao',
 ];
 
+// ---- Nạp dữ liệu vòng/quái/boss (map.json + mob-data.json) ----
+var MOB_DATA = null;
+var RINGS = null;        // vòng chữ nhật (chuẩn) hoặc vòng tròn (fallback)
+var DATA_OK = false;
+try {
+  var mapJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'map.json'), 'utf8'));
+  var mobJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'mob-data.json'), 'utf8'));
+  var tmRings = mapJson && mapJson.thanhMoi && mapJson.thanhMoi.rings;
+  if (!Array.isArray(tmRings) || tmRings.length !== 8) throw new Error('thanhMoi.rings khong phai 8 vong');
+  if (!Array.isArray(mobJson.rings) || mobJson.rings.length !== 8) throw new Error('mob-data.json khong phai 8 vong');
+  tmRings.forEach(function (r, i) {
+    if (!r.outer || !r.inner || r.lvlMin == null || r.lvlMax == null) throw new Error('vong ' + (i + 1) + ' thieu outer/inner/lvl');
+    var md = mobJson.rings[i];
+    if (!md || md.id !== r.id || !Array.isArray(md.mobTypes) || md.mobTypes.length !== 8 ||
+        !Array.isArray(md.bosses) || md.bosses.length !== 8) {
+      throw new Error('mob-data vong ' + r.id + ' thieu mobTypes/bosses (8 loai)');
+    }
+  });
+  RINGS = tmRings.map(function (r) {
+    return { id: r.id, name: r.name || ('Vong ' + r.id), lvlMin: r.lvlMin, lvlMax: r.lvlMax,
+      outer: r.outer, inner: r.inner, shape: 'rect' };
+  });
+  MOB_DATA = mobJson;
+  DATA_OK = true;
+} catch (err) {
+  console.error('[gd0] KHONG doc duoc map.json/mob-data.json (' + err.message + ') — ' +
+    'giu 4 vong tron + quai placeholder cu de game van chay.');
+  RINGS = [
+    { id: 1, rMin: 1500, rMax: 3500, name: 'Dong Co Xanh', shape: 'circle' },
+    { id: 2, rMin: 3500, rMax: 5500, name: 'Rung Suong Mu', shape: 'circle' },
+    { id: 3, rMin: 5500, rMax: 7500, name: 'Nui Da Den', shape: 'circle' },
+    { id: 4, rMin: 7500, rMax: 12000, name: 'Vuc Hac Am', shape: 'circle' },
+  ];
+}
+var MOBS_PER_RING = DATA_OK ? (MOB_DATA.mobsPerRing || 120) : MOBS_PER_RING_FALLBACK;
+var MOB_LEASH = DATA_OK ? (MOB_DATA.mobLeash || 300) : 300;
+var BOSS_LEASH = DATA_OK ? (MOB_DATA.bossLeash || 800) : 800;
+
 function rand(a, b) { return a + Math.random() * (b - a); }
 function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
 function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 function dist(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); }
-// Điểm ngẫu nhiên trong 1 vòng (theo khoảng cách từ tâm thành).
-function randPointInRing(ring) {
+function inRect(x, y, r) { return x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1; }
+function ringById(id) {
+  for (var i = 0; i < RINGS.length; i++) if (RINGS[i].id === id) return RINGS[i];
+  return null;
+}
+// Điểm ngẫu nhiên trong 1 vòng CHỮ NHẬT: thử tối đa 20 điểm trong outer,
+// nhận điểm nằm ngoài inner (giống logic client).
+function randPointInRectRing(ring) {
+  for (var t = 0; t < 20; t++) {
+    var x = rand(ring.outer.x0, ring.outer.x1);
+    var y = rand(ring.outer.y0, ring.outer.y1);
+    if (!inRect(x, y, ring.inner)) return { x: x, y: y };
+  }
+  // Hiếm khi trượt cả 20 lần: rơi vào dải trên của vành (chắc chắn ngoài inner).
+  return { x: (ring.outer.x0 + ring.outer.x1) / 2,
+           y: ring.outer.y0 + (ring.inner.y0 - ring.outer.y0) / 2 };
+}
+// Điểm ngẫu nhiên trong 1 vòng TRÒN (chỉ dùng khi fallback).
+function randPointInCircleRing(ring) {
   var ang = rand(0, Math.PI * 2);
   var r = Math.sqrt(rand(ring.rMin * ring.rMin, ring.rMax * ring.rMax));
   return { x: clamp(TOWN.x + Math.cos(ang) * r, 0, MAP_SIZE),
            y: clamp(TOWN.y + Math.sin(ang) * r, 0, MAP_SIZE) };
 }
+function randPointInRing(ring) {
+  return ring.shape === 'rect' ? randPointInRectRing(ring) : randPointInCircleRing(ring);
+}
 function ringOf(x, y) {
-  var d = dist(x, y, TOWN.x, TOWN.y);
-  for (var i = 0; i < RINGS.length; i++) {
-    if (d >= RINGS[i].rMin && d < RINGS[i].rMax) return RINGS[i].id;
+  if (DATA_OK) {
+    // Trong hình chữ nhật thành (inner của vòng 1) -> 0.
+    if (inRect(x, y, RINGS[0].inner)) return 0;
+    for (var i = 0; i < RINGS.length; i++) {
+      if (inRect(x, y, RINGS[i].outer) && !inRect(x, y, RINGS[i].inner)) return RINGS[i].id;
+    }
+    return 8; // ngoài mọi vành (không xảy ra: outer vòng 8 = cả map)
   }
-  return d < TOWN.r ? 0 : 4; // trong thanh = V0; ngoai V4 (goc map) = V4
+  var d = dist(x, y, TOWN.x, TOWN.y);
+  for (var j = 0; j < RINGS.length; j++) {
+    if (d >= RINGS[j].rMin && d < RINGS[j].rMax) return RINGS[j].id;
+  }
+  return d < TOWN.r ? 0 : 4;
+}
+
+// ---- Đồng hồ trong game (tăng 1 phút mỗi phút thật) + sự kiện ----
+var clockAbsMin = (function () { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+var clockMin = clockAbsMin % 1440;
+var events = { tongkim: false, arena: false };
+setInterval(function () { clockAbsMin++; clockMin = clockAbsMin % 1440; }, 60000);
+
+// ---- Mã quản trị (GM_CODE env; không có thì sinh ngẫu nhiên, KHÔNG ghi file) ----
+var GM_CODE = process.env.GM_CODE || null;
+if (!GM_CODE) {
+  GM_CODE = crypto.randomBytes(12).toString('hex'); // 24 ký tự hex
+  console.log('[gm] admin code (boot-generated, set GM_CODE env for a stable code): ' + GM_CODE);
+}
+var gmLog = []; // tối đa 200 mục {t, action, detail}
+function gmLogPush(action, detail) {
+  gmLog.push({ t: new Date().toISOString(), action: action, detail: String(detail == null ? '' : detail).slice(0, 300) });
+  if (gmLog.length > 200) gmLog.splice(0, gmLog.length - 200);
+  console.log('[gm] ' + action + (detail ? ' ' + String(detail).slice(0, 200) : ''));
 }
 
 let nextId = 1;
@@ -90,18 +179,61 @@ function makeEntity(kind, name, x, y) {
     tx: null, ty: null,  // đích click-to-move (chỉ người chơi)
     inputX: 0, inputY: 0, inputAt: 0,
     // Bot:
-    brain: null,
-    // Mob:
+    brain: null, squad: null, enabled: true,
+    // Mob / boss:
     wpX: null, wpY: null, wpAt: 0, deadAt: 0,
+    homeX: null, homeY: null, leash: 0,
+    mobType: null, lvl: null, boss: null, tier: null,
   };
   return e;
 }
 
-// ---- Quái placeholder: mỗi vòng 8 con, đi lang thang chậm ----
-function spawnMob(ring, initial) {
-  var p = randPointInRing(ring);
-  var m = makeEntity('mob', 'Quai V' + ring.id + '-' + (initial ? 'x' : ''), p.x, p.y);
-  m.name = 'Quai V' + ring.id + '-' + m.id;
+// ---- Quái: mỗi vòng 120 con, 8 loại/vòng, cấp trong [lvlMin, lvlMax] ----
+var ringSpawnCount = {}; // ringId -> số con đã spawn (type = types[i % 8])
+function mobDataForRing(ringId) {
+  if (!DATA_OK) return null;
+  for (var i = 0; i < MOB_DATA.rings.length; i++) {
+    if (MOB_DATA.rings[i].id === ringId) return MOB_DATA.rings[i];
+  }
+  return null;
+}
+function resolveMobType(ringId, type) {
+  var md = mobDataForRing(ringId);
+  if (!md) return null;
+  if (typeof type === 'number' && type >= 0 && type < md.mobTypes.length) return type;
+  if (typeof type === 'string') {
+    for (var i = 0; i < md.mobTypes.length; i++) {
+      if (md.mobTypes[i].name === type || md.mobTypes[i].name.toLowerCase() === type.toLowerCase()) return i;
+    }
+  }
+  return null;
+}
+function spawnMob(ring, opts) {
+  opts = opts || {};
+  var p = (opts.x != null && opts.y != null)
+    ? { x: clamp(+opts.x, 0, MAP_SIZE), y: clamp(+opts.y, 0, MAP_SIZE) }
+    : randPointInRing(ring);
+  var m = makeEntity('mob', 'Quai', p.x, p.y);
+  m.homeX = p.x; m.homeY = p.y; m.leash = MOB_LEASH;
+  if (DATA_OK) {
+    var md = mobDataForRing(m.ring) || mobDataForRing(ring.id);
+    var ti;
+    if (opts.type != null) {
+      ti = resolveMobType(m.ring, opts.type);
+      if (ti == null) ti = resolveMobType(ring.id, opts.type);
+      if (ti == null) ti = (ringSpawnCount[ring.id] || 0) % 8;
+    } else {
+      ti = (ringSpawnCount[ring.id] || 0) % 8;
+    }
+    ringSpawnCount[ring.id] = (ringSpawnCount[ring.id] || 0) + 1;
+    m.mobType = ti;
+    m.name = md.mobTypes[ti].name;
+    m.lvl = randInt(ring.lvlMin, ring.lvlMax);
+    m.boss = null; m.tier = null;
+  } else {
+    m.name = 'Quai V' + ring.id + '-' + m.id;
+    m.mobType = null; m.lvl = null; m.boss = null; m.tier = null;
+  }
   m.maxHp = MOB_HP; m.hp = MOB_HP;
   m.state = 'wander';
   pickMobWaypoint(m);
@@ -109,20 +241,125 @@ function spawnMob(ring, initial) {
   return m;
 }
 function pickMobWaypoint(m) {
-  var ring = RINGS[m.ring - 1] || RINGS[0];
-  var p = randPointInRing(ring);
-  m.wpX = p.x; m.wpY = p.y; m.wpAt = Date.now();
+  var leash = m.leash || 300;
+  var ring = ringById(m.ring);
+  // Vong chu nhat la hinh vanh khuyen (outer tru inner) — KHONG loi: duong
+  // thang giua 2 diem cung vanh co the cat ngang vung trong (thanh / vong
+  // trong hon) lam quai lac sang vong khac luc di bo. Chia vanh thanh 4 dai
+  // chu nhat (tren/duoi/trai/phai); dich chi trong cung dai voi home thi
+  // duong di luon nam trong dai (hinh chu nhat loi) -> quai dung bai that.
+  var band = null;
+  if (ring && ring.shape === 'rect') {
+    var o = ring.outer, n = ring.inner;
+    if (m.homeY < n.y0) band = { x0: o.x0, y0: o.y0, x1: o.x1, y1: n.y0 };
+    else if (m.homeY > n.y1) band = { x0: o.x0, y0: n.y1, x1: o.x1, y1: o.y1 };
+    else if (m.homeX < n.x0) band = { x0: o.x0, y0: n.y0, x1: n.x0, y1: n.y1 };
+    else band = { x0: n.x1, y0: n.y0, x1: o.x1, y1: n.y1 };
+  }
+  for (var t = 0; t < 20; t++) {
+    var a = rand(0, Math.PI * 2);
+    var r = Math.sqrt(Math.random()) * leash;
+    var x = clamp(m.homeX + Math.cos(a) * r, 0, MAP_SIZE);
+    var y = clamp(m.homeY + Math.sin(a) * r, 0, MAP_SIZE);
+    if (band) {
+      x = clamp(x, band.x0, band.x1);
+      y = clamp(y, band.y0, band.y1);
+    }
+    if (ringOf(x, y) === m.ring) { m.wpX = x; m.wpY = y; m.wpAt = Date.now(); return; }
+  }
+  m.wpX = m.homeX; m.wpY = m.homeY; m.wpAt = Date.now();
 }
 function respawnMob(m) {
-  var ring = RINGS[m.ring - 1] || RINGS[0];
+  var ring = ringById(m.ring) || RINGS[0];
   var p = randPointInRing(ring);
   m.x = p.x; m.y = p.y; m.vx = 0; m.vy = 0;
+  m.homeX = p.x; m.homeY = p.y;
   m.hp = m.maxHp; m.state = 'wander'; m.seg++;   // epoch tăng: client không nội suy xuyên
   pickMobWaypoint(m);
 }
-for (var ri = 0; ri < RINGS.length; ri++) {
-  for (var mi = 0; mi < MOBS_PER_RING; mi++) spawnMob(RINGS[ri], true);
+
+// ---- Boss: 64 con (mỗi vòng 8: 5 thấp + 2 trung + 1 cao) ----
+var bossDefs = [];      // {name, tier, ringId}
+var bossesByName = {};  // name -> {def, id (entity id, null neu chua co), nextSpawnAbsMin}
+function bossLvl(def, ring) {
+  var span = ring.lvlMax - ring.lvlMin;
+  if (def.tier === 'low') return ring.lvlMin + Math.round(span * 0.25);
+  if (def.tier === 'mid') return ring.lvlMin + Math.round(span * 0.60);
+  return ring.lvlMax;
 }
+function nextBossSpawnAbsMin(tier, fromAbs) {
+  var sched = MOB_DATA.bossSchedule;
+  if (tier === 'low') { var e = sched.low.everyMin || 30; return (Math.floor(fromAbs / e) + 1) * e; }
+  if (tier === 'mid') { var e2 = sched.mid.everyMin || 60; return (Math.floor(fromAbs / e2) + 1) * e2; }
+  var times = (sched.high.times || ['12:00', '20:00']).map(function (s) {
+    var parts = String(s).split(':'); return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  }).sort(function (a, b) { return a - b; });
+  var day = Math.floor(fromAbs / 1440), inDay = fromAbs % 1440;
+  for (var i = 0; i < times.length; i++) if (times[i] > inDay) return day * 1440 + times[i];
+  return (day + 1) * 1440 + times[0];
+}
+function spawnBoss(def, x, y) {
+  var ring = ringById(def.ringId) || RINGS[0];
+  var p = (x != null && y != null)
+    ? { x: clamp(+x, 0, MAP_SIZE), y: clamp(+y, 0, MAP_SIZE) }
+    : randPointInRing(ring);
+  var b = makeEntity('mob', def.name, p.x, p.y);
+  b.homeX = p.x; b.homeY = p.y; b.leash = BOSS_LEASH;
+  b.boss = def.tier; b.tier = def.tier; b.mobType = null;
+  b.lvl = bossLvl(def, ring);
+  b.maxHp = MOB_HP * (MOB_DATA.bossHpMult[def.tier] || 1);
+  b.hp = b.maxHp;
+  b.state = 'wander';
+  pickMobWaypoint(b);
+  entities.set(b.id, b);
+  bossesByName[def.name].id = b.id;
+  bossesByName[def.name].nextSpawnAbsMin = null;
+  return b;
+}
+function killMob(m, now) {
+  m.hp = 0; m.state = 'dead'; m.deadAt = now || Date.now(); m.desVx = 0; m.desVy = 0;
+  if (m.boss && bossesByName[m.name]) {
+    bossesByName[m.name].nextSpawnAbsMin = nextBossSpawnAbsMin(m.boss, clockAbsMin);
+  }
+}
+function bossByName(name) {
+  var rec = bossesByName[name];
+  if (!rec) return null;
+  var e = rec.id != null ? entities.get(rec.id) : null;
+  return { rec: rec, entity: e };
+}
+
+if (DATA_OK) {
+  MOB_DATA.rings.forEach(function (md) {
+    md.bosses.forEach(function (bd) {
+      var def = { name: bd.name, tier: bd.tier, ringId: md.id };
+      bossDefs.push(def);
+      bossesByName[bd.name] = { def: def, id: null, nextSpawnAbsMin: null };
+    });
+  });
+}
+for (var ri = 0; ri < RINGS.length; ri++) {
+  for (var mi = 0; mi < MOBS_PER_RING; mi++) spawnMob(RINGS[ri]);
+}
+if (DATA_OK) bossDefs.forEach(function (def) { spawnBoss(def); });
+
+// Kiểm hồi sinh boss theo GIỜ CỐ ĐỊNH, mỗi 10 giây.
+setInterval(function () {
+  if (!DATA_OK) return;
+  try {
+    bossDefs.forEach(function (def) {
+      var rec = bossesByName[def.name];
+      if (rec.nextSpawnAbsMin == null) return;
+      if (clockAbsMin < rec.nextSpawnAbsMin) return;
+      var old = rec.id != null ? entities.get(rec.id) : null;
+      if (old && old.state !== 'dead') { rec.nextSpawnAbsMin = null; return; }
+      if (old) entities.delete(old.id);
+      var b = spawnBoss(def);
+      console.log('[boss] hoi sinh theo lich: ' + def.name + ' (vong ' + def.ringId +
+        ', ' + def.tier + ') tai (' + Math.round(b.x) + ',' + Math.round(b.y) + ')');
+    });
+  } catch (err) { console.error('[boss-respawn-check]', err); }
+}, 10000);
 
 // ---- Bot: não v0 (máy trạng thái đơn giản; bản đầy đủ kiểu Võ Tâm Offline ở phần sau) ----
 function spawnBot(i) {
@@ -131,8 +368,10 @@ function spawnBot(i) {
   var b = makeEntity('bot', BOT_NAMES[i % BOT_NAMES.length], p.x, p.y);
   b.maxHp = 100; b.hp = 100;
   b.ring = ring.id;
+  b.squad = (i % 13) + 1;
+  b.enabled = true;
   b.brain = { state: 'idle', idleUntil: Date.now() + rand(500, 3000),
-    wpX: p.x, wpY: p.y, targetMob: null };
+    wpX: p.x, wpY: p.y, targetMob: null, gmTask: null, gmTarget: null };
   b.state = 'idle';
   entities.set(b.id, b);
   return b;
@@ -169,8 +408,49 @@ function moveToward(e, tx, ty, speed) {
   return false;
 }
 
+// Bot gây sát thương lên 1 quái (dùng chung cho não mặc định + GM hunt).
+function botDamageMob(b, m, now) {
+  m.hp -= BOT_DPS * TICK_S;
+  b.hp -= MOB_DPS * TICK_S;
+  if (m.hp <= 0) killMob(m, now);
+}
+
 function botTick(b, now) {
   var br = b.brain;
+  // GM: tắt bot -> đứng yên, state 'off'.
+  if (!b.enabled) { b.desVx = 0; b.desVy = 0; b.state = 'off'; return; }
+  // GM: nhiệm vụ ghi đè (gmTask) thắng não mặc định.
+  if (br.gmTask) {
+    if (br.gmTask === 'hunt') {
+      var mob = nearestLiveMob(b.x, b.y, 20000);
+      if (!mob) { b.desVx = 0; b.desVy = 0; b.state = 'idle'; return; }
+      if (dist(b.x, b.y, mob.x, mob.y) <= 150) {
+        b.state = 'attack'; b.desVx = 0; b.desVy = 0;
+        botDamageMob(b, mob, now);
+      } else {
+        b.state = 'chase';
+        moveToward(b, mob.x, mob.y, MAX_SPEED);
+      }
+      return;
+    }
+    if (br.gmTask === 'town') {
+      if (dist(b.x, b.y, TOWN.x, TOWN.y) <= TOWN.r * 0.8) {
+        b.desVx = 0; b.desVy = 0; b.state = 'idle';
+      } else {
+        b.state = 'town';
+        moveToward(b, TOWN.x, TOWN.y, MAX_SPEED);
+      }
+      return;
+    }
+    if (br.gmTask === 'idle') { b.desVx = 0; b.desVy = 0; b.state = 'idle'; return; }
+    if (br.gmTask === 'follow') {
+      var tgt = br.gmTarget != null ? entities.get(br.gmTarget) : null;
+      if (!tgt || tgt.kind !== 'player') { b.desVx = 0; b.desVy = 0; b.state = 'idle'; return; }
+      if (dist(b.x, b.y, tgt.x, tgt.y) <= 120) { b.desVx = 0; b.desVy = 0; b.state = 'follow'; }
+      else { b.state = 'follow'; moveToward(b, tgt.x, tgt.y, MAX_SPEED); }
+      return;
+    }
+  }
   // Rút khi máu thấp (ưu tiên cao nhất, trừ khi đang hồi).
   if (b.hp < b.maxHp * RETREAT_HP && br.state !== 'heal' && br.state !== 'retreat') {
     br.state = 'retreat'; br.targetMob = null;
@@ -209,12 +489,8 @@ function botTick(b, now) {
       b.desVx = 0; b.desVy = 0;
       if (dist(b.x, b.y, m2.x, m2.y) > 200) { br.state = 'chase'; break; }
       // Gây sát thương + nhận sát thương lại từ quái.
-      m2.hp -= BOT_DPS * TICK_S;
-      b.hp -= MOB_DPS * TICK_S;
-      if (m2.hp <= 0) {
-        m2.hp = 0; m2.state = 'dead'; m2.deadAt = now; m2.desVx = 0; m2.desVy = 0;
-        br.targetMob = null; br.state = 'patrol';
-      }
+      botDamageMob(b, m2, now);
+      if (m2.state === 'dead') { br.targetMob = null; br.state = 'patrol'; }
       break;
     }
     case 'retreat':
@@ -235,6 +511,7 @@ function botTick(b, now) {
 
 function mobTick(m, now) {
   if (m.state === 'dead') {
+    if (m.boss) return; // boss hồi sinh theo GIỜ CỐ ĐỊNH (kiểm mỗi 10 s), không đếm 5 s
     if (now - m.deadAt >= MOB_RESPAWN_S * 1000) respawnMob(m);
     return;
   }
@@ -276,13 +553,240 @@ function simStep() {
 function snapshot() {
   var list = [];
   entities.forEach(function (e) {
-    list.push({ id: e.id, name: e.name, kind: e.kind,
+    var o = { id: e.id, name: e.name, kind: e.kind,
       x: +e.x.toFixed(2), y: +e.y.toFixed(2),
       vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2),
       state: e.state, hp: Math.round(e.hp), maxHp: e.maxHp,
-      seg: e.seg, ring: e.ring });
+      seg: e.seg, ring: e.ring };
+    if (e.kind === 'mob') { o.mobType = e.mobType; o.lvl = e.lvl; o.boss = e.boss; }
+    list.push(o);
   });
   return { type: 'snapshot', t: Date.now(), tick: tick, entities: list };
+}
+
+// ---- Tóm tắt thực thể cho API GM ----
+function entitySummary(e) {
+  var o = { id: e.id, name: e.name, kind: e.kind,
+    x: Math.round(e.x), y: Math.round(e.y),
+    hp: Math.round(e.hp), maxHp: e.maxHp, state: e.state, ring: e.ring, seg: e.seg };
+  if (e.kind === 'mob') { o.mobType = e.mobType; o.lvl = e.lvl; o.boss = e.boss; o.tier = e.tier; }
+  if (e.kind === 'bot') { o.task = e.brain ? e.brain.gmTask : null; o.enabled = e.enabled; o.squad = e.squad; }
+  return o;
+}
+function ringCounts() {
+  return RINGS.map(function (r) {
+    var mobs = 0, bosses = 0;
+    entities.forEach(function (e) {
+      if (e.kind !== 'mob' || e.ring !== r.id) return;
+      if (e.boss) bosses++; else mobs++;
+    });
+    return { id: r.id, mobs: mobs, bosses: bosses };
+  });
+}
+function countEntities() {
+  var c = { total: entities.size, players: 0, bots: 0, mobs: 0, bosses: 0 };
+  entities.forEach(function (e) {
+    if (e.kind === 'player') c.players++;
+    else if (e.kind === 'bot') c.bots++;
+    else if (e.kind === 'mob') { if (e.boss) c.bosses++; else c.mobs++; }
+  });
+  return c;
+}
+function gmOk(extra) {
+  var o = { ok: true };
+  if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+  return o;
+}
+function gmErr(msg) { return { ok: false, error: msg }; }
+
+// ---- Xử lý 1 action GM (đã qua xác thực mã) ----
+function handleGmAction(body) {
+  var action = body.action;
+  var id = body.id != null ? parseInt(body.id, 10) : null;
+  switch (action) {
+    case 'status': {
+      var rc = ringCounts();
+      return gmOk({ tick: tick, uptimeMs: Date.now() - serverStartMs,
+        entities: countEntities(), rings: rc,
+        events: { tongkim: events.tongkim, arena: events.arena }, clockMin: clockMin });
+    }
+    case 'list-mobs': {
+      var ringFilter = body.ring != null ? parseInt(body.ring, 10) : null;
+      var mobs = [];
+      entities.forEach(function (e) {
+        if (e.kind !== 'mob') return;
+        if (ringFilter != null && e.ring !== ringFilter) return;
+        mobs.push({ id: e.id, name: e.name, type: e.mobType, lvl: e.lvl, tier: e.tier,
+          ring: e.ring, x: Math.round(e.x), y: Math.round(e.y),
+          hp: Math.round(e.hp), maxHp: e.maxHp, state: e.state, seg: e.seg });
+      });
+      return gmOk({ mobs: mobs });
+    }
+    case 'list-bots': {
+      var bots = [];
+      entities.forEach(function (e) {
+        if (e.kind !== 'bot') return;
+        bots.push({ id: e.id, name: e.name, x: Math.round(e.x), y: Math.round(e.y),
+          hp: Math.round(e.hp), maxHp: e.maxHp, state: e.state,
+          task: e.brain ? e.brain.gmTask : null, enabled: e.enabled,
+          squad: e.squad, ring: e.ring, seg: e.seg });
+      });
+      return gmOk({ bots: bots });
+    }
+    case 'list-players': {
+      var pls = [];
+      entities.forEach(function (e) {
+        if (e.kind !== 'player') return;
+        pls.push({ id: e.id, name: e.name, x: Math.round(e.x), y: Math.round(e.y),
+          hp: Math.round(e.hp), maxHp: e.maxHp, ring: e.ring, seg: e.seg });
+      });
+      return gmOk({ players: pls });
+    }
+    case 'spawn-mob': {
+      var ringId = body.ring != null ? parseInt(body.ring, 10) : 1;
+      var ring = ringById(ringId);
+      if (!ring) return gmErr('bad ring');
+      if (body.type != null && DATA_OK && resolveMobType(ringId, body.type) == null) return gmErr('bad type');
+      var m = spawnMob(ring, { type: body.type, x: body.x, y: body.y });
+      gmLogPush('spawn-mob', 'ring=' + ringId + ' id=' + m.id + ' ' + m.name + ' (' + Math.round(m.x) + ',' + Math.round(m.y) + ')');
+      return gmOk({ entity: entitySummary(m) });
+    }
+    case 'spawn-boss': {
+      if (!DATA_OK) return gmErr('boss data unavailable');
+      var brec = bossByName(body.name);
+      if (!brec) return gmErr('unknown boss');
+      if (brec.entity && brec.entity.state !== 'dead') {
+        return { ok: false, error: 'boss already alive', id: brec.entity.id };
+      }
+      if (brec.entity) entities.delete(brec.entity.id);
+      var b = spawnBoss(brec.rec.def);
+      gmLogPush('spawn-boss', b.name + ' id=' + b.id + ' (' + Math.round(b.x) + ',' + Math.round(b.y) + ')');
+      return gmOk({ entity: entitySummary(b) });
+    }
+    case 'boss-respawn': {
+      if (!DATA_OK) return gmErr('boss data unavailable');
+      var r2 = bossByName(body.name);
+      if (!r2) return gmErr('unknown boss');
+      if (r2.entity) entities.delete(r2.entity.id);
+      var b2 = spawnBoss(r2.rec.def);
+      gmLogPush('boss-respawn', b2.name + ' id=' + b2.id + ' (' + Math.round(b2.x) + ',' + Math.round(b2.y) + ')');
+      return gmOk({ entity: entitySummary(b2) });
+    }
+    case 'remove-entity': {
+      var e1 = id != null ? entities.get(id) : null;
+      if (!e1) return gmErr('not found');
+      if (e1.kind !== 'mob') return gmErr('only mob/boss can be removed');
+      if (e1.boss && bossesByName[e1.name]) {
+        bossesByName[e1.name].id = null;
+        bossesByName[e1.name].nextSpawnAbsMin = nextBossSpawnAbsMin(e1.boss, clockAbsMin);
+      }
+      entities.delete(e1.id);
+      gmLogPush('remove-entity', 'id=' + e1.id + ' ' + e1.name);
+      return gmOk({ removed: e1.id });
+    }
+    case 'teleport-entity': {
+      var e2 = id != null ? entities.get(id) : null;
+      if (!e2) return gmErr('not found');
+      if (body.x == null || body.y == null || isNaN(+body.x) || isNaN(+body.y)) return gmErr('bad x/y');
+      var nx = clamp(+body.x, 0, MAP_SIZE), ny = clamp(+body.y, 0, MAP_SIZE);
+      e2.x = nx; e2.y = ny; e2.vx = 0; e2.vy = 0; e2.seg++;
+      e2.ring = ringOf(nx, ny);
+      e2.tx = null; e2.ty = null; e2.inputX = 0; e2.inputY = 0; e2.desVx = 0; e2.desVy = 0;
+      if (e2.kind === 'bot' && e2.brain) {
+        e2.brain.state = 'idle'; e2.brain.idleUntil = Date.now() + 1000;
+        e2.brain.wpX = nx; e2.brain.wpY = ny; e2.brain.targetMob = null; e2.state = 'idle';
+      }
+      if (e2.kind === 'mob') { e2.homeX = nx; e2.homeY = ny; pickMobWaypoint(e2); }
+      gmLogPush('teleport-entity', 'id=' + e2.id + ' ' + e2.name + ' -> (' + nx + ',' + ny + ')');
+      return gmOk({ entity: entitySummary(e2) });
+    }
+    case 'set-mob': {
+      var e3 = id != null ? entities.get(id) : null;
+      if (!e3) return gmErr('not found');
+      if (e3.kind !== 'mob') return gmErr('not a mob');
+      if (body.maxHp != null) {
+        var mh = +body.maxHp;
+        if (!(mh > 0)) return gmErr('bad maxHp');
+        e3.maxHp = mh;
+        if (e3.hp > mh) e3.hp = mh;
+      }
+      if (body.hp != null) e3.hp = clamp(+body.hp, 0, e3.maxHp);
+      if (e3.hp <= 0 && e3.state !== 'dead') killMob(e3, Date.now());
+      gmLogPush('set-mob', 'id=' + e3.id + ' ' + e3.name + ' hp=' + Math.round(e3.hp) + '/' + e3.maxHp);
+      return gmOk({ entity: entitySummary(e3) });
+    }
+    case 'bot-set': {
+      var e4 = id != null ? entities.get(id) : null;
+      if (!e4) return gmErr('not found');
+      if (e4.kind !== 'bot') return gmErr('not a bot');
+      if (body.enabled != null) e4.enabled = !!body.enabled;
+      if ('task' in body) {
+        var task = body.task;
+        if (task !== null && task !== 'hunt' && task !== 'town' && task !== 'idle' && task !== 'follow') {
+          return gmErr('bad task');
+        }
+        e4.brain.gmTask = task;
+        if (task === 'follow' && body.targetId == null && e4.brain.gmTarget == null) {
+          // follow không target -> bot sẽ idle (xử lý trong botTick)
+        }
+      }
+      if (body.targetId != null) e4.brain.gmTarget = parseInt(body.targetId, 10);
+      if ('targetId' in body && body.targetId == null) e4.brain.gmTarget = null;
+      if (body.squad != null) e4.squad = clamp(parseInt(body.squad, 10) || 1, 1, 13);
+      if (body.x != null && body.y != null) {
+        e4.x = clamp(+body.x, 0, MAP_SIZE); e4.y = clamp(+body.y, 0, MAP_SIZE);
+        e4.vx = 0; e4.vy = 0; e4.seg++; e4.ring = ringOf(e4.x, e4.y);
+        e4.brain.state = 'idle'; e4.brain.idleUntil = Date.now() + 1000;
+        e4.brain.wpX = e4.x; e4.brain.wpY = e4.y; e4.brain.targetMob = null; e4.state = 'idle';
+      }
+      gmLogPush('bot-set', 'id=' + e4.id + ' ' + e4.name + ' task=' + e4.brain.gmTask +
+        ' enabled=' + e4.enabled + ' squad=' + e4.squad);
+      return gmOk({ bot: entitySummary(e4) });
+    }
+    case 'player-heal': {
+      var e5 = id != null ? entities.get(id) : null;
+      if (!e5) return gmErr('not found');
+      if (e5.kind !== 'player') return gmErr('not a player');
+      e5.hp = e5.maxHp;
+      gmLogPush('player-heal', 'id=' + e5.id + ' ' + e5.name);
+      return gmOk({ player: entitySummary(e5) });
+    }
+    case 'player-kick': {
+      var e6 = id != null ? entities.get(id) : null;
+      if (!e6) return gmErr('not found');
+      if (e6.kind !== 'player') return gmErr('not a player');
+      var kickedWs = null;
+      players.forEach(function (p, ws) { if (p.id === e6.id) kickedWs = ws; });
+      if (kickedWs) { try { kickedWs.close(); } catch (err) {} players.delete(kickedWs); }
+      entities.delete(e6.id);
+      gmLogPush('player-kick', 'id=' + e6.id + ' ' + e6.name);
+      return gmOk({ kicked: e6.id });
+    }
+    case 'event': {
+      if (body.name !== 'tongkim' && body.name !== 'arena') return gmErr('bad event name');
+      events[body.name] = !!body.open;
+      gmLogPush('event', body.name + ' open=' + events[body.name]);
+      return gmOk({ events: { tongkim: events.tongkim, arena: events.arena } });
+    }
+    case 'clock': {
+      if (body.min != null) {
+        var mn = parseInt(body.min, 10);
+        if (isNaN(mn) || mn < 0 || mn > 1439) return gmErr('bad min (0-1439)');
+        clockAbsMin = Math.floor(clockAbsMin / 1440) * 1440 + mn;
+        clockMin = mn;
+        gmLogPush('clock', 'set clockMin=' + mn);
+      }
+      return gmOk({ clockMin: clockMin });
+    }
+    case 'log': {
+      var n = body.n != null ? parseInt(body.n, 10) : 50;
+      if (isNaN(n) || n < 1) n = 50;
+      if (n > 200) n = 200;
+      return gmOk({ entries: gmLog.slice(-n) });
+    }
+    default:
+      return gmErr('unknown action');
+  }
 }
 
 // ---- HTTP tĩnh ----
@@ -290,12 +794,58 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.md': 'text/plain; charset=utf-8' };
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const ADMIN_HTML = path.join(__dirname, 'admin', 'gm.html');
 const httpServer = http.createServer(function (req, res) {
   try {
     if (req.url === '/health') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true, tick: tick, entities: entities.size,
-        uptimeMs: Date.now() - serverStartMs, clientErrors: clientErrorCount }));
+        uptimeMs: Date.now() - serverStartMs, clientErrors: clientErrorCount,
+        rings: ringCounts(), gm: true }));
+      return;
+    }
+    // Bảng quản trị: trang HTML (ngoài public/, không đoán được qua /gm.html).
+    if (req.method === 'GET' && req.url.split('?')[0] === '/gm') {
+      fs.readFile(ADMIN_HTML, function (err, data) {
+        if (err) {
+          res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Bang dieu khien quan tri (admin/gm.html) chua co — nhan vien khac dang viet song song. API /gm/api van chay.');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(data);
+      });
+      return;
+    }
+    // API quản trị (tách khỏi kênh chơi).
+    if (req.method === 'POST' && req.url.split('?')[0] === '/gm/api') {
+      var chunks = [];
+      req.on('data', function (c) { chunks.push(c); });
+      req.on('end', function () {
+        var body;
+        try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
+        catch (e) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(gmErr('bad json')));
+          return;
+        }
+        if (!body || body.code !== GM_CODE) {
+          console.log('[gm] unauthorized /gm/api action=' + (body && body.action));
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(gmErr('unauthorized')));
+          return;
+        }
+        var out;
+        try { out = handleGmAction(body); }
+        catch (err) {
+          console.error('[gm]', err);
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(gmErr('server error')));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(out));
+      });
       return;
     }
     var urlPath = req.url.split('?')[0];
@@ -323,7 +873,6 @@ wss.on('connection', function (ws) {
     try {
       if (msg.type === 'join') {
         var name = String((msg.name || 'Khach').slice(0, 20)) || 'Khach';
-        var p = randPointInRing(RINGS[0]);
         // Spawn trong thành (gần tâm) cho người chơi mới.
         var ang = rand(0, Math.PI * 2), r = rand(0, 600);
         player = makeEntity('player', name, TOWN.x + Math.cos(ang) * r, TOWN.y + Math.sin(ang) * r);
@@ -386,10 +935,16 @@ var tickTimer = setInterval(function () {
 }, TICK_MS);
 
 httpServer.listen(PORT, function () {
+  var c = countEntities();
   console.log('[gd0] server listening on http://localhost:' + PORT + ' (tick 20Hz, ' +
-    BOT_COUNT + ' bot, ' + (MOBS_PER_RING * RINGS.length) + ' quai)');
+    BOT_COUNT + ' bot, ' + c.mobs + ' quai, ' + c.bosses + ' boss, ' +
+    (DATA_OK ? '8 vong chu nhat' : '4 vong tron fallback') + ')');
   console.log('[gd0] map ' + MAP_SIZE + 'x' + MAP_SIZE + ', thanh Ba Lang r=' + TOWN.r +
-    ', vong: ' + RINGS.map(function (r) { return r.id + ':' + r.rMin + '-' + r.rMax; }).join(' '));
+    ', vong: ' + RINGS.map(function (r) {
+      return r.shape === 'rect'
+        ? (r.id + ':' + r.lvlMin + '-' + r.lvlMax + ' [' + Math.round(r.outer.x0) + ',' + Math.round(r.outer.y0) + '-' + Math.round(r.outer.x1) + ',' + Math.round(r.outer.y1) + ']')
+        : (r.id + ':' + r.rMin + '-' + r.rMax);
+    }).join(' '));
 });
 
 process.on('SIGINT', function () {

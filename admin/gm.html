@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị — Ba Lăng (GM)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { background: #0d1117; color: #e6edf3; font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 16px; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  h2 { font-size: 15px; margin: 20px 0 8px; border-bottom: 1px solid #30363d; padding-bottom: 4px; }
+  section { max-width: 900px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  label { color: #8b949e; min-width: 110px; }
+  input, select, button { background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 8px; font: inherit; }
+  input[type=number] { width: 90px; }
+  input[type=text] { width: 180px; }
+  button { cursor: pointer; background: #1f6feb; border-color: #1f6feb; }
+  button.danger { background: #7a1f1f; border-color: #7a1f1f; }
+  button.ghost { background: #161b22; border-color: #30363d; }
+  button:disabled { opacity: .5; cursor: default; }
+  pre { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 10px; overflow: auto; max-height: 420px; white-space: pre-wrap; word-break: break-word; }
+  #out { margin-top: 16px; }
+  .hint { color: #8b949e; font-size: 12px; }
+  .ok { color: #3ddc84; } .bad { color: #ff6b6b; }
+</style>
+</head>
+<body>
+<h1>Quản trị — Ba Lăng (GM)</h1>
+<p class="hint">Trang độc lập, không link từ game. Mã quản trị nhập tay, chỉ lưu trong sessionStorage của tab này. Mọi lệnh gọi POST /gm/api với body {code, action, ...params}. Sai mã → 401 {ok:false, error:'unauthorized'}.</p>
+
+<section>
+  <h2>Đăng nhập</h2>
+  <div class="row">
+    <label for="code">Mã quản trị</label>
+    <input id="code" type="password" autocomplete="off" placeholder="nhập mã quản trị">
+    <button id="btnLogin">Lưu mã</button>
+    <button id="btnLogout" class="ghost">Xóa mã</button>
+    <span id="loginState" class="hint"></span>
+  </div>
+</section>
+
+<section>
+  <h2>Trạng thái</h2>
+  <div class="row">
+    <button id="btnStatus">Làm mới trạng thái</button>
+    <span id="statusLine" class="hint"></span>
+  </div>
+</section>
+
+<section>
+  <h2>Quái / Boss</h2>
+  <div class="row">
+    <label for="listRing">Liệt kê theo vòng</label>
+    <input id="listRing" type="number" min="1" max="8" placeholder="1–8 (trống = hết)">
+    <button id="btnListMobs">list-mobs</button>
+  </div>
+  <div class="row">
+    <label for="spawnRing">Spawn quái</label>
+    <input id="spawnRing" type="number" min="1" max="8" value="1">
+    <input id="spawnType" type="text" placeholder="loại (trống = ngẫu nhiên)">
+    <input id="spawnX" type="number" placeholder="x (trống = ngẫu nhiên)">
+    <input id="spawnY" type="number" placeholder="y (trống = ngẫu nhiên)">
+    <button id="btnSpawnMob">spawn-mob</button>
+  </div>
+  <div class="row">
+    <label for="bossName">Boss</label>
+    <input id="bossName" type="text" placeholder="tên boss">
+    <button id="btnSpawnBoss">spawn-boss</button>
+    <button id="btnBossRespawn">boss-respawn</button>
+  </div>
+  <div class="row">
+    <label for="entId">Thực thể</label>
+    <input id="entId" type="text" placeholder="id">
+    <input id="entX" type="number" placeholder="x mới">
+    <input id="entY" type="number" placeholder="y mới">
+    <button id="btnTeleportEnt">teleport-entity</button>
+    <button id="btnRemoveEnt" class="danger">remove-entity</button>
+  </div>
+  <div class="row">
+    <label for="setMobId">Đặt máu quái</label>
+    <input id="setMobId" type="text" placeholder="id quái">
+    <input id="setMobHp" type="number" placeholder="hp">
+    <input id="setMobMaxHp" type="number" placeholder="maxHp">
+    <button id="btnSetMob">set-mob</button>
+  </div>
+</section>
+
+<section>
+  <h2>Bot</h2>
+  <div class="row">
+    <button id="btnListBots">list-bots</button>
+  </div>
+  <div class="row">
+    <label for="botId">Bot</label>
+    <input id="botId" type="text" placeholder="id bot">
+    <select id="botEnabled">
+      <option value="">bật/tắt: giữ nguyên</option>
+      <option value="1">bật</option>
+      <option value="0">tắt</option>
+    </select>
+    <select id="botTask">
+      <option value="">việc: giữ nguyên</option>
+      <option value="hunt">hunt</option>
+      <option value="town">town</option>
+      <option value="idle">idle</option>
+      <option value="follow">follow</option>
+    </select>
+    <input id="botTarget" type="text" placeholder="targetId (follow)">
+    <input id="botSquad" type="text" placeholder="squad">
+    <input id="botX" type="number" placeholder="x (tele)">
+    <input id="botY" type="number" placeholder="y (tele)">
+    <button id="btnBotSet">bot-set</button>
+  </div>
+</section>
+
+<section>
+  <h2>Người chơi</h2>
+  <div class="row">
+    <button id="btnListPlayers">list-players</button>
+  </div>
+  <div class="row">
+    <label for="playerId">Người chơi</label>
+    <input id="playerId" type="text" placeholder="id">
+    <button id="btnHeal">player-heal</button>
+    <button id="btnKick" class="danger">player-kick</button>
+  </div>
+</section>
+
+<section>
+  <h2>Sự kiện + Đồng hồ</h2>
+  <div class="row">
+    <label for="eventName">Sự kiện</label>
+    <select id="eventName">
+      <option value="tongkim">Tống Kim</option>
+      <option value="arena">Lôi đài</option>
+    </select>
+    <select id="eventOpen">
+      <option value="1">mở</option>
+      <option value="0">đóng</option>
+    </select>
+    <button id="btnEvent">event</button>
+  </div>
+  <div class="row">
+    <label for="clockMin">Đồng hồ (phút)</label>
+    <input id="clockMin" type="number" placeholder="trống = hỏi giờ hiện tại">
+    <button id="btnClock">clock</button>
+  </div>
+</section>
+
+<section>
+  <h2>Log</h2>
+  <div class="row">
+    <label for="logN">Số dòng</label>
+    <input id="logN" type="number" value="50">
+    <button id="btnLog">log</button>
+  </div>
+</section>
+
+<section id="out">
+  <h2>Kết quả</h2>
+  <pre id="result">Chưa có lệnh nào. Nhập mã quản trị rồi bấm “Làm mới trạng thái”.</pre>
+</section>
+
+<script>
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var CODE_KEY = 'balang-gm-code';
+
+function code() { return sessionStorage.getItem(CODE_KEY) || ''; }
+function showLogin() {
+  $('loginState').textContent = code() ? 'Đã lưu mã (chỉ trong tab này).' : 'Chưa có mã.';
+}
+function num(id) {
+  var v = $(id).value.trim();
+  return v === '' ? undefined : Number(v);
+}
+function txt(id) {
+  var v = $(id).value.trim();
+  return v === '' ? undefined : v;
+}
+function show(obj) {
+  $('result').textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+}
+function call(action, params) {
+  params = params || {};
+  if (!code()) { show('Chưa nhập mã quản trị.'); return Promise.resolve(null); }
+  var body = { code: code(), action: action };
+  for (var k in params) if (params[k] !== undefined) body[k] = params[k];
+  show('Đang gọi ' + action + ' …');
+  return fetch('/gm/api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(function (r) {
+    return r.json().catch(function () { return { ok: false, error: 'HTTP ' + r.status }; });
+  }).then(function (j) {
+    show(j);
+    if (j && j.ok === false && j.error === 'unauthorized') {
+      $('statusLine').textContent = 'Sai mã quản trị (401).';
+      $('statusLine').className = 'bad';
+    }
+    return j;
+  }).catch(function (e) {
+    show('Lỗi gọi API: ' + e.message);
+    return null;
+  });
+}
+
+$('btnLogin').addEventListener('click', function () {
+  var v = $('code').value.trim();
+  if (!v) { $('loginState').textContent = 'Nhập mã trước đã.'; return; }
+  sessionStorage.setItem(CODE_KEY, v);
+  $('code').value = '';
+  showLogin();
+});
+$('btnLogout').addEventListener('click', function () {
+  sessionStorage.removeItem(CODE_KEY);
+  showLogin();
+});
+$('code').addEventListener('keydown', function (ev) {
+  if (ev.key === 'Enter') $('btnLogin').click();
+});
+
+$('btnStatus').addEventListener('click', function () {
+  call('status').then(function (j) {
+    if (j && j.ok) { $('statusLine').textContent = 'Máy chủ trả lời OK.'; $('statusLine').className = 'ok'; }
+  });
+});
+$('btnListMobs').addEventListener('click', function () {
+  call('list-mobs', { ring: num('listRing') });
+});
+$('btnSpawnMob').addEventListener('click', function () {
+  call('spawn-mob', { ring: num('spawnRing'), type: txt('spawnType'), x: num('spawnX'), y: num('spawnY') });
+});
+$('btnSpawnBoss').addEventListener('click', function () {
+  call('spawn-boss', { name: txt('bossName') });
+});
+$('btnBossRespawn').addEventListener('click', function () {
+  call('boss-respawn', { name: txt('bossName') });
+});
+$('btnTeleportEnt').addEventListener('click', function () {
+  call('teleport-entity', { id: txt('entId'), x: num('entX'), y: num('entY') });
+});
+$('btnRemoveEnt').addEventListener('click', function () {
+  if (!confirm('Xóa thực thể ' + ($('entId').value || '') + ' thật không?')) return;
+  call('remove-entity', { id: txt('entId') });
+});
+$('btnSetMob').addEventListener('click', function () {
+  call('set-mob', { id: txt('setMobId'), hp: num('setMobHp'), maxHp: num('setMobMaxHp') });
+});
+$('btnListBots').addEventListener('click', function () { call('list-bots'); });
+$('btnBotSet').addEventListener('click', function () {
+  var en = $('botEnabled').value, task = $('botTask').value;
+  call('bot-set', {
+    id: txt('botId'),
+    enabled: en === '' ? undefined : en === '1',
+    task: task === '' ? undefined : task,
+    targetId: txt('botTarget'),
+    squad: txt('botSquad'),
+    x: num('botX'), y: num('botY')
+  });
+});
+$('btnListPlayers').addEventListener('click', function () { call('list-players'); });
+$('btnHeal').addEventListener('click', function () {
+  call('player-heal', { id: txt('playerId') });
+});
+$('btnKick').addEventListener('click', function () {
+  if (!confirm('Đá người chơi ' + ($('playerId').value || '') + ' thật không?')) return;
+  call('player-kick', { id: txt('playerId') });
+});
+$('btnEvent').addEventListener('click', function () {
+  call('event', { name: $('eventName').value, open: $('eventOpen').value === '1' });
+});
+$('btnClock').addEventListener('click', function () {
+  call('clock', { min: num('clockMin') });
+});
+$('btnLog').addEventListener('click', function () {
+  call('log', { n: num('logN') });
+});
+
+showLogin();
+</script>
+</body>
+</html>
