@@ -2,78 +2,78 @@
   "tool": "cdp-probe-map.js/1",
   "url": "https://game-moi-ba-lang.onrender.com/?thanh=moi",
   "seconds": 60,
-  "finishedAt": "2026-12-07T17:35:40.494Z",
+  "finishedAt": "2026-12-07T18:41:23.411Z",
   "errors": [],
   "samples": [
     {
       "t": 10,
-      "fps": "{\"fps\":11.1,\"frameMs\":99.2,\"err\":0}"
+      "fps": "{\"fps\":17.9,\"frameMs\":57.8,\"err\":0}"
     },
     {
       "t": 20,
-      "fps": "{\"fps\":12.2,\"frameMs\":84.3,\"err\":0}"
+      "fps": "{\"fps\":18.6,\"frameMs\":55.4,\"err\":0}"
     },
     {
       "t": 30,
-      "fps": "{\"fps\":10.9,\"frameMs\":95.8,\"err\":0}"
+      "fps": "{\"fps\":18.6,\"frameMs\":54.9,\"err\":0}"
     },
     {
-      "t": 41,
-      "fps": "{\"fps\":8,\"frameMs\":142.5,\"err\":0}"
+      "t": 40,
+      "fps": "{\"fps\":19.1,\"frameMs\":53.1,\"err\":0}"
     },
     {
-      "t": 51,
-      "fps": "{\"fps\":9.4,\"frameMs\":124.7,\"err\":0}"
+      "t": 50,
+      "fps": "{\"fps\":18.8,\"frameMs\":54.6,\"err\":0}"
     },
     {
-      "t": 61,
-      "fps": "{\"fps\":9.6,\"frameMs\":112.7,\"err\":0}"
+      "t": 60,
+      "fps": "{\"fps\":18.7,\"frameMs\":54.5,\"err\":0}"
     }
   ],
   "pixels": {
     "w": 1920,
     "h": 763,
     "total": 1344,
-    "distinctColors": 556,
+    "distinctColors": 737,
     "fallbackGreenPct": 0,
     "topColors": [
       [
-        "84,74,61",
-        60
-      ],
-      [
-        "107,74,53",
-        48
-      ],
-      [
         "111,106,92",
-        46
-      ],
-      [
-        "125,90,65",
-        28
-      ],
-      [
-        "138,133,120",
-        26
+        59
       ],
       [
         "93,88,76",
-        25
+        51
       ],
       [
-        "159,152,135",
+        "84,74,61",
+        36
+      ],
+      [
+        "107,74,53",
+        33
+      ],
+      [
+        "138,133,120",
         21
       ],
       [
+        "125,90,65",
+        18
+      ],
+      [
+        "161,154,137",
+        14
+      ],
+      [
         "173,166,149",
-        19
+        14
       ]
     ]
   },
   "res": {
-    "imgFetches": 536,
-    "distinctUrls": 536,
+    "imgFetches": 496,
+    "distinctUrls": 496,
     "maxRepeat": 1,
     "topRepeated": [
       [
@@ -82,10 +82,6 @@
       ],
       [
         "map37/mini.jpg",
-        1
-      ],
-      [
-        "map53/6_7.jpg",
         1
       ],
       [
@@ -101,19 +97,23 @@
         1
       ],
       [
-        "map53/10_7.jpg",
-        1
-      ],
-      [
-        "map53/6_8.jpg",
-        1
-      ],
-      [
         "map53/7_8.jpg",
         1
       ],
       [
         "map53/8_8.jpg",
+        1
+      ],
+      [
+        "map53/9_8.jpg",
+        1
+      ],
+      [
+        "map53/7_9.jpg",
+        1
+      ],
+      [
+        "map53/8_9.jpg",
         1
       ]
     ],
@@ -124,22 +124,22 @@
         "fetches": 2
       },
       "tileOuter": {
-        "urls": 15,
-        "fetches": 15
+        "urls": 9,
+        "fetches": 9
       },
       "tileTown": {
-        "urls": 104,
-        "fetches": 104
+        "urls": 116,
+        "fetches": 116
       },
       "object": {
-        "urls": 415,
-        "fetches": 415
+        "urls": 369,
+        "fetches": 369
       }
     },
     "repeatedUrls": 0
   },
-  "measureBefore": "{\"rows\":672007,\"rowsGate\":19719,\"big\":224,\"bigGate\":224,\"joined\":224,\"joinedGate\":224,\"joinedRate\":1,\"joinedRateAll\":1,\"dat\":0,\"datGate\":0,\"snap\":30,\"snapGate\":0,\"starved\":628,\"early\":8,\"catchUpRows\":2,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":8,\"i-b\":9,\"i-c\":207,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"byClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":8,\"i-b\":9,\"i-c\":207,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"indep\":{\"reset\":0,\"chen\":0,\"i-a\":8,\"i-b\":9,\"i-c\":254,\"i-d\":0,\"i-e\":30,\"i-f\":0,\"iv-run\":0,\"iv-edge\":245,\"v\":0},\"indepGate\":{\"reset\":0,\"chen\":0,\"i-a\":8,\"i-b\":9,\"i-c\":224,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":215,\"v\":0},\"overlapHist\":{\"0\":0,\"1\":0,\"2\":216,\"3+\":8},\"rawBig\":3012,\"rawBigGate\":3012,\"rawByClass\":{\"reset\":0,\"chen\":0,\"i-a\":17,\"i-b\":18,\"i-c\":2977,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"rawByClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":17,\"i-b\":18,\"i-c\":2977,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"ratio\":{\"n\":638,\"med\":0.9724,\"gt13\":1,\"max\":3.4057},\"disp\":{\"n\":672007,\"mean\":1.492,\"med\":1.5,\"p90\":2.5,\"p99\":4.5,\"max\":200.5},\"dispGate\":{\"n\":19719,\"mean\":2.215,\"med\":0.5,\"p90\":11.5,\"p99\":12.5,\"max\":24.5},\"perKind\":{\"player\":{\"rows\":609,\"big\":0,\"joined\":0,\"snap\":0,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"bot\":{\"rows\":19110,\"big\":224,\"joined\":224,\"snap\":0,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"mob\":{\"rows\":652288,\"big\":0,\"joined\":0,\"snap\":30,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}}},\"gate\":{\"population\":\"player+bot\",\"pass\":true,\"rule\":\"joined>=95% (hoac 0 buoc lon) VA dat=0 VA snap=0\"},\"snapsBuffered\":40}",
-  "measureAfter": "{\"rows\":1121437,\"rowsGate\":32925,\"big\":403,\"bigGate\":228,\"joined\":403,\"joinedGate\":228,\"joinedRate\":1,\"joinedRateAll\":1,\"dat\":0,\"datGate\":0,\"snap\":49,\"snapGate\":0,\"starved\":1054,\"early\":8,\"catchUpRows\":2,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":8,\"i-b\":9,\"i-c\":386,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"byClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":8,\"i-b\":9,\"i-c\":211,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"indep\":{\"reset\":0,\"chen\":0,\"i-a\":8,\"i-b\":9,\"i-c\":452,\"i-d\":0,\"i-e\":49,\"i-f\":0,\"iv-run\":0,\"iv-edge\":443,\"v\":0},\"indepGate\":{\"reset\":0,\"chen\":0,\"i-a\":8,\"i-b\":9,\"i-c\":228,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":219,\"v\":0},\"overlapHist\":{\"0\":0,\"1\":0,\"2\":395,\"3+\":8},\"rawBig\":6551,\"rawBigGate\":5567,\"rawByClass\":{\"reset\":0,\"chen\":0,\"i-a\":17,\"i-b\":18,\"i-c\":6516,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"rawByClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":17,\"i-b\":18,\"i-c\":5532,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"ratio\":{\"n\":1064,\"med\":0.9834,\"gt13\":1,\"max\":3.4057},\"disp\":{\"n\":1121437,\"mean\":1.562,\"med\":1.5,\"p90\":2.5,\"p99\":4.5,\"max\":200.5},\"dispGate\":{\"n\":32925,\"mean\":2.407,\"med\":0.5,\"p90\":11.5,\"p99\":12.5,\"max\":36.5},\"perKind\":{\"player\":{\"rows\":1035,\"big\":0,\"joined\":0,\"snap\":0,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"bot\":{\"rows\":31890,\"big\":228,\"joined\":228,\"snap\":0,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"mob\":{\"rows\":1088512,\"big\":175,\"joined\":175,\"snap\":49,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}}},\"gate\":{\"population\":\"player+bot\",\"pass\":true,\"rule\":\"joined>=95% (hoac 0 buoc lon) VA dat=0 VA snap=0\"},\"snapsBuffered\":40}",
+  "measureBefore": "{\"rows\":113697,\"rowsGate\":37592,\"big\":213,\"bigGate\":83,\"joined\":213,\"joinedGate\":83,\"joinedRate\":1,\"joinedRateAll\":1,\"dat\":0,\"datGate\":0,\"snap\":38,\"snapGate\":29,\"starved\":51,\"early\":0,\"catchUpRows\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":57,\"i-b\":35,\"i-c\":121,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"byClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":6,\"i-b\":35,\"i-c\":42,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"indep\":{\"reset\":0,\"chen\":0,\"i-a\":95,\"i-b\":35,\"i-c\":160,\"i-d\":0,\"i-e\":42,\"i-f\":0,\"iv-run\":0,\"iv-edge\":126,\"v\":0},\"indepGate\":{\"reset\":0,\"chen\":0,\"i-a\":35,\"i-b\":35,\"i-c\":78,\"i-d\":0,\"i-e\":33,\"i-f\":0,\"iv-run\":0,\"iv-edge\":44,\"v\":0},\"overlapHist\":{\"0\":0,\"1\":56,\"2\":151,\"3+\":6},\"rawBig\":16322,\"rawBigGate\":16118,\"rawByClass\":{\"reset\":0,\"chen\":18,\"i-a\":1515,\"i-b\":13680,\"i-c\":203,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":129,\"iv-edge\":66,\"v\":711},\"rawByClassGate\":{\"reset\":0,\"chen\":18,\"i-a\":1420,\"i-b\":13680,\"i-c\":94,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":129,\"iv-edge\":66,\"v\":711},\"ratio\":{\"n\":1257,\"med\":1,\"gt13\":0,\"max\":1.0233},\"disp\":{\"n\":113697,\"mean\":3.242,\"med\":2.5,\"p90\":12.5,\"p99\":15.5,\"max\":200.5},\"dispGate\":{\"n\":37592,\"mean\":5.628,\"med\":0.5,\"p90\":13.5,\"p99\":18.5,\"max\":114.5},\"perKind\":{\"player\":{\"rows\":2512,\"big\":0,\"joined\":0,\"snap\":0,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"bot\":{\"rows\":35080,\"big\":83,\"joined\":83,\"snap\":29,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"mob\":{\"rows\":76105,\"big\":130,\"joined\":130,\"snap\":9,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}}},\"gate\":{\"population\":\"player+bot\",\"pass\":false,\"rule\":\"joined>=95% (hoac 0 buoc lon) VA dat=0 VA snap=0\"},\"snapsBuffered\":40}",
+  "measureAfter": "{\"rows\":162856,\"rowsGate\":52245,\"big\":318,\"bigGate\":111,\"joined\":318,\"joinedGate\":111,\"joinedRate\":1,\"joinedRateAll\":1,\"dat\":0,\"datGate\":0,\"snap\":59,\"snapGate\":46,\"starved\":87,\"early\":0,\"catchUpRows\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":78,\"i-b\":119,\"i-c\":121,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"byClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":18,\"i-b\":51,\"i-c\":42,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0},\"indep\":{\"reset\":0,\"chen\":0,\"i-a\":121,\"i-b\":135,\"i-c\":219,\"i-d\":0,\"i-e\":70,\"i-f\":0,\"iv-run\":0,\"iv-edge\":128,\"v\":0},\"indepGate\":{\"reset\":0,\"chen\":0,\"i-a\":48,\"i-b\":67,\"i-c\":100,\"i-d\":0,\"i-e\":57,\"i-f\":0,\"iv-run\":0,\"iv-edge\":45,\"v\":0},\"overlapHist\":{\"0\":0,\"1\":112,\"2\":199,\"3+\":7},\"rawBig\":20858,\"rawBigGate\":20533,\"rawByClass\":{\"reset\":0,\"chen\":37,\"i-a\":2021,\"i-b\":16886,\"i-c\":237,\"i-d\":0,\"i-e\":7,\"i-f\":0,\"iv-run\":304,\"iv-edge\":77,\"v\":1289},\"rawByClassGate\":{\"reset\":0,\"chen\":37,\"i-a\":1891,\"i-b\":16800,\"i-c\":128,\"i-d\":0,\"i-e\":7,\"i-f\":0,\"iv-run\":304,\"iv-edge\":77,\"v\":1289},\"ratio\":{\"n\":1833,\"med\":1,\"gt13\":0,\"max\":1.0233},\"disp\":{\"n\":162856,\"mean\":2.992,\"med\":2.5,\"p90\":9.5,\"p99\":16.5,\"max\":200.5},\"dispGate\":{\"n\":52245,\"mean\":5.248,\"med\":0.5,\"p90\":13.5,\"p99\":19.5,\"max\":130.5},\"perKind\":{\"player\":{\"rows\":3586,\"big\":0,\"joined\":0,\"snap\":0,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"bot\":{\"rows\":48659,\"big\":111,\"joined\":111,\"snap\":46,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"mob\":{\"rows\":110611,\"big\":207,\"joined\":207,\"snap\":13,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}}},\"gate\":{\"population\":\"player+bot\",\"pass\":false,\"rule\":\"joined>=95% (hoac 0 buoc lon) VA dat=0 VA snap=0\"},\"snapsBuffered\":40}",
   "checks": [
     {
       "name": "mobDataLoaded",
@@ -162,19 +162,24 @@
       "detail": "Đồng Cỏ Xanh / Vực Hắc Ám"
     },
     {
-      "name": "mobs total 1024 (960 quai + 64 boss)",
+      "name": "/health 3934 thuc the (3840 quai + 64 boss + 30 bot)",
       "ok": true,
-      "detail": "{\"total\":1024,\"bosses\":64,\"byRing\":{\"1\":{\"mobs\":128,\"bosses\":8},\"2\":{\"mobs\":128,\"bosses\":8},\"3\":{\"mobs\":128,\"bosses\":8},\"4\":{\"mobs\":128,\"bosses\":8},\"5\":{\"mobs\":128,\"bosses\":8},\"6\":{\"mobs\":128,\"bosses\":8},\"7\":{\"mobs\":128,\"bosses\":8},\"8\":{\"mobs\":128,\"bosses\":8}}}"
+      "detail": "{\"ok\":true,\"tick\":4985,\"entities\":3936,\"uptimeMs\":251463,\"clientErrors\":0,\"rings\":[{\"id\":1,\"mobs\":480,\"bosses\":8},{\"id\":2,\"mobs\":480,\"bosses\":8},{\"id\":3,\"mobs\":480,\"bosses\":8},{\"id\":4,\"mobs\":480,\"boss"
     },
     {
-      "name": "mobs moi vong 128 (120 quai + 8 boss)",
+      "name": "/health rings 480 quai + 8 boss moi vong",
       "ok": true,
-      "detail": "V1:128/8 V2:128/8 V3:128/8 V4:128/8 V5:128/8 V6:128/8 V7:128/8 V8:128/8"
+      "detail": "V1:480/8 V2:480/8 V3:480/8 V4:480/8 V5:480/8 V6:480/8 V7:480/8 V8:480/8"
+    },
+    {
+      "name": "mobs trong tam nhin: V1 >=100, V2-V8 = 0",
+      "ok": false,
+      "detail": "{\"total\":44,\"bosses\":4,\"byRing\":{\"1\":{\"mobs\":44,\"bosses\":4}}}"
     },
     {
       "name": "zones.thanhMoi",
       "ok": true,
-      "detail": "{\"thanhMoi\":true,\"houses\":[{\"name\":\"Nhà nhiệm vụ\",\"x\":7550,\"y\":7450,\"w\":150,\"h\":161},{\"name\":\"Dã Tẩu\",\"x\":8450,\"y\":7450,"
+      "detail": "{\"thanhMoi\":true,\"houses\":[{\"name\":\"Nhà nhiệm vụ\",\"x\":15550,\"y\":15450,\"w\":150,\"h\":161},{\"name\":\"Dã Tẩu\",\"x\":16450,\"y\":15"
     },
     {
       "name": "zones.12 nha khu",
@@ -197,22 +202,37 @@
       "detail": "co 20"
     },
     {
-      "name": "Xa phu cong tay mo danh sach",
+      "name": "Xa phu cong tay mo danh sach (lan 1)",
       "ok": true,
       "detail": "Xa phu — cổng W"
     },
     {
-      "name": "Tele bac 50-99 toi Vong 1",
-      "ok": false,
-      "detail": "{\"x\":7777,\"y\":7915}"
+      "name": "Tele lan 1 bac 50-99 toi Vong 1",
+      "ok": true,
+      "detail": "{\"x\":13494,\"y\":17790} sau 1s"
+    },
+    {
+      "name": "Xa phu cong tay mo danh sach (lan 2)",
+      "ok": true,
+      "detail": "Xa phu — cổng W"
+    },
+    {
+      "name": "Tele lan 2 bac 50-99 toi Vong 1",
+      "ok": true,
+      "detail": "{\"x\":19706,\"y\":16068} sau 1s"
+    },
+    {
+      "name": "Tele toi trong <2s (ca 2 lan)",
+      "ok": true,
+      "detail": "cho: 1s, 1s"
     }
   ],
   "shots": {
-    "thanh": "tools/ket-qua-cdp-map-thanh.png",
-    "v1": "tools/ket-qua-cdp-map-v1.png",
-    "v3": "tools/ket-qua-cdp-map-v3.png",
-    "v6": "tools/ket-qua-cdp-map-v6.png",
-    "v8": "tools/ket-qua-cdp-map-v8.png",
-    "tele": "tools/ket-qua-cdp-map-tele.png"
+    "thanh": "/home/hatch/workspace/game-moi-ba-lang/tools/ket-qua-cdp-map-thanh.png",
+    "v1": "/home/hatch/workspace/game-moi-ba-lang/tools/ket-qua-cdp-map-v1.png",
+    "v3": "/home/hatch/workspace/game-moi-ba-lang/tools/ket-qua-cdp-map-v3.png",
+    "v6": "/home/hatch/workspace/game-moi-ba-lang/tools/ket-qua-cdp-map-v6.png",
+    "v8": "/home/hatch/workspace/game-moi-ba-lang/tools/ket-qua-cdp-map-v8.png",
+    "tele": "/home/hatch/workspace/game-moi-ba-lang/tools/ket-qua-cdp-map-tele.png"
   }
 }
