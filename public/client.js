@@ -87,6 +87,26 @@
   function drawImgIfReady(im, dx, dy, dw, dh) {
     if (im.complete && im.naturalWidth) ctx.drawImage(im, dx, dy, dw, dh);
   }
+  // O den mot phan: chi ve cac goc phan tu khong den; goc den lo lop duoi
+  // (co ngoai / mini xanh). blackQ: [[tx,ty,mask]] mask bit 1=TL 2=TR
+  // 4=BL 8=BR (bit 1 = goc den). Bien den khop nua o nen cat dung nua
+  // anh la sach (do 07/12/2026, xem tools/ket-qua-do-den-o-thanh.json).
+  function blackQMask(list, tx, ty) {
+    if (!list) return 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i][0] === tx && list[i][1] === ty) return list[i][2];
+    }
+    return 0;
+  }
+  function drawTileQuarters(im, dx, dy, dw, dh, mask) {
+    if (!im.complete || !im.naturalWidth) return;
+    var hw = im.naturalWidth / 2, hh = im.naturalHeight / 2;
+    var qw = dw / 2, qh = dh / 2;
+    if (!(mask & 1)) ctx.drawImage(im, 0, 0, hw, hh, dx, dy, qw, qh);
+    if (!(mask & 2)) ctx.drawImage(im, hw, 0, hw, hh, dx + qw, dy, qw, qh);
+    if (!(mask & 4)) ctx.drawImage(im, 0, hh, hw, hh, dx, dy + qh, qw, qh);
+    if (!(mask & 8)) ctx.drawImage(im, hw, hh, hw, hh, dx + qw, dy + qh, qw, qh);
+  }
   fetch('map.json').then(function (r) { return r.json(); }).then(function (j) {
     mapData = j;
   }).catch(function () { mapFailed = true; });
@@ -223,13 +243,37 @@
     var gx = [8000, 8000, W.x0, W.x1]; // cổng N, S, W, E
     var gy = [W.y0, W.y1, 8000, 8000];
     var gim = loadImg(W.gateImg);
-    // Cổng nhà (ảnh thật) ở cả 2 demo.
-    for (var gi = 0; gi < 4; gi++) {
-      drawImgIfReady(gim, X(gx[gi] - W.gateW / 2), Y(gy[gi] - W.gateH + 20),
-        W.gateW * s, W.gateH * s);
-    }
-    if (wallStyle !== 'bienkinh') return;
     var t = W.thick, g = W.gate / 2, cx = 8000;
+    // Đường đá lát qua cổng (chỉ bienkinh): nền mạch tối + từng viên đá
+    // lệch tông (hash xác định theo vị trí nên không nhấp nháy giữa các
+    // frame), khớp đường đá trong tiles — thay mảng xám phẳng #9a9a8a.
+    function stoneRoad(x, y, w, h, seed) {
+      ctx.fillStyle = '#6f6a5c'; // mạch nối tối
+      ctx.fillRect(X(x), Y(y), w * s, h * s);
+      var cw = 46, ch = 34; // cỡ 1 viên đá (đơn vị thế giới)
+      for (var iy = 0; iy * ch < h; iy++) {
+        var off = (iy % 2) ? cw / 2 : 0;
+        for (var ix = -1; ix * cw < w + cw; ix++) {
+          var sx = x + ix * cw + off, sy = y + iy * ch;
+          if (sx >= x + w || sx + cw <= x) continue;
+          var hh = ((ix * 73856093) ^ (iy * 19349663) ^ (seed * 83492791)) >>> 0;
+          var dv = (hh % 25) - 12; // -12..+12
+          ctx.fillStyle = 'rgb(' + (163 + dv) + ',' + (156 + dv) + ',' + (139 + dv) + ')';
+          var ax = Math.max(sx, x), ay = Math.max(sy, y);
+          var bx = Math.min(sx + cw, x + w), by = Math.min(sy + ch, y + h);
+          ctx.fillRect(X(ax) + 1.5 * s, Y(ay) + 1.5 * s,
+            Math.max(0, bx - ax - 3) * s, Math.max(0, by - ay - 3) * s);
+        }
+      }
+    }
+    if (wallStyle !== 'bienkinh') {
+      // Votam: chỉ cổng nhà thật (tường thật đã vẽ cùng vật thành).
+      for (var gi = 0; gi < 4; gi++) {
+        drawImgIfReady(gim, X(gx[gi] - W.gateW / 2), Y(gy[gi] - W.gateH + 20),
+          W.gateW * s, W.gateH * s);
+      }
+      return;
+    }
     // Bóng tiếp đất của tường (chuẩn VL1: bóng lệch hướng sáng thống nhất),
     // vẽ theo đúng từng đoạn tường (chừa cổng).
     var segs = [
@@ -287,12 +331,16 @@
     for (var bi = 0; bi < segs.length; bi++) {
       band(segs[bi][0], segs[bi][1], segs[bi][2], segs[bi][3], bi < 4);
     }
-    // Đường đá qua cổng.
-    ctx.fillStyle = '#9a9a8a';
-    ctx.fillRect(X(cx - g), Y(W.y0 - 60), W.gate * s, (t + 120) * s);
-    ctx.fillRect(X(cx - g), Y(W.y1 - t - 60), W.gate * s, (t + 120) * s);
-    ctx.fillRect(X(W.x0 - 60), Y(8000 - g), (t + 120) * s, W.gate * s);
-    ctx.fillRect(X(W.x1 - t - 60), Y(8000 - g), (t + 120) * s, W.gate * s);
+    // Đường đá qua cổng (vẽ trước cổng nhà để cổng đè lên trên).
+    stoneRoad(cx - g, W.y0 - 60, W.gate, t + 120, 0);
+    stoneRoad(cx - g, W.y1 - t - 60, W.gate, t + 120, 1);
+    stoneRoad(W.x0 - 60, 8000 - g, t + 120, W.gate, 2);
+    stoneRoad(W.x1 - t - 60, 8000 - g, t + 120, W.gate, 3);
+    // Cổng nhà (ảnh thật) — vẽ sau đường đá.
+    for (var gi = 0; gi < 4; gi++) {
+      drawImgIfReady(gim, X(gx[gi] - W.gateW / 2), Y(gy[gi] - W.gateH + 20),
+        W.gateW * s, W.gateH * s);
+    }
     // Tháp góc: khối vuông + mái chóp 3 lớp.
     var corners = [[W.x0, W.y0], [W.x1, W.y0], [W.x0, W.y1], [W.x1, W.y1]];
     for (var ci = 0; ci < 4; ci++) {
@@ -367,9 +415,11 @@
             if (skipped) continue; // ô đen gốc: không tải, mini thành lộ ra dưới
           }
           var ttim = loadImg(T.dir + '/' + ttx + '_' + tty + '.jpg');
-          drawImgIfReady(ttim,
-            X(T.ox + (ttx - T.tx0) * T.tile), Y(T.oy + (tty - T.ty0) * T.tile),
-            T.tile * s, T.tile * s);
+          var tmask = blackQMask(T.blackQ, ttx, tty);
+          var tdx = X(T.ox + (ttx - T.tx0) * T.tile);
+          var tdy = Y(T.oy + (tty - T.ty0) * T.tile);
+          if (tmask) drawTileQuarters(ttim, tdx, tdy, T.tile * s, T.tile * s, tmask);
+          else drawImgIfReady(ttim, tdx, tdy, T.tile * s, T.tile * s);
         }
       }
       // Vật trong khung nhìn, xếp theo chân (như map.js objectsIn).

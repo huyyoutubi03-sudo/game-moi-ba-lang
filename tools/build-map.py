@@ -57,9 +57,30 @@ def tile_stats(path):
     return mean, var
 
 
+def quad_mask(path):
+    """Mask cac goc phan tu den cua 1 tile (bit 1=TL 2=TR 4=BL 8=BR).
+    Do 07/12/2026: bien den khop nua o — gia tri den/goc o thanh chi co
+    {0, 0.01, 0.47, 0.79, 0.97, 0.98, 1.0} (do tren 135 o giu lai).
+    Nguong 0.40: cat ca 2 goc le (16_14 BL=47%, 17_15 BR=79%), chi chua
+    lai nhieu JPEG <=1%/goc (khong nhin thay). Goc cat bo thi client lo
+    lop duoi (co ngoai / mini xanh) thay vi de nguyen mang den."""
+    im = Image.open(path).convert('L').resize((128, 128))
+    px = list(im.getdata())
+    mask = 0
+    for qi, (x0, y0) in enumerate([(0, 0), (64, 0), (0, 64), (64, 64)]):
+        n = 0
+        for y in range(y0, y0 + 64):
+            for x in range(x0, x0 + 64):
+                if px[y * 128 + x] < 16:
+                    n += 1
+        if n / 4096 >= 0.40:
+            mask |= 1 << qi
+    return mask
+
+
 def build_tiles(src_dir, out_dir, tx0, tx1, ty0, ty1):
     os.makedirs(out_dir, exist_ok=True)
-    kept, skipped = [], []
+    kept, skipped, quad = [], [], {}
     for ty in range(ty0, ty1 + 1):
         for tx in range(tx0, tx1 + 1):
             p = os.path.join(src_dir, f'{tx}_{ty}.jpg')
@@ -70,10 +91,13 @@ def build_tiles(src_dir, out_dir, tx0, tx1, ty0, ty1):
             if mean < 12:
                 skipped.append((tx, ty, 'black'))
                 continue
+            mask = quad_mask(p)
+            if mask:
+                quad[(tx, ty)] = mask
             im = Image.open(p).convert('RGB').resize((TILE_PX, TILE_PX), Image.LANCZOS)
             im.save(os.path.join(out_dir, f'{tx}_{ty}.jpg'), quality=TILE_Q)
             kept.append((tx, ty))
-    return kept, skipped
+    return kept, skipped, quad
 
 
 def copy_used_pngs(src_dir, objs_json, used_idx, out_dir):
@@ -106,9 +130,12 @@ def xform_obj(o, imgs, scale, ox, oy):
 
 # ---------- Outer: map 53 ----------
 o53 = json.load(open(os.path.join(SRC53, 'objects.json')))
-kept53, skip53 = build_tiles(SRC53, os.path.join(OUT, 'map53'),
-                             0, 16, 0, 9)
+kept53, skip53, quad53 = build_tiles(SRC53, os.path.join(OUT, 'map53'),
+                                     0, 16, 0, 9)
 print(f'53 tiles: kept {len(kept53)}, skipped {len(skip53)} {skip53[:12]}')
+print(f'53 quad-den (chi ghi log, KHONG dua vao manifest — mini ngoai den '
+      f'92% o hang 0 nua tren nen cat goc van lo den, can sua rieng): '
+      f'{sorted(quad53.items())}')
 shutil.copyfile(os.path.join(SRC53, 'mini.jpg'), os.path.join(OUT, 'map53', 'mini.jpg'))
 
 outer_objs, used53 = [], set()
@@ -149,10 +176,11 @@ print(f'53 objs: {len(outer_objs)} (mirrored {mirrored}), PNGs {n53}, {bytes53 /
 
 # ---------- Town: map 37 block ----------
 o37 = json.load(open(os.path.join(SRC37, 'objects.json')))
-kept37, skip37 = build_tiles(SRC37, os.path.join(OUT, 'map37'),
-                             TOWN_TX0, TOWN_TX0 + TOWN_COLS - 1,
-                             TOWN_TY0, TOWN_TY0 + TOWN_ROWS - 1)
+kept37, skip37, quad37 = build_tiles(SRC37, os.path.join(OUT, 'map37'),
+                                     TOWN_TX0, TOWN_TX0 + TOWN_COLS - 1,
+                                     TOWN_TY0, TOWN_TY0 + TOWN_ROWS - 1)
 print(f'37 town tiles: kept {len(kept37)}, skipped {len(skip37)} {skip37[:20]}')
+print(f'37 quad-den: {len(quad37)} o {sorted(quad37.items())}')
 shutil.copyfile(os.path.join(SRC37, 'mini.jpg'), os.path.join(OUT, 'map37', 'mini.jpg'))
 
 TX0_OLD, TX1_OLD = TOWN_TX0 * 768, (TOWN_TX0 + TOWN_COLS) * 768
@@ -196,7 +224,13 @@ manifest = {
              'mini': 'map37/mini.jpg',
              'miniRect': [TX0_OLD, TY0_OLD, TX1_OLD - TX0_OLD, TY1_OLD - TY0_OLD],
              'miniSize': [28416, 19968],
-             'skipTiles': [[int(a), int(b)] for a, b, _ in skip37]},
+             'skipTiles': [[int(a), int(b)] for a, b, _ in skip37],
+             # O den mot phan: [tx, ty, mask] mask bit 1=TL 2=TR 4=BL 8=BR
+             # (bit 1 = goc den). Client chi ve cac goc khong den; goc den
+             # lo tile co map53 ben duoi. Do 07/12/2026, xem
+             # tools/ket-qua-do-den-o-thanh.json.
+             'blackQ': [[int(tx), int(ty), int(m)] for (tx, ty), m in
+                        sorted(quad37.items())]},
     'wall': wall,
     'skipTilesNote': 'town black tiles are in manifest town.skipTiles',
     'objects': outer_objs,
