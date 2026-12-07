@@ -14,9 +14,9 @@
  * - WS: cùng cổng 8080.
  * - Vòng/quái/boss: 8 vòng CHỮ NHẬT đồng tâm, đọc từ public/map.json
  *   (thanhMoi.rings: outer/inner + lvlMin/lvlMax) + public/mob-data.json
- *   (8 loại quái/vòng, 480 con/vòng, 64 boss, lịch hồi sinh theo giờ).
- *   Đọc file thất bại -> giữ 4 vòng tròn + quái placeholder cũ để game
- *   vẫn chạy (log lỗi rõ lúc boot).
+ *   (8 loại quái/vòng, 480–2668 con/vòng theo diện tích vành, 64 boss,
+ *   lịch hồi sinh theo giờ). Đọc file thất bại -> giữ 4 vòng tròn + quái
+ *   placeholder cũ để game vẫn chạy (log lỗi rõ lúc boot).
  * - Bảng quản trị: POST /gm/api (mã GM_CODE), GET /gm (admin/gm.html,
  *   nằm ngoài public/). Xem BANG-DIEU-KHIEN-QUAN-TRI.md.
  * - Thế giới là 8 vòng chữ nhật cho TẤT CẢ demo (?tuong=bienkinh,
@@ -34,6 +34,13 @@ const TICK_MS = 50;                 // 20 Hz
 const TICK_S = TICK_MS / 1000;
 const MAP_SIZE = 32000;              // Map gap 4 lan (Huy lenh 00:53 08/12/2026): 32000x32000, tam (16000,16000)
 const TOWN = { x: 16000, y: 16000, r: 1500 }; // V0 thanh Ba Lang, r<=1500 an toan (thanh giu nguyen co)
+const NO_HUNT_R = TOWN.r + 2000;        // 3500: bot KHONG san quai trong vung nay quanh thanh
+const NO_HUNT_R2 = NO_HUNT_R * NO_HUNT_R; // (bot tu quanh thanh san thua V1 gan thanh — bao cao snapshot §6b;
+// nguoi choi dung trong thanh nhin ra 2600 thay het vung nay: quai V1 gan thanh phai hien du cho nguoi choi)
+function nearTown(x, y) { // true neu diem nam trong vung cam san quanh thanh
+  var dx = x - TOWN.x, dy = y - TOWN.y;
+  return dx * dx + dy * dy < NO_HUNT_R2;
+}
 const MAX_SPEED = 240;              // đơn vị/s (người chơi + bot)
 const ACCEL = 1200;                 // đơn vị/s^2
 const MOB_SPEED = 40;
@@ -92,8 +99,9 @@ try {
 }
 var MOBS_PER_RING = DATA_OK ? (MOB_DATA.mobsPerRing || 120) : MOBS_PER_RING_FALLBACK;
 // So quai that moi vong lay tu mob-data.json (field `mobs` theo vong;
-// giu MOBS_PER_RING lam baseline V1 + fallback). Map 32k: 480/vong,
-// tong 3840 quai + 64 boss (Huy lenh 00:53 08/12/2026).
+// giu MOBS_PER_RING lam baseline V1 + fallback). Map 32k, mat do theo
+// dien tich vanh: 480/792/1104/1416/1732/2044/2356/2668, tong 12.592 quai
+// + 64 boss (Muse chot toi uu theo lenh Huy 00:42 08/12/2026).
 function mobsForRing(ring) {
   if (!DATA_OK || !MOB_DATA || !MOB_DATA.rings) return MOBS_PER_RING;
   for (var i = 0; i < MOB_DATA.rings.length; i++) {
@@ -198,7 +206,7 @@ function makeEntity(kind, name, x, y) {
   return e;
 }
 
-// ---- Quái: mỗi vòng 480 con, 8 loại/vòng, cấp trong [lvlMin, lvlMax] ----
+// ---- Quái: mỗi vòng 480–2668 con theo diện tích vành, 8 loại/vòng, cấp trong [lvlMin, lvlMax] ----
 var ringSpawnCount = {}; // ringId -> số con đã spawn (type = types[i % 8])
 function mobDataForRing(ringId) {
   if (!DATA_OK) return null;
@@ -379,6 +387,7 @@ function spawnBot(i) {
   var b = makeEntity('bot', BOT_NAMES[i % BOT_NAMES.length], p.x, p.y);
   b.maxHp = 100; b.hp = 100;
   b.ring = ring.id;
+  b.homeRing = ring.id; // vong nha co dinh: bot luon quay ve bai cua minh sau khi hoi mau o thanh
   b.squad = (i % 13) + 1;
   b.enabled = true;
   b.brain = { state: 'idle', idleUntil: Date.now() + rand(500, 3000),
@@ -389,17 +398,39 @@ function spawnBot(i) {
 }
 for (var bi = 0; bi < BOT_COUNT; bi++) spawnBot(bi);
 
-function nearestLiveMob(x, y, range) {
+function nearestLiveMob(x, y, range, allowNearTown) {
   // Bot KHONG danh boss (boss la noi dung tranh gianh cua nguoi choi;
   // Huy lenh toi uu 08/12/2026): chi tim quai thuong con song gan nhat.
+  // + Bot KHONG san quai trong vung cam san quanh thanh (bot tu quanh
+  // thanh san thua V1 gan thanh — bao cao snapshot §6b): quai gan thanh
+  // chi danh cho nguoi choi. GM hunt (allowNearTown=true) la lenh truc
+  // tiep cua quan tri, duoc phep san moi noi.
   // Ap cho ca nao mac dinh (patrol/chase) lan GM hunt.
   var best = null, bestD = range;
   entities.forEach(function (e) {
     if (e.kind !== 'mob' || e.state === 'dead' || e.boss) return;
+    if (!allowNearTown && nearTown(e.x, e.y)) return;
     var d = dist(x, y, e.x, e.y);
     if (d < bestD) { bestD = d; best = e; }
   });
   return best;
+}
+
+// Diem tuan tra cua bot: trong vong NHA cua no (homeRing, co dinh tu luc
+// spawn), NGOAI vung cam san quanh thanh. (Bot ve thanh hoi mau roi tuan
+// tra ngay cua thanh lam thua V1 gan thanh; phai dung homeRing chu khong
+// dung ring hien tai — ring hien tai cua bot vua hoi xong la 0 (thanh),
+// dung no se day tat ca bot ve cung 1 vong.)
+function randPatrolPoint(bot) {
+  var ring = ringById(bot.homeRing || bot.ring) || RINGS[0];
+  var best = null, bestD = -1;
+  for (var t = 0; t < 20; t++) {
+    var p = randPointInRing(ring);
+    if (!nearTown(p.x, p.y)) return p;
+    var d = dist(p.x, p.y, TOWN.x, TOWN.y);
+    if (d > bestD) { bestD = d; best = p; }
+  }
+  return best || randPointInRing(ring);
 }
 
 // Một bước mô phỏng cho 1 thực thể: gia tốc về vận tốc mong muốn rồi tích phân.
@@ -436,7 +467,7 @@ function botTick(b, now) {
   // GM: nhiệm vụ ghi đè (gmTask) thắng não mặc định.
   if (br.gmTask) {
     if (br.gmTask === 'hunt') {
-      var mob = nearestLiveMob(b.x, b.y, 20000);
+      var mob = nearestLiveMob(b.x, b.y, 20000, true); // GM hunt: lenh truc tiep, san moi noi
       if (!mob) { b.desVx = 0; b.desVy = 0; b.state = 'idle'; return; }
       if (dist(b.x, b.y, mob.x, mob.y) <= 150) {
         b.state = 'attack'; b.desVx = 0; b.desVy = 0;
@@ -473,13 +504,17 @@ function botTick(b, now) {
     case 'idle':
       b.desVx = 0; b.desVy = 0; b.state = 'idle';
       if (now >= br.idleUntil) {
-        var p = randPointInRing(RINGS[(b.ring - 1 + RINGS.length) % RINGS.length] || RINGS[0]);
+        var p = randPatrolPoint(b);
         br.wpX = p.x; br.wpY = p.y; br.state = 'patrol';
       }
       break;
     case 'patrol': {
       b.state = 'patrol';
-      var mob = nearestLiveMob(b.x, b.y, 600);
+      // Chi san khi dang o vong NHA: tren duong tu thanh ve bai, bot di
+      // thang khong dung danh — neu khong bot cu gap quai la dung danh
+      // (V1 day quai, cach 600 luc nao cung co muc tieu) nen mai ket o
+      // V1 gan thanh, khong bao gio ve duoc bai cua minh.
+      var mob = (b.ring === b.homeRing) ? nearestLiveMob(b.x, b.y, 600) : null;
       if (mob) { br.targetMob = mob.id; br.state = 'chase'; break; }
       if (moveToward(b, br.wpX, br.wpY, MAX_SPEED)) {
         br.state = 'idle'; br.idleUntil = now + rand(2000, 5000);
@@ -489,7 +524,7 @@ function botTick(b, now) {
     case 'chase': {
       b.state = 'chase';
       var m = entities.get(br.targetMob);
-      if (!m || m.state === 'dead' || m.boss || dist(b.x, b.y, m.x, m.y) > 800) {
+      if (!m || m.state === 'dead' || m.boss || nearTown(m.x, m.y) || dist(b.x, b.y, m.x, m.y) > 800) {
         br.targetMob = null; br.state = 'patrol'; break;
       }
       if (dist(b.x, b.y, m.x, m.y) <= 150) { br.state = 'attack'; break; }
@@ -499,7 +534,7 @@ function botTick(b, now) {
     case 'attack': {
       b.state = 'attack';
       var m2 = entities.get(br.targetMob);
-      if (!m2 || m2.state === 'dead' || m2.boss) { br.targetMob = null; br.state = 'patrol'; break; }
+      if (!m2 || m2.state === 'dead' || m2.boss || nearTown(m2.x, m2.y)) { br.targetMob = null; br.state = 'patrol'; break; }
       b.desVx = 0; b.desVy = 0;
       if (dist(b.x, b.y, m2.x, m2.y) > 200) { br.state = 'chase'; break; }
       // Gây sát thương + nhận sát thương lại từ quái.
@@ -626,7 +661,7 @@ function entitySummary(e) {
     x: Math.round(e.x), y: Math.round(e.y),
     hp: Math.round(e.hp), maxHp: e.maxHp, state: e.state, ring: e.ring, seg: e.seg };
   if (e.kind === 'mob') { o.mobType = e.mobType; o.lvl = e.lvl; o.boss = e.boss; o.tier = e.tier; }
-  if (e.kind === 'bot') { o.task = e.brain ? e.brain.gmTask : null; o.enabled = e.enabled; o.squad = e.squad; }
+  if (e.kind === 'bot') { o.task = e.brain ? e.brain.gmTask : null; o.enabled = e.enabled; o.squad = e.squad; o.homeRing = e.homeRing || null; }
   return o;
 }
 function ringCounts() {
@@ -685,7 +720,7 @@ function handleGmAction(body) {
         bots.push({ id: e.id, name: e.name, x: Math.round(e.x), y: Math.round(e.y),
           hp: Math.round(e.hp), maxHp: e.maxHp, state: e.state,
           task: e.brain ? e.brain.gmTask : null, enabled: e.enabled,
-          squad: e.squad, ring: e.ring, seg: e.seg });
+          squad: e.squad, ring: e.ring, homeRing: e.homeRing || null, seg: e.seg });
       });
       return gmOk({ bots: bots });
     }

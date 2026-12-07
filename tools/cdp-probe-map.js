@@ -225,15 +225,16 @@ async function main() {
   const health = await ev('fetch("/health").then(function(r){ return r.json(); }).then(JSON.stringify)');
   let hj = null;
   try { hj = JSON.parse(health); } catch (e) {}
-  check('/health 3934 thuc the (3840 quai + 64 boss + 30 bot)', hj && hj.entities >= 3934, health && String(health).slice(0, 200));
+  check('/health 12686 thuc the (12592 quai + 64 boss + 30 bot)', hj && hj.entities >= 12686, health && String(health).slice(0, 200));
   if (hj && hj.rings) {
     let okRings = true, detail = [];
+    const want = [480, 792, 1104, 1416, 1732, 2044, 2356, 2668]; // mat do theo dien tich vanh
     for (let i = 0; i < 8; i++) {
       const b = hj.rings[i];
       detail.push('V' + (i + 1) + ':' + (b ? b.mobs + '/' + b.bosses : '?'));
-      if (!b || b.mobs !== 480 || b.bosses !== 8) okRings = false;
+      if (!b || b.mobs !== want[i] || b.bosses !== 8) okRings = false;
     }
-    check('/health rings 480 quai + 8 boss moi vong', okRings, detail.join(' '));
+    check('/health rings 480/792/1104/1416/1732/2044/2356/2668 quai + 8 boss moi vong', okRings, detail.join(' '));
   }
   const mobs = await ev('window.__gd0 ? JSON.stringify(window.__gd0.mobs()) : "no"');
   let mo = null;
