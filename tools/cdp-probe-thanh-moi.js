@@ -294,6 +294,9 @@ async function main() {
     }
     // Số đo SAU tele (ghi riêng: snapGate dự kiến +1 do bước nhảy tele).
     const measureAfter = await ev('window.__gd0 ? JSON.stringify(window.__gd0.measure()) : "no"');
+    // Mở khóa camera để nó theo người chơi tới điểm tele rồi mới chụp.
+    await ev('window.__gd0.unlockCam()');
+    await sleep(2500);
     const shotTele = await shot('tele');
     const report = { tool: 'cdp-probe-thanh-moi.js/1', url: URL, seconds: SECONDS,
       finishedAt: new Date().toISOString(), errors, samples, pixels, res,

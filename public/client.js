@@ -25,6 +25,9 @@
   var lastTick = 0;
   var lastSnapT = 0;
   var cam = { x: 8000, y: 8000, scale: 1.2 }; // tam map P1 (8000,8000); zoom mac dinh 1.2 ~ khung nhin 1600x750 don vi the gioi (gan nhu VL1), lan chuot zoom them
+  var camLock = false; // chi dung cho hook do CDP (__gd0.goto): khoa camera theo
+  // nguoi choi de probe bam dung vung (mac dinh false, game choi binh thuong
+  // khong anh huong — camera van theo nguoi choi nhu cu).
   var keys = {};
   var inputSent = { x: 0, y: 0 };
   var inputTimer = null;
@@ -338,8 +341,10 @@
     var me = myId !== null ? rendered.get(myId) : null;
     if (me) {
       playerPos = me;
-      cam.x += (me.x - cam.x) * 0.2;
-      cam.y += (me.y - cam.y) * 0.2;
+      if (!camLock) { // khoa khi probe goto (xem __gd0.goto) — khong thi camera cuon ve nguoi choi moi frame
+        cam.x += (me.x - cam.x) * 0.2;
+        cam.y += (me.y - cam.y) * 0.2;
+      }
     }
     draw();
     if ((frame._n = (frame._n || 0) + 1) % 30 === 0) updatePanel();
@@ -545,7 +550,28 @@
       plazaCv = document.createElement('canvas');
       plazaCv.width = M.plaza.x1 - M.plaza.x0;
       plazaCv.height = M.plaza.y1 - M.plaza.y0;
-      stonePattern(plazaCv.getContext('2d'), plazaCv.width, plazaCv.height, 7);
+      var pc = plazaCv.getContext('2d');
+      stonePattern(pc, plazaCv.width, plazaCv.height, 7);
+      // Biến thiên tone lớn (mảng mờ 120x90 xen kẽ tối/sáng nhẹ, vị trí cố
+      // định theo chỉ số) để sân không phẳng đều một màu.
+      for (var pi = 0; pi < 48; pi++) {
+        var ppx = ((pi * 911) % (plazaCv.width - 120));
+        var ppy = ((pi * 613) % (plazaCv.height - 90));
+        pc.fillStyle = (pi % 2) ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.04)';
+        pc.fillRect(ppx, ppy, 120, 90);
+      }
+      // Viền sân: dải đá tối quanh mép + đường sáng trong để đọc được là
+      // sân lát đá (không phải tường gạch).
+      pc.fillStyle = '#5d584c';
+      pc.fillRect(0, 0, plazaCv.width, 18);
+      pc.fillRect(0, plazaCv.height - 18, plazaCv.width, 18);
+      pc.fillRect(0, 0, 18, plazaCv.height);
+      pc.fillRect(plazaCv.width - 18, 0, 18, plazaCv.height);
+      pc.fillStyle = 'rgba(255,255,255,0.18)';
+      pc.fillRect(0, 18, plazaCv.width, 3);
+      pc.fillRect(0, plazaCv.height - 21, plazaCv.width, 3);
+      pc.fillRect(18, 0, 3, plazaCv.height);
+      pc.fillRect(plazaCv.width - 21, 0, 3, plazaCv.height);
     }
     ctx.drawImage(plazaCv, X(M.plaza.x0), Y(M.plaza.y0),
       (M.plaza.x1 - M.plaza.x0) * s, (M.plaza.y1 - M.plaza.y0) * s);
@@ -628,18 +654,29 @@
       ctx.fillStyle = pal.towerRoof[2];
       ctx.fillRect(X(px - 35), Y(py - 35), 70 * s, 70 * s);
     }
-    // 7. Lầu điểm nhấn giữa quảng trường (đế đá + 3 tầng mái).
+    // 7. Lầu điểm nhấn giữa quảng trường: đế đá + nhà thật o/182 vẽ lớn
+    // (giữ dáng + chi tiết gốc, có bóng tiếp đất) + biển hiệu — KHÔNG dùng
+    // khối vuông lồng nhau (nhìn phẳng như bia bắn).
     var pv = M.pavilion, psz = pv.size;
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.beginPath(); ctx.ellipse(X(pv.x), Y(pv.y + psz * 0.42), psz * 0.42 * s, psz * 0.10 * s, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#8a8578';
     ctx.fillRect(X(pv.x - psz / 2 - 20), Y(pv.y - psz / 2 - 20), (psz + 40) * s, (psz + 40) * s);
-    ctx.fillStyle = pal.tower;
-    ctx.fillRect(X(pv.x - psz / 2), Y(pv.y - psz / 2), psz * s, psz * s);
-    ctx.fillStyle = pal.towerRoof[0];
-    ctx.fillRect(X(pv.x - psz * 0.38), Y(pv.y - psz * 0.38), psz * 0.76 * s, psz * 0.76 * s);
-    ctx.fillStyle = pal.towerRoof[1];
-    ctx.fillRect(X(pv.x - psz * 0.26), Y(pv.y - psz * 0.26), psz * 0.52 * s, psz * 0.52 * s);
-    ctx.fillStyle = pal.towerRoof[2];
-    ctx.fillRect(X(pv.x - psz * 0.14), Y(pv.y - psz * 0.14), psz * 0.28 * s, psz * 0.28 * s);
+    // o/182.png 297x322: vẽ lớn giữ tỉ lệ, chân chạm đế đá.
+    var pw = psz * 1.15, ph = pw * 322 / 297;
+    drawImgIfReady(gim, X(pv.x - pw / 2), Y(pv.y + psz / 2 - ph), pw * s, ph * s);
+    // Biển hiệu gỗ như nhà khu (nền nâu + viền vàng + chữ trắng).
+    var pbw = 150, pbh = 26;
+    var pbx = X(pv.x) - pbw * s / 2, pby = Y(pv.y + psz / 2 - 34);
+    ctx.fillStyle = '#6b4a2f';
+    ctx.fillRect(pbx, pby, pbw * s, pbh * s);
+    ctx.strokeStyle = '#d8b36a';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(pbx, pby, pbw * s, pbh * s);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold ' + Math.max(10, 14 * s) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Lầu Ba Lăng', X(pv.x), pby + (pbh * s) / 2 + 5);
     // 4 lối đá từ lầu ra 4 phía quảng trường.
     stoneFill(pv.x - 40, M.plaza.y0, 80, pv.y - psz / 2 - 20 - M.plaza.y0, 11);
     stoneFill(pv.x - 40, pv.y + psz / 2 + 20, 80, M.plaza.y1 - (pv.y + psz / 2 + 20), 12);
@@ -970,7 +1007,8 @@
     fps: function () { return { fps: +fpsEMA.toFixed(1), frameMs: +frameMsEMA.toFixed(1), err: errCount }; },
     // Hook kiểm demo thành mới (không phải cheat): dời camera, liệt kê
     // vùng bấm được, bấm chuột thật tại tọa độ màn hình.
-    goto: function (x, y) { cam.x = +x || 8000; cam.y = +y || 8000; },
+    goto: function (x, y) { cam.x = +x || 8000; cam.y = +y || 8000; camLock = true; },
+    unlockCam: function () { camLock = false; return true; },
     zones: function () {
       if (!thanhMoi || !mapData || !mapData.thanhMoi) return { thanhMoi: false };
       var M = mapData.thanhMoi, out = { thanhMoi: true, houses: [], xaPhu: [], nguCat: null, pavilion: null };
