@@ -1,0 +1,335 @@
+{
+ "scipy": true,
+ "assets": {
+  "paving": {
+   "frame": [
+    512,
+    512
+   ],
+   "colors": 10,
+   "period": [
+    228,
+    227
+   ],
+   "seam_max": 28,
+   "joints_x": [
+    2,
+    230,
+    458,
+    686,
+    913,
+    1141,
+    1369,
+    1597
+   ],
+   "joints_y": [
+    3,
+    229,
+    458,
+    685,
+    914,
+    1141,
+    1370,
+    1597
+   ]
+  },
+  "walltrim": {
+   "frame": [
+    512,
+    160
+   ],
+   "colors": 15,
+   "merlon_period": 288,
+   "crop": [
+    541,
+    0,
+    1424,
+    912
+   ],
+   "brick_box": [
+    536,
+    211,
+    1420,
+    363
+   ],
+   "brick_crop": [
+    536,
+    1420
+   ],
+   "base_crop": [
+    516,
+    1396
+   ],
+   "seam_max": 346,
+   "seam_mean": 11.1,
+   "seam_strips": {
+    "merlon": {
+     "max": 346,
+     "mean": 13.0
+    },
+    "brick": {
+     "max": 91,
+     "mean": 9.0
+    },
+    "base": {
+     "max": 103,
+     "mean": 15.7
+    }
+   },
+   "merlon_centers": [
+    106,
+    394,
+    688,
+    982,
+    1280,
+    1568,
+    1846,
+    2122,
+    2396,
+    2652
+   ]
+  },
+  "pavilion": {
+   "frame": [
+    512,
+    512
+   ],
+   "body_w": 300,
+   "raw_bbox": [
+    82,
+    163,
+    1504,
+    1471
+   ],
+   "colors": 16
+  },
+  "gate": {
+   "frame": [
+    448,
+    448
+   ],
+   "body_w": 420,
+   "raw_bbox": [
+    152,
+    160,
+    1473,
+    1432
+   ],
+   "colors": 16
+  },
+  "house": {
+   "frame": [
+    320,
+    320
+   ],
+   "body_w": 300,
+   "raw_bbox": [
+    349,
+    118,
+    1777,
+    1160
+   ],
+   "colors": 15
+  },
+  "tree": {
+   "frame": [
+    256,
+    256
+   ],
+   "body_w": 200,
+   "raw_bbox": [
+    46,
+    73,
+    1585,
+    1566
+   ],
+   "colors": 15
+  },
+  "tower": {
+   "frame": [
+    256,
+    320
+   ],
+   "body_w": 200,
+   "raw_bbox": [
+    0,
+    56,
+    1509,
+    1280
+   ],
+   "colors": 15
+  },
+  "corner": {
+   "frame": [
+    256,
+    256
+   ],
+   "body_w": 200,
+   "raw_bbox": [
+    31,
+    86,
+    1880,
+    1165
+   ],
+   "colors": 12
+  },
+  "wolfkey": {
+   "frame": [
+    256,
+    256
+   ],
+   "body_w": 90,
+   "raw_bbox": [
+    165,
+    61,
+    1865,
+    1236
+   ],
+   "colors": 14
+  },
+  "bosskey": {
+   "frame": [
+    384,
+    384
+   ],
+   "body_w": 170,
+   "raw_bbox": [
+    43,
+    327,
+    1280,
+    1697
+   ],
+   "colors": 16
+  },
+  "wolfwalk": {
+   "frames_found": 8,
+   "flipped": false
+  },
+  "wolfwalk_0": {
+   "frame": [
+    256,
+    256
+   ],
+   "colors": 14
+  },
+  "wolfwalk_1": {
+   "frame": [
+    256,
+    256
+   ],
+   "colors": 13
+  },
+  "wolfwalk_2": {
+   "frame": [
+    256,
+    256
+   ],
+   "colors": 14
+  },
+  "wolfwalk_3": {
+   "frame": [
+    256,
+    256
+   ],
+   "colors": 14
+  },
+  "wolfwalk_4": {
+   "frame": [
+    256,
+    256
+   ],
+   "colors": 14
+  },
+  "wolfwalk_5": {
+   "frame": [
+    256,
+    256
+   ],
+   "colors": 14
+  },
+  "wolfwalk_6": {
+   "frame": [
+    256,
+    256
+   ],
+   "colors": 14
+  },
+  "wolfwalk_7": {
+   "frame": [
+    256,
+    256
+   ],
+   "colors": 14
+  },
+  "bosswalk": {
+   "frames_found": 8,
+   "flipped": true
+  },
+  "bosswalk_0": {
+   "frame": [
+    384,
+    384
+   ],
+   "colors": 12
+  },
+  "bosswalk_1": {
+   "frame": [
+    384,
+    384
+   ],
+   "colors": 12
+  },
+  "bosswalk_2": {
+   "frame": [
+    384,
+    384
+   ],
+   "colors": 12
+  },
+  "bosswalk_3": {
+   "frame": [
+    384,
+    384
+   ],
+   "colors": 11
+  },
+  "bosswalk_4": {
+   "frame": [
+    384,
+    384
+   ],
+   "colors": 12
+  },
+  "bosswalk_5": {
+   "frame": [
+    384,
+    384
+   ],
+   "colors": 12
+  },
+  "bosswalk_6": {
+   "frame": [
+    384,
+    384
+   ],
+   "colors": 12
+  },
+  "bosswalk_7": {
+   "frame": [
+    384,
+    384
+   ],
+   "colors": 12
+  }
+ },
+ "atlas": {
+  "size": [
+   2048,
+   2048
+  ],
+  "used_h": 1792,
+  "png_bytes": 837102,
+  "js_bytes": 1120013,
+  "frames": 26
+ }
+}
