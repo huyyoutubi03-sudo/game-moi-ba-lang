@@ -1,0 +1,149 @@
+{
+  "tool": "cdp-probe-tiles.js/1",
+  "url": "https://game-moi-ba-lang.onrender.com/?tuong=votam",
+  "seconds": 60,
+  "finishedAt": "2026-12-07T14:45:39.084Z",
+  "errors": [],
+  "samples": [
+    {
+      "t": 10,
+      "fps": "{\"fps\":14.1,\"frameMs\":76.6,\"err\":0}"
+    },
+    {
+      "t": 20,
+      "fps": "{\"fps\":16.6,\"frameMs\":61.7,\"err\":0}"
+    },
+    {
+      "t": 30,
+      "fps": "{\"fps\":16.5,\"frameMs\":62.1,\"err\":0}"
+    },
+    {
+      "t": 40,
+      "fps": "{\"fps\":15.4,\"frameMs\":66.6,\"err\":0}"
+    },
+    {
+      "t": 50,
+      "fps": "{\"fps\":15.2,\"frameMs\":68.6,\"err\":0}"
+    },
+    {
+      "t": 60,
+      "fps": "{\"fps\":16.7,\"frameMs\":61.6,\"err\":0}"
+    }
+  ],
+  "pixels": {
+    "w": 1920,
+    "h": 763,
+    "total": 1344,
+    "distinctColors": 1298,
+    "fallbackGreenPct": 0,
+    "topColors": [
+      [
+        "91,89,41",
+        4
+      ],
+      [
+        "83,108,74",
+        3
+      ],
+      [
+        "91,90,42",
+        3
+      ],
+      [
+        "85,90,40",
+        3
+      ],
+      [
+        "82,107,75",
+        2
+      ],
+      [
+        "85,111,76",
+        2
+      ],
+      [
+        "91,95,55",
+        2
+      ],
+      [
+        "103,96,50",
+        2
+      ]
+    ]
+  },
+  "detail": {
+    "rowY": 648,
+    "samples": 1920,
+    "adjacentChanges": 1898,
+    "changeRate": 0.989
+  },
+  "res": {
+    "imgFetches": 507,
+    "distinctUrls": 507,
+    "maxRepeat": 1,
+    "topRepeated": [
+      [
+        "map53/mini.jpg",
+        1
+      ],
+      [
+        "map37/mini.jpg",
+        1
+      ],
+      [
+        "map53/6_7.jpg",
+        1
+      ],
+      [
+        "map53/7_7.jpg",
+        1
+      ],
+      [
+        "map53/8_7.jpg",
+        1
+      ],
+      [
+        "map53/9_7.jpg",
+        1
+      ],
+      [
+        "map53/10_7.jpg",
+        1
+      ],
+      [
+        "map53/6_8.jpg",
+        1
+      ],
+      [
+        "map53/7_8.jpg",
+        1
+      ],
+      [
+        "map53/8_8.jpg",
+        1
+      ]
+    ],
+    "pending": 0,
+    "byCat": {
+      "mini": {
+        "urls": 2,
+        "fetches": 2
+      },
+      "tileOuter": {
+        "urls": 20,
+        "fetches": 20
+      },
+      "tileTown": {
+        "urls": 115,
+        "fetches": 115
+      },
+      "object": {
+        "urls": 370,
+        "fetches": 370
+      }
+    },
+    "repeatedUrls": 0
+  },
+  "screenshot": "tools/ket-qua-cdp-fix1-votam.png",
+  "lastMeasure": "{\"rows\":71477,\"rowsGate\":35733,\"big\":160,\"bigGate\":75,\"joined\":137,\"joinedGate\":52,\"joinedRate\":0.6933333333333334,\"joinedRateAll\":0.85625,\"dat\":0,\"datGate\":0,\"snap\":103,\"snapGate\":69,\"starved\":29,\"early\":0,\"catchUpRows\":7,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":68,\"i-b\":69,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":23},\"byClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":9,\"i-b\":43,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":23},\"indep\":{\"reset\":0,\"chen\":28,\"i-a\":132,\"i-b\":107,\"i-c\":139,\"i-d\":0,\"i-e\":80,\"i-f\":0,\"iv-run\":52,\"iv-edge\":4,\"v\":0},\"indepGate\":{\"reset\":0,\"chen\":0,\"i-a\":58,\"i-b\":63,\"i-c\":83,\"i-d\":0,\"i-e\":46,\"i-f\":0,\"iv-run\":23,\"iv-edge\":3,\"v\":0},\"overlapHist\":{\"0\":23,\"1\":42,\"2\":63,\"3+\":32},\"rawBig\":22819,\"rawBigGate\":22675,\"rawByClass\":{\"reset\":0,\"chen\":0,\"i-a\":5388,\"i-b\":15803,\"i-c\":110,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":427,\"iv-edge\":78,\"v\":1013},\"rawByClassGate\":{\"reset\":0,\"chen\":0,\"i-a\":5270,\"i-b\":15777,\"i-c\":110,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":427,\"iv-edge\":78,\"v\":1013},\"ratio\":{\"n\":1118,\"med\":1.0338,\"gt13\":3,\"max\":34.7368},\"disp\":{\"n\":71477,\"mean\":5.756,\"med\":2.5,\"p90\":15.5,\"p99\":21.5,\"max\":200.5},\"dispGate\":{\"n\":35733,\"mean\":9.202,\"med\":12.5,\"p90\":15.5,\"p99\":23.5,\"max\":98.5},\"perKind\":{\"player\":{\"rows\":2223,\"big\":0,\"joined\":0,\"snap\":0,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"bot\":{\"rows\":33510,\"big\":75,\"joined\":52,\"snap\":69,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}},\"mob\":{\"rows\":35744,\"big\":85,\"joined\":85,\"snap\":34,\"dat\":0,\"byClass\":{\"reset\":0,\"chen\":0,\"i-a\":0,\"i-b\":0,\"i-c\":0,\"i-d\":0,\"i-e\":0,\"i-f\":0,\"iv-run\":0,\"iv-edge\":0,\"v\":0}}},\"gate\":{\"population\":\"player+bot\",\"pass\":false,\"rule\":\"joined>=95% (hoac 0 buoc lon) VA dat=0 VA snap=0\"},\"snapsBuffered\":40}"
+}
