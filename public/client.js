@@ -893,8 +893,8 @@
         }
       })(tws[ti]);
     }
-    // Cây đào (4 cây quanh quảng trường, trong thành).
-    var trees = [[15500, 15600], [16500, 15600], [15500, 16400], [16500, 16400]];
+    // Cây đào (4 cây trong quảng trường, lùi khỏi biển hiệu nhà khu).
+    var trees = [[15600, 15800], [16400, 15800], [15600, 16200], [16400, 16200]];
     for (var tri = 0; tri < trees.length; tri++) {
       (function (tx, ty) {
         addSingle(ty, function () {
