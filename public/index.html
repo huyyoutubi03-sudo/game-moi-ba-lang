@@ -54,6 +54,20 @@
   #dlgBody button:disabled { opacity: .45; cursor: not-allowed; }
   #dlgClose { margin-top: 10px; padding: 6px 14px; border: 1px solid #30363d;
     background: #21262d; color: #e6edf3; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  /* Bộ chọn phái lúc vào game (?art=moi2, Giai đoạn 2): 10 nút phái,
+     mặc định Thiếu Lâm, chỉ phía client. */
+  #sectPick { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 520px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px);
+    overflow-y: auto; background: rgba(13,17,23,.96); border: 1px solid #d8b36a;
+    border-radius: 10px; padding: 14px 16px; z-index: 20; font-size: 14px; line-height: 1.6; }
+  #sectTitle { font-size: 16px; font-weight: bold; color: #f0b429; margin-bottom: 6px; }
+  #sectBtns button { margin: 3px; padding: 8px 12px; border: 1px solid #30363d;
+    background: #21262d; color: #e6edf3; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  #sectBtns button:hover { background: #30363d; }
+  #sectBtns button.sel { border-color: #f0b429; background: #3a2f18; color: #ffd479; }
+  #sectGo { margin-top: 10px; padding: 8px 18px; border: 1px solid #f0b429;
+    background: #3a2f18; color: #ffd479; border-radius: 6px; cursor: pointer;
+    font-size: 14px; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -102,6 +116,12 @@
   <div id="dlgTitle"></div>
   <div id="dlgBody"></div>
   <button id="dlgClose">Đóng</button>
+</div>
+<div id="sectPick" style="display:none">
+  <div id="sectTitle">Chọn môn phái</div>
+  <div id="sectSub" style="color:#8b949e;font-size:13px">10 phái Võ Lâm 1 — mặc định Thiếu Lâm. Chọn phái rồi bấm Vào thành.</div>
+  <div id="sectBtns" style="margin:10px 0"></div>
+  <button id="sectGo">Vào thành</button>
 </div>
 <button id="btnDo" title="Hiện/ẩn bảng đo (F9)">Đo</button>
 <script src="measure.js"></script>

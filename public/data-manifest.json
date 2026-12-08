@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "updated": "2026-12-08",
+  "files": {
+    "public/profile-schema.json": {
+      "sha256": "9ff6dd5934de452d80edb378aba35a1c270c10386f55551e3bb1c33912912f21",
+      "bytes": 1064
+    },
+    "public/items.json": {
+      "sha256": "d3a0b380e3c7c0790cbc0b06eb504a074aebf3b697f97107dfbfa80fed7545a4",
+      "bytes": 5239
+    },
+    "public/waves.json": {
+      "sha256": "531a0b9c218721034c2d20982a4db9278cc00cf69b1c899f72daa205f0281be1",
+      "bytes": 2703
+    },
+    "public/vuotai.json": {
+      "sha256": "fe433f0cf2db74dc97cb7b42f61121e109f193e55ad30c75a4a43adb21e00671",
+      "bytes": 45596
+    },
+    "public/quests.json": {
+      "sha256": "7f0ef2e321c4e53b5a0a347f10e215873a6b8e70de96763624f110f41369a81e",
+      "bytes": 4264
+    },
+    "public/schedule.json": {
+      "sha256": "1b61a48476c357fe9b8af8bb3da85074ab257e8634142b31e8632db96cbe21e0",
+      "bytes": 989
+    },
+    "public/prices.json": {
+      "sha256": "a500d08eb70e1beeaabddc9574ad7cbe7918a478de89c8a22607d6c447fe5e69",
+      "bytes": 695
+    },
+    "public/map.json": {
+      "sha256": "5d19fcc19dd686ab97acad826a1de87bd49d9cc2ffbf62d646fa35e8075ff70e",
+      "bytes": 842178
+    },
+    "public/mob-data.json": {
+      "sha256": "166809e308e68d643d9ecfbd2288dc54ef3029edc411b3159250a4894a425f8b",
+      "bytes": 12583
+    },
+    "public/art2/atlas-char.png": {
+      "sha256": "06c1adaae039602dd46b9a477c2d4abc2c1034934cf1ca4332547fa02ec1d6c4",
+      "bytes": 2775791
+    },
+    "public/art2/atlas-char.json": {
+      "sha256": "4e5333125f5eb4b155f2849c545791cd1134a3e280048d3d59bd8aa4dff5e282",
+      "bytes": 53753
+    },
+    "public/art2/art2-char-data.js": {
+      "sha256": "d794c88dae72c3fecd26908489a567dd6317134ec69d4478d383921949e0b28e",
+      "bytes": 3739361
+    },
+    "public/art2/GATE0-CHAR-REPORT.json": {
+      "sha256": "293d74f8bdb4dac8223a35d40721fc655989752b1f27892651b3ea3acf26da73",
+      "bytes": 29796
+    },
+    "public/client.js": {
+      "sha256": "5fb55af1a8676691b25682cc68ca7acf5af78daf2218beef602bdefd59ce40eb",
+      "bytes": 70740
+    },
+    "public/index.html": {
+      "sha256": "fa16f41595aa4406e8b239f9dfda11f20f48b6d7b53733912ec78bf4a999d219",
+      "bytes": 7780
+    }
+  }
+}

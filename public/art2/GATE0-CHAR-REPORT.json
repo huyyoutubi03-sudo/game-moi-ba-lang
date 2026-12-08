@@ -1,0 +1,2067 @@
+{
+ "sects": {
+  "thieulam": {
+   "name": "Thiếu Lâm",
+   "element": "Kim",
+   "weapon": "Phật chưởng tay không",
+   "base": "nhan-vat-nam-thanh-nien-cotrang",
+   "body_w": 65,
+   "key_bbox": [
+    95,
+    128,
+    160,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "thieulam_key_back": {
+     "trimmed": [
+      62,
+      132
+     ],
+     "colors": 14
+    },
+    "thieulam_key_front": {
+     "trimmed": [
+      65,
+      126
+     ],
+     "colors": 14
+    },
+    "thieulam_key_side": {
+     "trimmed": [
+      39,
+      131
+     ],
+     "colors": 13
+    },
+    "thieulam_walk_back_0": {
+     "trimmed": [
+      66,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_back_1": {
+     "trimmed": [
+      65,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_back_2": {
+     "trimmed": [
+      64,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_back_3": {
+     "trimmed": [
+      65,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_back_4": {
+     "trimmed": [
+      70,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_back_5": {
+     "trimmed": [
+      63,
+      127
+     ],
+     "colors": 13
+    },
+    "thieulam_walk_back_6": {
+     "trimmed": [
+      67,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_back_7": {
+     "trimmed": [
+      68,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_front_0": {
+     "trimmed": [
+      60,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_front_1": {
+     "trimmed": [
+      62,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_front_2": {
+     "trimmed": [
+      60,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_front_3": {
+     "trimmed": [
+      62,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_front_4": {
+     "trimmed": [
+      61,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_front_5": {
+     "trimmed": [
+      66,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_front_6": {
+     "trimmed": [
+      62,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_front_7": {
+     "trimmed": [
+      66,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_side_0": {
+     "trimmed": [
+      70,
+      127
+     ],
+     "colors": 13
+    },
+    "thieulam_walk_side_1": {
+     "trimmed": [
+      66,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_side_2": {
+     "trimmed": [
+      65,
+      127
+     ],
+     "colors": 14
+    },
+    "thieulam_walk_side_3": {
+     "trimmed": [
+      64,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_side_4": {
+     "trimmed": [
+      68,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_side_5": {
+     "trimmed": [
+      61,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_side_6": {
+     "trimmed": [
+      67,
+      127
+     ],
+     "colors": 15
+    },
+    "thieulam_walk_side_7": {
+     "trimmed": [
+      68,
+      127
+     ],
+     "colors": 13
+    }
+   }
+  },
+  "thienvuong": {
+   "name": "Thiên Vương",
+   "element": "Kim",
+   "weapon": "Thương + cờ",
+   "base": "nhan-vat-thien-vuong-cotrang",
+   "body_w": 70,
+   "key_bbox": [
+    93,
+    95,
+    163,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "thienvuong_key_back": {
+     "trimmed": [
+      88,
+      164
+     ],
+     "colors": 15
+    },
+    "thienvuong_key_front": {
+     "trimmed": [
+      70,
+      159
+     ],
+     "colors": 15
+    },
+    "thienvuong_key_side": {
+     "trimmed": [
+      75,
+      163
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_back_0": {
+     "trimmed": [
+      79,
+      157
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_back_1": {
+     "trimmed": [
+      76,
+      157
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_back_2": {
+     "trimmed": [
+      80,
+      160
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_back_3": {
+     "trimmed": [
+      80,
+      165
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_back_4": {
+     "trimmed": [
+      78,
+      157
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_back_5": {
+     "trimmed": [
+      79,
+      158
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_back_6": {
+     "trimmed": [
+      81,
+      161
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_back_7": {
+     "trimmed": [
+      82,
+      166
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_front_0": {
+     "trimmed": [
+      86,
+      160
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_front_1": {
+     "trimmed": [
+      112,
+      157
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_front_2": {
+     "trimmed": [
+      107,
+      160
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_front_3": {
+     "trimmed": [
+      119,
+      161
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_front_4": {
+     "trimmed": [
+      116,
+      158
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_front_5": {
+     "trimmed": [
+      94,
+      157
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_front_6": {
+     "trimmed": [
+      107,
+      156
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_front_7": {
+     "trimmed": [
+      113,
+      161
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_side_0": {
+     "trimmed": [
+      98,
+      159
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_side_1": {
+     "trimmed": [
+      110,
+      159
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_side_2": {
+     "trimmed": [
+      96,
+      158
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_side_3": {
+     "trimmed": [
+      119,
+      159
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_side_4": {
+     "trimmed": [
+      99,
+      159
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_side_5": {
+     "trimmed": [
+      116,
+      161
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_side_6": {
+     "trimmed": [
+      99,
+      160
+     ],
+     "colors": 15
+    },
+    "thienvuong_walk_side_7": {
+     "trimmed": [
+      120,
+      159
+     ],
+     "colors": 15
+    }
+   }
+  },
+  "duongmon": {
+   "name": "Đường Môn",
+   "element": "Mộc",
+   "weapon": "Quạt + phi tiêu",
+   "base": "nhan-vat-nu-trung-nien-cotrang",
+   "body_w": 71,
+   "key_bbox": [
+    92,
+    128,
+    163,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "duongmon_key_back": {
+     "trimmed": [
+      58,
+      131
+     ],
+     "colors": 14
+    },
+    "duongmon_key_front": {
+     "trimmed": [
+      71,
+      126
+     ],
+     "colors": 14
+    },
+    "duongmon_key_side": {
+     "trimmed": [
+      42,
+      132
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_back_0": {
+     "trimmed": [
+      74,
+      135
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_back_1": {
+     "trimmed": [
+      65,
+      104
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_back_2": {
+     "trimmed": [
+      66,
+      127
+     ],
+     "colors": 13
+    },
+    "duongmon_walk_back_3": {
+     "trimmed": [
+      69,
+      125
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_back_4": {
+     "trimmed": [
+      71,
+      127
+     ],
+     "colors": 14
+    },
+    "duongmon_walk_back_5": {
+     "trimmed": [
+      67,
+      102
+     ],
+     "colors": 14
+    },
+    "duongmon_walk_back_6": {
+     "trimmed": [
+      70,
+      127
+     ],
+     "colors": 14
+    },
+    "duongmon_walk_back_7": {
+     "trimmed": [
+      73,
+      134
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_front_0": {
+     "trimmed": [
+      74,
+      138
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_front_1": {
+     "trimmed": [
+      64,
+      129
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_front_2": {
+     "trimmed": [
+      71,
+      129
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_front_3": {
+     "trimmed": [
+      71,
+      133
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_front_4": {
+     "trimmed": [
+      66,
+      132
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_front_5": {
+     "trimmed": [
+      59,
+      133
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_front_6": {
+     "trimmed": [
+      70,
+      132
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_front_7": {
+     "trimmed": [
+      73,
+      153
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_side_0": {
+     "trimmed": [
+      74,
+      137
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_side_1": {
+     "trimmed": [
+      71,
+      120
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_side_2": {
+     "trimmed": [
+      71,
+      126
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_side_3": {
+     "trimmed": [
+      71,
+      134
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_side_4": {
+     "trimmed": [
+      68,
+      128
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_side_5": {
+     "trimmed": [
+      68,
+      124
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_side_6": {
+     "trimmed": [
+      64,
+      128
+     ],
+     "colors": 15
+    },
+    "duongmon_walk_side_7": {
+     "trimmed": [
+      74,
+      144
+     ],
+     "colors": 15
+    }
+   }
+  },
+  "ngudoc": {
+   "name": "Ngũ Độc",
+   "element": "Mộc",
+   "weapon": "Song xà",
+   "base": "nhan-vat-ngu-doc-cotrang",
+   "body_w": 72,
+   "key_bbox": [
+    92,
+    128,
+    164,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "ngudoc_key_back": {
+     "trimmed": [
+      52,
+      131
+     ],
+     "colors": 12
+    },
+    "ngudoc_key_front": {
+     "trimmed": [
+      72,
+      126
+     ],
+     "colors": 14
+    },
+    "ngudoc_key_side": {
+     "trimmed": [
+      85,
+      132
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_back_0": {
+     "trimmed": [
+      74,
+      106
+     ],
+     "colors": 12
+    },
+    "ngudoc_walk_back_1": {
+     "trimmed": [
+      74,
+      78
+     ],
+     "colors": 12
+    },
+    "ngudoc_walk_back_2": {
+     "trimmed": [
+      74,
+      105
+     ],
+     "colors": 12
+    },
+    "ngudoc_walk_back_3": {
+     "trimmed": [
+      74,
+      105
+     ],
+     "colors": 13
+    },
+    "ngudoc_walk_back_4": {
+     "trimmed": [
+      74,
+      106
+     ],
+     "colors": 12
+    },
+    "ngudoc_walk_back_5": {
+     "trimmed": [
+      74,
+      78
+     ],
+     "colors": 12
+    },
+    "ngudoc_walk_back_6": {
+     "trimmed": [
+      74,
+      105
+     ],
+     "colors": 13
+    },
+    "ngudoc_walk_back_7": {
+     "trimmed": [
+      74,
+      105
+     ],
+     "colors": 12
+    },
+    "ngudoc_walk_front_0": {
+     "trimmed": [
+      74,
+      104
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_front_1": {
+     "trimmed": [
+      74,
+      84
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_front_2": {
+     "trimmed": [
+      74,
+      96
+     ],
+     "colors": 13
+    },
+    "ngudoc_walk_front_3": {
+     "trimmed": [
+      74,
+      97
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_front_4": {
+     "trimmed": [
+      74,
+      104
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_front_5": {
+     "trimmed": [
+      74,
+      84
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_front_6": {
+     "trimmed": [
+      74,
+      96
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_front_7": {
+     "trimmed": [
+      74,
+      97
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_side_0": {
+     "trimmed": [
+      74,
+      100
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_side_1": {
+     "trimmed": [
+      73,
+      83
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_side_2": {
+     "trimmed": [
+      73,
+      88
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_side_3": {
+     "trimmed": [
+      73,
+      81
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_side_4": {
+     "trimmed": [
+      74,
+      101
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_side_5": {
+     "trimmed": [
+      73,
+      82
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_side_6": {
+     "trimmed": [
+      74,
+      101
+     ],
+     "colors": 14
+    },
+    "ngudoc_walk_side_7": {
+     "trimmed": [
+      73,
+      85
+     ],
+     "colors": 14
+    }
+   }
+  },
+  "ngami": {
+   "name": "Nga Mi",
+   "element": "Thủy",
+   "weapon": "Kiếm Nga Mi",
+   "base": "nhan-vat-nu-thanh-nien-cotrang",
+   "body_w": 67,
+   "key_bbox": [
+    94,
+    128,
+    161,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "ngami_key_back": {
+     "trimmed": [
+      72,
+      162
+     ],
+     "colors": 14
+    },
+    "ngami_key_front": {
+     "trimmed": [
+      67,
+      126
+     ],
+     "colors": 15
+    },
+    "ngami_key_side": {
+     "trimmed": [
+      72,
+      176
+     ],
+     "colors": 14
+    },
+    "ngami_walk_back_0": {
+     "trimmed": [
+      70,
+      124
+     ],
+     "colors": 14
+    },
+    "ngami_walk_back_1": {
+     "trimmed": [
+      69,
+      123
+     ],
+     "colors": 14
+    },
+    "ngami_walk_back_2": {
+     "trimmed": [
+      69,
+      126
+     ],
+     "colors": 14
+    },
+    "ngami_walk_back_3": {
+     "trimmed": [
+      67,
+      120
+     ],
+     "colors": 14
+    },
+    "ngami_walk_back_4": {
+     "trimmed": [
+      67,
+      120
+     ],
+     "colors": 14
+    },
+    "ngami_walk_back_5": {
+     "trimmed": [
+      67,
+      120
+     ],
+     "colors": 14
+    },
+    "ngami_walk_back_6": {
+     "trimmed": [
+      67,
+      120
+     ],
+     "colors": 14
+    },
+    "ngami_walk_back_7": {
+     "trimmed": [
+      70,
+      131
+     ],
+     "colors": 14
+    },
+    "ngami_walk_front_0": {
+     "trimmed": [
+      69,
+      136
+     ],
+     "colors": 15
+    },
+    "ngami_walk_front_1": {
+     "trimmed": [
+      69,
+      136
+     ],
+     "colors": 14
+    },
+    "ngami_walk_front_2": {
+     "trimmed": [
+      69,
+      145
+     ],
+     "colors": 14
+    },
+    "ngami_walk_front_3": {
+     "trimmed": [
+      69,
+      135
+     ],
+     "colors": 14
+    },
+    "ngami_walk_front_4": {
+     "trimmed": [
+      69,
+      140
+     ],
+     "colors": 14
+    },
+    "ngami_walk_front_5": {
+     "trimmed": [
+      69,
+      135
+     ],
+     "colors": 14
+    },
+    "ngami_walk_front_6": {
+     "trimmed": [
+      69,
+      144
+     ],
+     "colors": 14
+    },
+    "ngami_walk_front_7": {
+     "trimmed": [
+      69,
+      136
+     ],
+     "colors": 14
+    },
+    "ngami_walk_side_0": {
+     "trimmed": [
+      70,
+      132
+     ],
+     "colors": 15
+    },
+    "ngami_walk_side_1": {
+     "trimmed": [
+      66,
+      123
+     ],
+     "colors": 14
+    },
+    "ngami_walk_side_2": {
+     "trimmed": [
+      67,
+      123
+     ],
+     "colors": 14
+    },
+    "ngami_walk_side_3": {
+     "trimmed": [
+      67,
+      123
+     ],
+     "colors": 15
+    },
+    "ngami_walk_side_4": {
+     "trimmed": [
+      66,
+      123
+     ],
+     "colors": 14
+    },
+    "ngami_walk_side_5": {
+     "trimmed": [
+      63,
+      123
+     ],
+     "colors": 14
+    },
+    "ngami_walk_side_6": {
+     "trimmed": [
+      67,
+      123
+     ],
+     "colors": 14
+    },
+    "ngami_walk_side_7": {
+     "trimmed": [
+      70,
+      131
+     ],
+     "colors": 14
+    }
+   }
+  },
+  "thuyyen": {
+   "name": "Thúy Yên",
+   "element": "Thủy",
+   "weapon": "Liềm + tuyết",
+   "base": "nhan-vat-thuy-yen-cotrang",
+   "body_w": 57,
+   "key_bbox": [
+    99,
+    124,
+    156,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "thuyyen_key_back": {
+     "trimmed": [
+      66,
+      123
+     ],
+     "colors": 14
+    },
+    "thuyyen_key_front": {
+     "trimmed": [
+      57,
+      130
+     ],
+     "colors": 15
+    },
+    "thuyyen_key_side": {
+     "trimmed": [
+      45,
+      129
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_back_0": {
+     "trimmed": [
+      69,
+      131
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_back_1": {
+     "trimmed": [
+      73,
+      132
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_back_2": {
+     "trimmed": [
+      73,
+      131
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_back_3": {
+     "trimmed": [
+      73,
+      131
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_back_4": {
+     "trimmed": [
+      73,
+      131
+     ],
+     "colors": 13
+    },
+    "thuyyen_walk_back_5": {
+     "trimmed": [
+      71,
+      131
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_back_6": {
+     "trimmed": [
+      72,
+      131
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_back_7": {
+     "trimmed": [
+      70,
+      131
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_front_0": {
+     "trimmed": [
+      57,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_front_1": {
+     "trimmed": [
+      66,
+      127
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_front_2": {
+     "trimmed": [
+      74,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_front_3": {
+     "trimmed": [
+      75,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_front_4": {
+     "trimmed": [
+      58,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_front_5": {
+     "trimmed": [
+      71,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_front_6": {
+     "trimmed": [
+      72,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_front_7": {
+     "trimmed": [
+      63,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_side_0": {
+     "trimmed": [
+      57,
+      127
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_side_1": {
+     "trimmed": [
+      55,
+      127
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_side_2": {
+     "trimmed": [
+      65,
+      127
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_side_3": {
+     "trimmed": [
+      54,
+      127
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_side_4": {
+     "trimmed": [
+      54,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_side_5": {
+     "trimmed": [
+      62,
+      127
+     ],
+     "colors": 15
+    },
+    "thuyyen_walk_side_6": {
+     "trimmed": [
+      61,
+      127
+     ],
+     "colors": 14
+    },
+    "thuyyen_walk_side_7": {
+     "trimmed": [
+      57,
+      127
+     ],
+     "colors": 15
+    }
+   }
+  },
+  "caibang": {
+   "name": "Cái Bang",
+   "element": "Hỏa",
+   "weapon": "Gậy",
+   "base": "nhan-vat-cai-bang-cotrang",
+   "body_w": 53,
+   "key_bbox": [
+    101,
+    125,
+    154,
+    252
+   ],
+   "scale": 1.0,
+   "frames": {
+    "caibang_key_back": {
+     "trimmed": [
+      56,
+      127
+     ],
+     "colors": 15
+    },
+    "caibang_key_front": {
+     "trimmed": [
+      53,
+      127
+     ],
+     "colors": 15
+    },
+    "caibang_key_side": {
+     "trimmed": [
+      42,
+      127
+     ],
+     "colors": 15
+    },
+    "caibang_walk_back_0": {
+     "trimmed": [
+      60,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_back_1": {
+     "trimmed": [
+      64,
+      127
+     ],
+     "colors": 15
+    },
+    "caibang_walk_back_2": {
+     "trimmed": [
+      64,
+      127
+     ],
+     "colors": 15
+    },
+    "caibang_walk_back_3": {
+     "trimmed": [
+      61,
+      127
+     ],
+     "colors": 15
+    },
+    "caibang_walk_back_4": {
+     "trimmed": [
+      62,
+      127
+     ],
+     "colors": 15
+    },
+    "caibang_walk_back_5": {
+     "trimmed": [
+      65,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_back_6": {
+     "trimmed": [
+      63,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_back_7": {
+     "trimmed": [
+      59,
+      125
+     ],
+     "colors": 15
+    },
+    "caibang_walk_front_0": {
+     "trimmed": [
+      78,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_front_1": {
+     "trimmed": [
+      84,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_front_2": {
+     "trimmed": [
+      80,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_front_3": {
+     "trimmed": [
+      83,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_front_4": {
+     "trimmed": [
+      85,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_front_5": {
+     "trimmed": [
+      81,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_front_6": {
+     "trimmed": [
+      75,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_front_7": {
+     "trimmed": [
+      76,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_side_0": {
+     "trimmed": [
+      83,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_side_1": {
+     "trimmed": [
+      116,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_side_2": {
+     "trimmed": [
+      137,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_side_3": {
+     "trimmed": [
+      85,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_side_4": {
+     "trimmed": [
+      114,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_side_5": {
+     "trimmed": [
+      115,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_side_6": {
+     "trimmed": [
+      113,
+      126
+     ],
+     "colors": 15
+    },
+    "caibang_walk_side_7": {
+     "trimmed": [
+      100,
+      126
+     ],
+     "colors": 15
+    }
+   }
+  },
+  "thiennhan": {
+   "name": "Thiên Nhẫn",
+   "element": "Hỏa",
+   "weapon": "Đao lửa",
+   "base": "nhan-vat-thien-nhan-cotrang",
+   "body_w": 60,
+   "key_bbox": [
+    98,
+    124,
+    158,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "thiennhan_key_back": {
+     "trimmed": [
+      59,
+      130
+     ],
+     "colors": 15
+    },
+    "thiennhan_key_front": {
+     "trimmed": [
+      60,
+      130
+     ],
+     "colors": 15
+    },
+    "thiennhan_key_side": {
+     "trimmed": [
+      58,
+      131
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_back_0": {
+     "trimmed": [
+      61,
+      118
+     ],
+     "colors": 14
+    },
+    "thiennhan_walk_back_1": {
+     "trimmed": [
+      61,
+      117
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_back_2": {
+     "trimmed": [
+      61,
+      124
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_back_3": {
+     "trimmed": [
+      61,
+      121
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_back_4": {
+     "trimmed": [
+      61,
+      122
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_back_5": {
+     "trimmed": [
+      61,
+      122
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_back_6": {
+     "trimmed": [
+      61,
+      123
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_back_7": {
+     "trimmed": [
+      61,
+      122
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_front_0": {
+     "trimmed": [
+      61,
+      105
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_front_1": {
+     "trimmed": [
+      61,
+      117
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_front_2": {
+     "trimmed": [
+      61,
+      119
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_front_3": {
+     "trimmed": [
+      61,
+      123
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_front_4": {
+     "trimmed": [
+      61,
+      122
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_front_5": {
+     "trimmed": [
+      61,
+      124
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_front_6": {
+     "trimmed": [
+      61,
+      125
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_front_7": {
+     "trimmed": [
+      58,
+      126
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_side_0": {
+     "trimmed": [
+      61,
+      104
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_side_1": {
+     "trimmed": [
+      60,
+      105
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_side_2": {
+     "trimmed": [
+      60,
+      105
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_side_3": {
+     "trimmed": [
+      60,
+      109
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_side_4": {
+     "trimmed": [
+      60,
+      126
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_side_5": {
+     "trimmed": [
+      61,
+      119
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_side_6": {
+     "trimmed": [
+      61,
+      118
+     ],
+     "colors": 15
+    },
+    "thiennhan_walk_side_7": {
+     "trimmed": [
+      61,
+      105
+     ],
+     "colors": 15
+    }
+   }
+  },
+  "vodang": {
+   "name": "Võ Đang",
+   "element": "Thổ",
+   "weapon": "Kiếm Võ Đang",
+   "base": "nhan-vat-nam-trung-nien-cotrang",
+   "body_w": 59,
+   "key_bbox": [
+    98,
+    129,
+    157,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "vodang_key_back": {
+     "trimmed": [
+      53,
+      130
+     ],
+     "colors": 14
+    },
+    "vodang_key_front": {
+     "trimmed": [
+      59,
+      125
+     ],
+     "colors": 15
+    },
+    "vodang_key_side": {
+     "trimmed": [
+      80,
+      131
+     ],
+     "colors": 15
+    },
+    "vodang_walk_back_0": {
+     "trimmed": [
+      79,
+      126
+     ],
+     "colors": 15
+    },
+    "vodang_walk_back_1": {
+     "trimmed": [
+      54,
+      99
+     ],
+     "colors": 15
+    },
+    "vodang_walk_back_2": {
+     "trimmed": [
+      70,
+      125
+     ],
+     "colors": 15
+    },
+    "vodang_walk_back_3": {
+     "trimmed": [
+      77,
+      129
+     ],
+     "colors": 15
+    },
+    "vodang_walk_back_4": {
+     "trimmed": [
+      77,
+      126
+     ],
+     "colors": 15
+    },
+    "vodang_walk_back_5": {
+     "trimmed": [
+      50,
+      105
+     ],
+     "colors": 15
+    },
+    "vodang_walk_back_6": {
+     "trimmed": [
+      84,
+      127
+     ],
+     "colors": 15
+    },
+    "vodang_walk_back_7": {
+     "trimmed": [
+      77,
+      129
+     ],
+     "colors": 15
+    },
+    "vodang_walk_front_0": {
+     "trimmed": [
+      82,
+      127
+     ],
+     "colors": 15
+    },
+    "vodang_walk_front_1": {
+     "trimmed": [
+      70,
+      120
+     ],
+     "colors": 15
+    },
+    "vodang_walk_front_2": {
+     "trimmed": [
+      80,
+      128
+     ],
+     "colors": 15
+    },
+    "vodang_walk_front_3": {
+     "trimmed": [
+      78,
+      132
+     ],
+     "colors": 15
+    },
+    "vodang_walk_front_4": {
+     "trimmed": [
+      75,
+      128
+     ],
+     "colors": 15
+    },
+    "vodang_walk_front_5": {
+     "trimmed": [
+      70,
+      121
+     ],
+     "colors": 15
+    },
+    "vodang_walk_front_6": {
+     "trimmed": [
+      70,
+      120
+     ],
+     "colors": 15
+    },
+    "vodang_walk_front_7": {
+     "trimmed": [
+      85,
+      127
+     ],
+     "colors": 15
+    },
+    "vodang_walk_side_0": {
+     "trimmed": [
+      68,
+      126
+     ],
+     "colors": 15
+    },
+    "vodang_walk_side_1": {
+     "trimmed": [
+      52,
+      111
+     ],
+     "colors": 15
+    },
+    "vodang_walk_side_2": {
+     "trimmed": [
+      61,
+      128
+     ],
+     "colors": 15
+    },
+    "vodang_walk_side_3": {
+     "trimmed": [
+      65,
+      127
+     ],
+     "colors": 15
+    },
+    "vodang_walk_side_4": {
+     "trimmed": [
+      63,
+      126
+     ],
+     "colors": 15
+    },
+    "vodang_walk_side_5": {
+     "trimmed": [
+      52,
+      111
+     ],
+     "colors": 15
+    },
+    "vodang_walk_side_6": {
+     "trimmed": [
+      51,
+      126
+     ],
+     "colors": 15
+    },
+    "vodang_walk_side_7": {
+     "trimmed": [
+      67,
+      127
+     ],
+     "colors": 15
+    }
+   }
+  },
+  "conlon": {
+   "name": "Côn Lôn",
+   "element": "Thổ",
+   "weapon": "Kiếm",
+   "base": "nhan-vat-con-lon-cotrang",
+   "body_w": 59,
+   "key_bbox": [
+    98,
+    123,
+    157,
+    254
+   ],
+   "scale": 1.0,
+   "frames": {
+    "conlon_key_back": {
+     "trimmed": [
+      53,
+      131
+     ],
+     "colors": 15
+    },
+    "conlon_key_front": {
+     "trimmed": [
+      59,
+      131
+     ],
+     "colors": 15
+    },
+    "conlon_key_side": {
+     "trimmed": [
+      57,
+      131
+     ],
+     "colors": 15
+    },
+    "conlon_walk_back_0": {
+     "trimmed": [
+      62,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_back_1": {
+     "trimmed": [
+      53,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_back_2": {
+     "trimmed": [
+      50,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_back_3": {
+     "trimmed": [
+      59,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_back_4": {
+     "trimmed": [
+      58,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_back_5": {
+     "trimmed": [
+      52,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_back_6": {
+     "trimmed": [
+      56,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_back_7": {
+     "trimmed": [
+      51,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_front_0": {
+     "trimmed": [
+      58,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_front_1": {
+     "trimmed": [
+      58,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_front_2": {
+     "trimmed": [
+      58,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_front_3": {
+     "trimmed": [
+      60,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_front_4": {
+     "trimmed": [
+      59,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_front_5": {
+     "trimmed": [
+      59,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_front_6": {
+     "trimmed": [
+      58,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_front_7": {
+     "trimmed": [
+      60,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_side_0": {
+     "trimmed": [
+      81,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_side_1": {
+     "trimmed": [
+      75,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_side_2": {
+     "trimmed": [
+      80,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_side_3": {
+     "trimmed": [
+      64,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_side_4": {
+     "trimmed": [
+      79,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_side_5": {
+     "trimmed": [
+      69,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_side_6": {
+     "trimmed": [
+      69,
+      127
+     ],
+     "colors": 15
+    },
+    "conlon_walk_side_7": {
+     "trimmed": [
+      77,
+      127
+     ],
+     "colors": 15
+    }
+   }
+  }
+ },
+ "frames_total": 270,
+ "trimmed_px": 2439425,
+ "atlas": {
+  "size": [
+   2048,
+   2048
+  ],
+  "used_h": 1314,
+  "png_bytes": 2775791,
+  "js_bytes": 3739333,
+  "frames": 270,
+  "max_colors_per_frame": 15
+ }
+}

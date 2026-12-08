@@ -88,6 +88,89 @@
     'Chiến Võ Lâm Xưa (mới) — GĐ-0 · art2 thành Ba Lăng (?art=moi2)' :
     'Chiến Võ Lâm Xưa (mới) — GĐ-0 · nền placeholder';
 
+  // ---- Nhân vật môn phái (?art=moi2, Giai đoạn 2, 08/12/2026) ----
+  // Atlas nhân vật RIÊNG (art2/art2-char-data.js, __ART2_CHAR, 270 khung,
+  // 10 phái Võ Lâm 1). Chỉ nạp khi cờ art2 bật; cờ tắt: người chơi giữ
+  // khối placeholder cũ. Không đụng atlas thành / server.
+  var SECTS = [
+    { slug: 'thieulam', name: 'Thiếu Lâm', elem: 'Kim', weapon: 'Phật chưởng' },
+    { slug: 'thienvuong', name: 'Thiên Vương', elem: 'Kim', weapon: 'Thương + cờ' },
+    { slug: 'duongmon', name: 'Đường Môn', elem: 'Mộc', weapon: 'Quạt + phi tiêu' },
+    { slug: 'ngudoc', name: 'Ngũ Độc', elem: 'Mộc', weapon: 'Song xà' },
+    { slug: 'ngami', name: 'Nga Mi', elem: 'Thủy', weapon: 'Kiếm Nga Mi' },
+    { slug: 'thuyyen', name: 'Thúy Yên', elem: 'Thủy', weapon: 'Liềm + tuyết' },
+    { slug: 'caibang', name: 'Cái Bang', elem: 'Hỏa', weapon: 'Gậy' },
+    { slug: 'thiennhan', name: 'Thiên Nhẫn', elem: 'Hỏa', weapon: 'Đao lửa' },
+    { slug: 'vodang', name: 'Võ Đang', elem: 'Thổ', weapon: 'Kiếm Võ Đang' },
+    { slug: 'conlon', name: 'Côn Lôn', elem: 'Thổ', weapon: 'Kiếm' },
+  ];
+  var mySect = 'thieulam'; // mặc định Thiếu Lâm
+  // ?phai=<slug> chọn trước 1 phái (chỉ client, để xem mắt nhanh).
+  try {
+    var _pm = /[?&]phai=([a-z]+)/.exec(location.search || '');
+    if (_pm) {
+      for (var _si = 0; _si < SECTS.length; _si++) {
+        if (SECTS[_si].slug === _pm[1]) { mySect = _pm[1]; break; }
+      }
+    }
+  } catch (e) {}
+  var charImg = null;          // Image atlas nhân vật (data URL base64)
+  var charFrames = null;       // __ART2_CHAR.frames
+  var charReady = false, charFailed = false;
+  if (art2) {
+    var sc2 = document.createElement('script');
+    sc2.src = 'art2/art2-char-data.js';
+    sc2.onload = function () {
+      try {
+        var C = window.__ART2_CHAR;
+        if (C && C.atlas && C.frames) {
+          charFrames = C.frames;
+          charImg = new Image();
+          charImg.onload = function () { charReady = true; };
+          charImg.onerror = function () { charFailed = true; };
+          charImg.src = C.atlas;
+        } else charFailed = true;
+      } catch (e) { charFailed = true; }
+    };
+    sc2.onerror = function () { charFailed = true; };
+    document.head.appendChild(sc2);
+  }
+  // Bộ chọn phái lúc vào game: 10 nút phái, mặc định Thiếu Lâm, chỉ client.
+  // Hiện khi ?art=moi2 (atlas nhân vật chỉ tồn tại ở chế độ này).
+  function buildSectPicker() {
+    var box = document.getElementById('sectPick');
+    var btns = document.getElementById('sectBtns');
+    var go = document.getElementById('sectGo');
+    if (!box || !btns || !go) return;
+    for (var i = 0; i < SECTS.length; i++) {
+      (function (s) {
+        var b = document.createElement('button');
+        b.textContent = s.name + ' · ' + s.elem + ' · ' + s.weapon;
+        b.setAttribute('data-slug', s.slug);
+        if (s.slug === mySect) b.className = 'sel';
+        b.addEventListener('click', function () {
+          mySect = s.slug;
+          var all = btns.querySelectorAll('button');
+          for (var j = 0; j < all.length; j++) {
+            all[j].className = (all[j].getAttribute('data-slug') === mySect) ? 'sel' : '';
+          }
+        });
+        btns.appendChild(b);
+      })(SECTS[i]);
+    }
+    go.addEventListener('click', function () { box.style.display = 'none'; });
+    box.style.display = 'block';
+    // Người chơi giờ là sprite phái (không còn khối xanh dương) — sửa dòng
+    // chú thích cuối trang cho khớp (chỉ khi cờ art2 bật).
+    var help = document.getElementById('help');
+    if (help) {
+      help.innerHTML = 'Di chuyển: <b>WASD / mũi tên</b> · Click chuột: đi tới điểm · ' +
+        'Lăn chuột: zoom · <b>F9</b>: bảng đo<br>' +
+        'Bạn = nhân vật phái đã chọn (vòng trắng dưới chân) · Xanh lá = bot · Đỏ = quái · Xám = quái chết';
+    }
+  }
+  if (art2) buildSectPicker();
+
   var mapData = null;          // fetch('map.json') -> {wall, thanhMoi, ...}
   var mapFailed = false;
   fetch('map.json').then(function (r) { return r.json(); }).then(function (j) {
@@ -452,6 +535,57 @@
       ctx.restore();
     }
     return true;
+  }
+
+  // ---- Nhân vật môn phái (Giai đoạn 2): tra cứu + vẽ từ atlas riêng ----
+  function a2c(name) { return charFrames ? charFrames[name] : null; }
+  // Vẽ 1 frame nhân vật, pivot chân tại (footX, footY) thế giới.
+  // dw/dh lấy theo ĐÚNG kích thước frame đã trim (từng frame khác nhau —
+  // Thiên Vương cao ~159, các phái khác ~125-131; không giả định đồng nhất).
+  // flip: lật ngang toàn bộ sprite quanh chân. 1px = 1 đơn vị thế giới.
+  function drawCharA2(name, footX, footY, flip) {
+    var f = a2c(name);
+    if (!f || !charImg) return false;
+    var s = cam.scale;
+    var ox = canvas.width / 2 - cam.x * s, oy = canvas.height / 2 - cam.y * s;
+    function X(x) { return x * s + ox; }
+    function Y(y) { return y * s + oy; }
+    var dx = X(footX) - f.pivot.x * s;
+    var dy = Y(footY) - f.pivot.y * s;
+    if (!flip) {
+      ctx.drawImage(charImg, f.x, f.y, f.w, f.h, dx, dy, f.w * s, f.h * s);
+    } else {
+      ctx.save();
+      ctx.translate(X(footX), 0);
+      ctx.scale(-1, 1);
+      ctx.translate(-X(footX), 0);
+      ctx.drawImage(charImg, f.x, f.y, f.w, f.h, dx, dy, f.w * s, f.h * s);
+      ctx.restore();
+    }
+    return true;
+  }
+  // Hướng + khung walk của nhân vật theo vị trí (mẫu walkFrameFor của sói):
+  // xuống = mặt trước, lên = sau lưng, trái/phải = nghiêng. Mẫu nghiêng
+  // quay PHẢI (kiểm mắt side-key 08/12/2026) — đi sang trái thì lật toàn
+  // bộ sprite; đi thì chạy 8 khung walk, đứng thì key frame.
+  var charState = new Map(); // id -> {px, py, phase, dir, flip}
+  function charDirFor(id, x, y) {
+    var st = charState.get(id);
+    if (!st) { st = { px: x, py: y, phase: 0, dir: 'front', flip: false }; charState.set(id, st); }
+    var dx = x - st.px, dy = y - st.py;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > 0.5) {
+      st.phase += dist / 12; // ~12 đơn vị thế giới / khung (như sói)
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        st.dir = 'side';
+        if (dx > 2) st.flip = false;      // sang phải: mẫu gốc, không lật
+        else if (dx < -2) st.flip = true; // sang trái: lật toàn bộ sprite
+      } else if (dy > 0) st.dir = 'front'; // xuống = mặt trước
+      else if (dy < 0) st.dir = 'back';    // lên = sau lưng
+      st.px = x; st.py = y;
+    }
+    var moving = dist > 0.5;
+    return { dir: st.dir, frame: Math.floor(st.phase) % 8, flip: st.flip, moving: moving };
   }
 
   // ---- Nền placeholder (cờ art2 tắt hoặc atlas chưa tải xong) ----
@@ -1118,19 +1252,37 @@
         }
       }
     } else {
-      // Người: thân áo + đầu + nón + kiếm (màu theo loại: bạn xanh dương, bot xanh lá).
-      figH = 32 * s;
-      ctx.fillStyle = e.kind === 'player' ? '#2f7fc4' : '#2e9e5b';
-      ctx.beginPath();
-      ctx.moveTo(px - 7 * s, py); ctx.lineTo(px - 5 * s, py - 20 * s);
-      ctx.lineTo(px + 5 * s, py - 20 * s); ctx.lineTo(px + 7 * s, py); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#f2c89b'; // đầu
-      ctx.beginPath(); ctx.arc(px, py - 25 * s, 6 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = e.kind === 'player' ? '#8a6a4a' : '#3a5a3a'; // nón
-      ctx.beginPath(); ctx.arc(px, py - 27 * s, 6.5 * s, Math.PI, 0); ctx.fill();
-      ctx.strokeStyle = '#d7dde3'; // kiếm bên hông
-      ctx.lineWidth = Math.max(1, 2 * s);
-      ctx.beginPath(); ctx.moveTo(px + 7 * s, py - 13 * s); ctx.lineTo(px + 12 * s, py - 26 * s); ctx.stroke();
+      // Người (Giai đoạn 2): mình = sprite phái đã chọn từ atlas nhân vật
+      // (đi: 8 khung walk theo hướng; đứng: key frame; Y-sort theo chân như
+      // quái — thực thể đã vào danh sách drawList theo e.y). Bot giữ khối
+      // placeholder cũ (xanh lá) để phân biệt; atlas chưa sẵn thì mình cũng
+      // giữ khối xanh dương cũ.
+      var drewChar = false;
+      if (id === myId && charReady) {
+        var cd = charDirFor(id, e.x, e.y);
+        var cname = mySect + (cd.moving ? '_walk_' + cd.dir + '_' + cd.frame
+                                        : '_key_' + cd.dir);
+        var cf = a2c(cname);
+        if (cf) {
+          drewChar = drawCharA2(cname, e.x, e.y, cd.flip);
+          if (drewChar) figH = cf.h * s;
+        }
+      }
+      if (!drewChar) {
+        // Người: thân áo + đầu + nón + kiếm (màu theo loại: bạn xanh dương, bot xanh lá).
+        figH = 32 * s;
+        ctx.fillStyle = e.kind === 'player' ? '#2f7fc4' : '#2e9e5b';
+        ctx.beginPath();
+        ctx.moveTo(px - 7 * s, py); ctx.lineTo(px - 5 * s, py - 20 * s);
+        ctx.lineTo(px + 5 * s, py - 20 * s); ctx.lineTo(px + 7 * s, py); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f2c89b'; // đầu
+        ctx.beginPath(); ctx.arc(px, py - 25 * s, 6 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = e.kind === 'player' ? '#8a6a4a' : '#3a5a3a'; // nón
+        ctx.beginPath(); ctx.arc(px, py - 27 * s, 6.5 * s, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = '#d7dde3'; // kiếm bên hông
+        ctx.lineWidth = Math.max(1, 2 * s);
+        ctx.beginPath(); ctx.moveTo(px + 7 * s, py - 13 * s); ctx.lineTo(px + 12 * s, py - 26 * s); ctx.stroke();
+      }
       if (id === myId) { // vòng trắng mỏng dưới chân để nhận ra mình
         ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.ellipse(px, py, 13 * s, 5 * s, 0, 0, Math.PI * 2); ctx.stroke();
@@ -1329,6 +1481,18 @@
     art2: function () {
       return { flag: art2, ready: art2Ready, failed: art2Failed,
         frames: art2Frames ? Object.keys(art2Frames).length : 0 };
+    },
+    // Môn phái đã chọn + atlas nhân vật (Giai đoạn 2): phái, sẵn sàng không,
+    // số khung; setSect đổi phái (chỉ client, để probe xem mắt).
+    sect: function () {
+      return { sect: mySect, ready: charReady, failed: charFailed,
+        frames: charFrames ? Object.keys(charFrames).length : 0 };
+    },
+    setSect: function (slug) {
+      for (var i = 0; i < SECTS.length; i++) {
+        if (SECTS[i].slug === slug) { mySect = slug; return mySect; }
+      }
+      return null;
     },
     // Thống kê thành (Cổng 1/3): tháp/nhà/cây/Xa phu/tháp thí luyện.
     city: function () {
