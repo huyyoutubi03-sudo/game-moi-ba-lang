@@ -243,40 +243,40 @@
    ],
    "colors": 16
   },
-  "pavilionTop": {
-   "frame": [
-    512,
-    512
-   ],
-   "colors": 16
-  },
   "pavilion": {
    "frame": [
     512,
-    512
+    689
    ],
    "colors": 16
   },
-  "tower80": {
+  "tower10": {
    "frames": {
     "pavilion": [
      512,
-     512
-    ],
-    "pavilionTop": [
-     512,
-     512
+     689
     ]
    },
-   "total_h": 1024,
-   "base_h": 179,
-   "top_h": 71,
-   "shaft_h": 774,
-   "tier_h": 9.92,
-   "width_peaks": 84,
-   "roof_peaks": 80,
-   "tiers_expected": 80,
-   "tiers_ok": true
+   "total_h": 689,
+   "base_h": 143,
+   "top_h": 24,
+   "tier_h": 58,
+   "width_peaks": 16,
+   "roof_peaks": 10,
+   "tiers_expected": 10,
+   "tiers_ok": true,
+   "roof_peak_rows": [
+    24,
+    81,
+    139,
+    198,
+    255,
+    313,
+    371,
+    429,
+    488,
+    546
+   ]
   },
   "wolfwalk": {
    "frames_found": 8,
@@ -404,9 +404,9 @@
    2048,
    2048
   ],
-  "used_h": 2016,
-  "png_bytes": 1065502,
-  "js_bytes": 1425211,
-  "frames": 31
+  "used_h": 1969,
+  "png_bytes": 996215,
+  "js_bytes": 1332697,
+  "frames": 30
  }
 }

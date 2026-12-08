@@ -493,55 +493,47 @@ def pack_atlas(frames):
     return atlas, meta, y
 
 
-# ---------- tháp 80 tầng: lắp từ module tầng (trim-sheet) ----------
-def make_tower80():
-    """Tháp Thí Luyện 80 tầng (Huy duyệt 07:24 08/12/2026: 80 tầng khớp 80 tầng ải).
-    Ảnh AI thap80 (~21 tầng) -> tách đế (bệ đá + cửa vòm vàng + mái tầng 1),
-    chóp vàng, 11 strip tầng sạch ở thân giữa; thân = 78 strip lặp lại
-    (7 lần x 11 + 1), mỗi strip chuẩn hóa cùng chiều cao, thu hẹp dần lên đỉnh.
-    Ra 2 frame 512x512 (pavilion = nửa dưới, pavilionTop = nửa trên)."""
+# ---------- tháp 10 tầng tượng trưng: lắp từ module tầng ----------
+def make_tower10():
+    """Tháp Thí Luyện 10 tầng tượng trưng (Huy đổi hướng 07:55 08/12/2026:
+    tháp chỉ 10 tầng tượng trưng; 80 tầng ải nằm trong map thí luyện riêng).
+    Nguồn: ảnh AI tháp 5 tầng cũ (thực ra 6 mái) -> đế (đá + cửa vòm vàng +
+    bậc thềm), chóp + mái đỉnh, 5 strip tầng; thân = 9 strip lặp lại
+    (mỗi strip = tường + lan can + mái tầng dưới), thu hẹp dần lên đỉnh.
+    Ra 1 frame 512x689 (pavilion)."""
     import random
-    src = os.path.join(RAW, 'media-generation-media-generation-art2-thap80-0-ff6e4b76-bfd9-4b39-8015-1f0c31fe50d0.webp')
+    src = os.path.join(RAW, 'media-generation-art2-thap-thi-luyen-raw-0-71d0cdec-3488-44a5-9cf1-8a51ec56be45.webp')
     rgba = cutout(src)
-    eaves = [550, 615, 690, 770, 856, 942, 1041, 1150, 1266, 1385, 1541, 1741]
+    eaves = [235, 458, 705, 960, 1233, 1521]
+    # chóp + mái đỉnh [141, 235] (mái tầng 10)
+    top_crop = rgba.crop((0, 141, rgba.size[0], 235))
+    top_crop = top_crop.crop(bbox_of(top_crop))
+    top_w, top_h = 118, 24
+    top = top_crop.resize((top_w, top_h), Image.LANCZOS)
+    # 5 strip tầng [eave_i, eave_{i+1}]: tường + lan can + mái tầng dưới
     strips = []
     for i in range(len(eaves) - 1):
         crop = rgba.crop((0, eaves[i], rgba.size[0], eaves[i + 1]))
         bb = bbox_of(crop)
         if bb:
             strips.append(crop.crop(bb))
-    # đế: [E2=1541, đáy] = tường tầng 1 + mái tầng 1 + cửa + bệ đá
-    base_crop = rgba.crop((0, 1541, rgba.size[0], rgba.size[1]))
+    # đế [1521, đáy]: tường đá + cửa vòm vàng + bệ đá + bậc thềm
+    base_crop = rgba.crop((0, 1521, rgba.size[0], rgba.size[1]))
     base_crop = base_crop.crop(bbox_of(base_crop))
     base_w = 255
     base_h = max(1, int(round(base_crop.size[1] * base_w / base_crop.size[0])))
     base = base_crop.resize((base_w, base_h), Image.LANCZOS)
-    # chóp vàng y 41..190
-    fin_crop = rgba.crop((0, 41, rgba.size[0], 190))
-    fin_crop = fin_crop.crop(bbox_of(fin_crop))
-    fin_w = 30
-    fin_h = max(1, int(round(fin_crop.size[1] * fin_w / fin_crop.size[0] * 0.85)))
-    fin = fin_crop.resize((fin_w, fin_h), Image.LANCZOS)
-    # mái đỉnh (tầng 80)
-    roof80_h = 10
-    roof80 = strips[0].resize((100, roof80_h), Image.LANCZOS)
-    top_h = fin_h + roof80_h
-    shaft_top = top_h
-    shaft_bot = 1024 - base_h
-    shaft_h = shaft_bot - shaft_top
-    tier_h = shaft_h / 78.0
-    tower = Image.new('RGBA', (512, 1024), (0, 0, 0, 0))
-    tower.alpha_composite(fin, ((512 - fin_w) // 2, 0))
-    tower.alpha_composite(roof80, ((512 - 100) // 2, fin_h))
-    random.seed(80)
+    tier_h = 58
+    total_h = top_h + 9 * tier_h + base_h
+    tower = Image.new('RGBA', (512, total_h), (0, 0, 0, 0))
+    tower.alpha_composite(top, ((512 - top_w) // 2, 0))
+    random.seed(10)
+    y = float(top_h)
     n_src = len(strips)
-    y = float(shaft_top)
-    for j in range(78):
-        src_idx = (j + (j // n_src) * 4) % n_src
-        w = int(round(100 + (210 - 100) * (77 - j) / 77))
-        h = int(round(tier_h)) if j < 77 else int(shaft_bot - y)
-        h = max(6, h)
-        fr = strips[src_idx].resize((w, h), Image.LANCZOS)
+    for j in range(9):
+        src_idx = j % n_src
+        w = int(round(130 + (235 - 130) * j / 8))
+        fr = strips[src_idx].resize((w, tier_h), Image.LANCZOS)
         dv = random.randint(-6, 6)
         px = fr.load()
         for yy in range(fr.size[1]):
@@ -551,32 +543,40 @@ def make_tower80():
                     px[xx, yy] = (max(0, min(255, r + dv)), max(0, min(255, g + dv)),
                                   max(0, min(255, bl + dv)), a)
         tower.alpha_composite(fr, ((512 - w) // 2, int(round(y))))
-        y += h
-    tower.alpha_composite(base, ((512 - base_w) // 2, 1024 - base_h))
-    top_fr = tower.crop((0, 0, 512, 512))
-    bot_fr = tower.crop((0, 512, 512, 1024))
-    # kiểm đếm mái: cực đại địa phương của độ rộng hàng (mái rộng hơn tường kề);
-    # chỉ đếm trong vùng mái (dưới chóp, trên bệ đá) để loại mấu chóp + mép bệ.
+        y += tier_h
+    tower.alpha_composite(base, ((512 - base_w) // 2, total_h - base_h))
+    # kiểm đếm mái: mỗi strip tầng mang 1 mái ở biên trên của nó (đỉnh strip),
+    # mái đỉnh nằm ở đáy crop chóp (= biên trên strip 0); tổng 10 mái tại các
+    # hàng kỳ vọng E_j = top_h + tier_h*j (j=0..9). Đếm theo vị trí kỳ vọng:
+    # trong cửa sổ ±12 hàng quanh E_j, hàng rộng nhất phải rộng hơn hẳn phần
+    # tường giữa tầng (prominence ≥ 4). Đếm mù toàn ảnh cho 15 đỉnh vì lan can /
+    # cột / bậc thềm cũng là cực đại địa phương (đã đo 08/12/2026) nên không dùng.
     arr = _np.asarray(tower)
     widths = (arr[:, :, 3] > 10).sum(axis=1)
     peaks = []
-    for yy in range(5, 1020):
+    for yy in range(5, total_h - 5):
         if widths[yy] >= widths[yy - 1] and widths[yy] >= widths[yy + 1]:
-            # prominence CHẶT: mái phải cao hơn CẢ HAI phía kề (max), kẻo
-            # mấu chóp / cột cửa / bậc thềm cũng tính thành mái.
             ref = max(widths[max(0, yy - 6):yy].min(), widths[yy + 1:yy + 7].min())
             if widths[yy] - ref >= 4:
                 if not peaks or yy - peaks[-1] >= 6:
                     peaks.append(yy)
                 elif widths[yy] > widths[peaks[-1]]:
                     peaks[-1] = yy
-    roof_peaks = [p for p in peaks if top_h - 15 <= p <= 1024 - base_h + 100]
-    info = {'frames': {'pavilion': (512, 512), 'pavilionTop': (512, 512)},
-            'total_h': 1024, 'base_h': base_h, 'top_h': top_h,
-            'shaft_h': shaft_h, 'tier_h': round(tier_h, 2),
+    roof_peaks = []
+    for E in [top_h + tier_h * j for j in range(10)]:
+        lo, hi = max(0, E - 12), min(total_h, E + 13)
+        r = lo + int(widths[lo:hi].argmax())
+        interior = widths[max(0, r - 38):max(0, r - 14)]
+        ref = int(interior.min()) if len(interior) else 0
+        if int(widths[r]) - ref >= 4:
+            roof_peaks.append(r)
+    info = {'frames': {'pavilion': (512, total_h)},
+            'total_h': total_h, 'base_h': base_h, 'top_h': top_h,
+            'tier_h': tier_h,
             'width_peaks': len(peaks), 'roof_peaks': len(roof_peaks),
-            'tiers_expected': 80, 'tiers_ok': len(roof_peaks) == 80}
-    return [('pavilionTop', top_fr), ('pavilion', bot_fr)], info
+            'tiers_expected': 10, 'tiers_ok': len(roof_peaks) == 10,
+            'roof_peak_rows': roof_peaks}
+    return [('pavilion', tower)], info
 
 
 def main():
@@ -584,9 +584,9 @@ def main():
     raws = {
         'paving': 'media-generation-art2-paving-raw-0-37ae95d4-0976-4410-bd63-f4a034bacd9a.png',
         'walltrim': 'media-generation-art2-walltrim-raw-0-abb2500e-095c-41b7-afd4-601ddf3a40ba.png',
-        # Tháp Thí Luyện 80 tầng (Huy duyệt 07:24 08/12/2026): ảnh AI thap80 làm
-        # nguồn module tầng; tháp 5 tầng cũ chỉ còn là tư liệu tham chiếu.
-        'thap80': 'media-generation-media-generation-art2-thap80-0-ff6e4b76-bfd9-4b39-8015-1f0c31fe50d0.webp',
+        # Tháp Thí Luyện 10 tầng tượng trưng (Huy đổi hướng 07:55 08/12/2026):
+        # ảnh AI tháp 5 tầng cũ (thực ra 6 mái) làm nguồn module tầng;
+        # ảnh AI 80 tầng chỉ còn là tư liệu tham chiếu (không dùng nữa).
         'pavilion': 'media-generation-art2-thap-thi-luyen-raw-0-71d0cdec-3488-44a5-9cf1-8a51ec56be45.webp',
         'gate': 'media-generation-art2-gate-raw-0-b3490124-cec1-4706-bbc6-346fa7372fb0.png',
         'house': 'media-generation-art2-house-raw-0-87cc12b0-c5ae-4a1d-bac0-497952a79eba.png',
@@ -640,16 +640,16 @@ def main():
         report['assets'][fid] = {'frame': (fw, fh), 'body_w': body,
                                  'raw_bbox': bb, 'colors': count_colors(fr)}
         print('sprite', fid, 'bbox', bb, 'colors', report['assets'][fid]['colors'])
-    # 2b. tháp 80 tầng: 2 frame (pavilionTop + pavilion), lắp từ module tầng.
-    tower_frames, tower_info = make_tower80()
+    # 2b. tháp 10 tầng tượng trưng: 1 frame (pavilion), lắp từ module tầng.
+    tower_frames, tower_info = make_tower10()
     for fid, fr in tower_frames:
         fr = palette_snap(fr, fid)
         frames.append((fid, fr))
         report['assets'][fid] = {'frame': fr.size,
                                  'colors': count_colors(fr)}
-        print('tower80', fid, 'colors', report['assets'][fid]['colors'])
-    report['assets']['tower80'] = tower_info
-    print('tower80 tiers:', tower_info['roof_peaks'], '/', tower_info['tiers_expected'],
+        print('tower10', fid, 'colors', report['assets'][fid]['colors'])
+    report['assets']['tower10'] = tower_info
+    print('tower10 tiers:', tower_info['roof_peaks'], '/', tower_info['tiers_expected'],
           'OK' if tower_info['tiers_ok'] else 'SAI SO TANG')
     # 3. walk sheets
     for fid, fw, fh, body, flip in [('wolfwalk', 256, 256, 90, False),

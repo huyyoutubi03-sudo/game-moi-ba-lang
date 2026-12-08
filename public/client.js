@@ -20,7 +20,7 @@
  *   danh sách vẽ theo chân Y; vật cao tách 2 (phần dưới vào Y-sort,
  *   phần trên vẽ đè lên thực thể); cổng là 1 vật trong danh sách.
  * - Tháp Thí Luyện (Huy chốt 02:20 08/12/2026): lầu giữa thành CHÍNH LÀ Ải
- *   Thí Luyện — tháp 5 tầng, cửa vòm vàng nổi bật, bấm vào mở Ải Thí Luyện.
+ *   Thí Luyện — tháp 10 tầng tượng trưng, cửa vòm vàng nổi bật, bấm vào mở Ải Thí Luyện.
  * - Sói/boss chạy walk 8 khung, đổi khung theo bước đi, lật sprite theo
  *   hướng di chuyển (mẫu gốc quay trái).
  * - KHÔNG còn ?tuong= / ?thanh=moi, KHÔNG nạp tiles map53/map37, KHÔNG
@@ -335,7 +335,7 @@
     var pv = M.pavilion;
     if (Math.abs(wx - pv.x) <= 200 && Math.abs(wy - pv.y) <= 260) {
       openDialog('Ải Thí Luyện — Tháp Ba Lăng',
-        '<p>Tháp thí luyện cao nhất thành — 5 tầng, cửa vòm vàng. ' +
+        '<p>Tháp thí luyện cao nhất thành — 10 tầng tượng trưng, cửa vòm vàng. ' +
         'Vào ải để thử thách bản thân, leo từng tầng tháp.</p>' +
         '<p><button id="btnVaoAi" style="margin:2px;padding:6px 10px">Vào Ải Thí Luyện</button></p>' +
         '<p style="color:#8b949e;font-size:12px">Quảng trường này cũng là sân đấu lôi đài.</p>');
@@ -856,28 +856,23 @@
         });
       })(allHouses[hi]);
     }
-    // Tháp Thí Luyện 80 tầng — Ải Thí Luyện (tách 2: tầng trên vẽ sau).
-    // 2 frame 512x512 chồng nhau: pavilion (nửa dưới, chân tại footY) +
-    // pavilionTop (nửa trên, chân tại footY - 512) = tháp cao 1024 đơn vị.
+    // Tháp Thí Luyện 10 tầng tượng trưng — Ải Thí Luyện (Huy đổi hướng 07:55
+    // 08/12/2026: tháp chỉ 10 tầng tượng trưng; 80 tầng ải nằm trong map
+    // thí luyện riêng). 1 frame 512x689, chân tại footY, cao 689 đơn vị.
     (function () {
       var pv = M.pavilion, footY = pv.y + pv.size / 2;
-      if (!addSplit('pavilion', pv.x, footY, 512, 512, 0.45, false)) {
+      if (!addSplit('pavilion', pv.x, footY, 512, 689, 0.45, false)) {
         addSingle(footY, function () {
           ctx.fillStyle = 'rgba(0,0,0,0.30)';
           ctx.beginPath(); ctx.ellipse(X(pv.x), Y(pv.y + pv.size * 0.42), pv.size * 0.42 * s, pv.size * 0.10 * s, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#8a8578';
-          ctx.fillRect(X(pv.x - 128), Y(footY - 1024), 256 * s, 1024 * s);
+          ctx.fillRect(X(pv.x - 128), Y(footY - 689), 256 * s, 689 * s);
           ctx.fillStyle = '#544a3d';
-          ctx.fillRect(X(pv.x - 100), Y(footY - 1024), 200 * s, 1024 * s);
+          ctx.fillRect(X(pv.x - 100), Y(footY - 689), 200 * s, 689 * s);
           ctx.fillStyle = '#6b4a35';
           ctx.fillRect(X(pv.x - 90), Y(footY - 180), 180 * s, 180 * s);
           ctx.fillStyle = '#d8b36a';
           ctx.fillRect(X(pv.x - 5), Y(footY - 180), 10 * s, 44 * s);
-        });
-      } else if (art2Ready && a2('pavilionTop')) {
-        // Nửa trên tháp: toàn bộ nằm trên tầm người chơi -> vẽ đè sau cùng.
-        upperList.push(function () {
-          drawA2('pavilionTop', pv.x, footY - 512, 512, 512, false);
         });
       }
       // Biển hiệu tháp (đặt lệch trái bậc thềm — không che cửa vòm vàng).

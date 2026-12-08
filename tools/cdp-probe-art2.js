@@ -1,7 +1,7 @@
 /* tools/cdp-probe-art2.js — Kiểm cảnh art2 (?art=moi2) trên URL công khai.
  * Mở URL Render trong Chrome headless, sau ~60s lấy:
  *  - Lỗi console/exception (Cổng 3: 0 lỗi).
- *  - window.__gd0.art2(): cờ bật, atlas đã tải, 30 frame.
+ *  - window.__gd0.art2(): cờ bật, atlas đã tải, 30 frame (tháp 10 tầng tượng trưng: pavilion 512x689).
  *  - Mẫu pixel canvas: % pixel đúng màu fallback cũ #5d7a52 (phải ~0%),
  *    số màu khác nhau (art2 có màu, không phải mảng phẳng).
  *  - performance resource entries: số lần fetch ảnh (.jpg/.png) — art2 dùng
