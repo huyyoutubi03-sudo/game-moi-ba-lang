@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "version": 1,
+    "updated": "2026-12-08",
+    "note": "Đợt 0 — freeze schema. Mọi số cân bằng là mặc định, chỉnh theo drill."
+  },
+  "prices": {
+    "da-duc-lai": {
+      "buy": 100000,
+      "sell": null
+    },
+    "tieu-kip-tan": {
+      "buy": 50000,
+      "sell": null
+    },
+    "thuoc-hoi-mau": {
+      "buy": null,
+      "sell": null
+    },
+    "thuoc-hoi-suc": {
+      "buy": null,
+      "sell": null
+    }
+  },
+  "rules": {
+    "enhanceStoneNotForSale": true,
+    "highTierNotForSale": true,
+    "note": "Giá chưa chốt = null, chốt ở Đợt H bằng số liệu thật. KHÔNG bán Đá Cường Hóa, KHÔNG bán đồ bậc cao."
+  }
+}

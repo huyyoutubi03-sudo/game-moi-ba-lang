@@ -304,7 +304,8 @@
       }
       out.set(id, { x: px, y: py, kind: kind, name: e.name, state: e.state,
         hp: e.hp, maxHp: e.maxHp, ring: e.ring,
-        lvl: e.lvl, boss: e.boss, mobType: e.mobType });
+        lvl: e.lvl, boss: e.boss, mobType: e.mobType,
+        nl: e.nl, nlMax: e.nlMax, sect: e.sect });
 
       // disp + chuỗi yên lặng + phân loại.
       // chen (thực thể mới thấy / đổi đoạn: quay lại sau khi rời interest,

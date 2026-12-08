@@ -1,0 +1,103 @@
+{
+ "_meta": {
+  "note": "Đợt A — hằng số dời từ server.js, GIỮ NGUYÊN GIÁ TRỊ. Mọi số cân bằng là mặc định, chỉnh theo drill. Đọc lỗi -> server dùng giá trị mặc định hard-code trong code + log.",
+  "updated": "2026-12-08",
+  "version": 1
+ },
+ "bot": {
+  "abandonDist": 800,
+  "attackRange": 150,
+  "count": 30,
+  "followDist": 120,
+  "gmHuntRange": 20000,
+  "healHp": 0.9,
+  "healRate": 20,
+  "idleHealMs": [
+   500,
+   1500
+  ],
+  "idlePatrolMs": [
+   2000,
+   5000
+  ],
+  "idleSpawnMs": [
+   500,
+   3000
+  ],
+  "patrolHuntRange": 600,
+  "reChaseDist": 200,
+  "retreatHp": 0.3,
+  "retreatTownFactor": 0.8,
+  "retreatTownFactorNote": "Chỉ còn dùng làm biên dự phòng — điểm kiểm retreat/heal chính đã đổi sang 'nằm TRONG rect tường' (server/collision.js), xem KE-HOACH-DOT-A §2.3.",
+  "waypointMaxS": 8,
+  "waypointMinS": 4
+ },
+ "combat": {
+  "note": "Hằng số combat Đợt B (08/12/2026) — xem dot-b/HE-THONG-CON.md. Số là mặc định drill.",
+  "basicAttackMs": 1000,
+  "basicRange": 150,
+  "skillDmgS": 2.0,
+  "skillAoeS": 1.2,
+  "skillAoeMaxTargets": 5,
+  "skillDmgCdMs": 8000,
+  "skillBuffCdMs": 20000,
+  "skillBuffDurMs": 15000,
+  "nlMaxBase": 100,
+  "nlMaxPerLvl": 2,
+  "nlRegenPerS": 5,
+  "nlCostDmg": 20,
+  "nlCostBuff": 15,
+  "critBasePct": 5,
+  "critMult": 1.5,
+  "critHunterBranchPct": 10,
+  "critCapPct": 50,
+  "dodgeBasePct": 0,
+  "dodgeCapPct": 30,
+  "resistBasePct": 0,
+  "resistCapPct": 50,
+  "elemCounterMult": 1.25,
+  "elemCounteredMult": 0.9,
+  "elemGenerateBuffMult": 1.25,
+  "lvlDiffPerLvl": 0.05,
+  "lvlDiffMin": 0.5,
+  "lvlDiffMax": 2.0,
+  "plusPerLvlPct": 5,
+  "expPerKillMult": 10,
+  "goldDropBase": [
+   50,
+   100
+  ],
+  "mobLootChancePct": 30,
+  "castInterest": 1200,
+  "damageBatchMs": 200,
+  "respawnPlayerMs": 5000,
+  "bossStunImmune": true
+ },
+ "movement": {
+  "accel": 1200,
+  "maxSpeed": 240,
+  "mobSpeed": 40
+ },
+ "net": {
+  "fullEveryTicks": 20,
+  "inputExpiryMs": 500,
+  "interestR": 2600
+ },
+ "town": {
+  "noHuntR": 3500,
+  "r": 1500,
+  "spawnR": 600,
+  "x": 16000,
+  "y": 16000
+ },
+ "version": 1,
+ "world": {
+  "bossCheckS": 10,
+  "clockMs": 60000,
+  "gmLogMax": 200,
+  "mapSize": 32000,
+  "nameMaxLen": 20,
+  "squadMax": 13,
+  "squadMin": 1
+ }
+}

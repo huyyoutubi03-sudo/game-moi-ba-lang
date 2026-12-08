@@ -1,0 +1,173 @@
+{
+  "_meta": {
+    "version": 1,
+    "updated": "2026-12-08",
+    "note": "Đợt 0 — freeze schema. Mọi số cân bằng là mặc định, chỉnh theo drill."
+  },
+  "npc": "Lao Truong",
+  "killRule": "Gây ≥5% dame mới tính chỉ tiêu; vé Tứ Hung vào túi người dame cao nhất, không giao dịch, không rơi khi chết.",
+  "chapters": [
+    {
+      "id": "H0",
+      "name": "Vào Nghề",
+      "ring": 1,
+      "objectives": [
+        {
+          "type": "killCount",
+          "ring": 1,
+          "count": 20
+        }
+      ],
+      "reward": {
+        "gear": "Bộ Đồ Thợ Săn T1 +0 (đủ 8 món)",
+        "title": "Thợ săn tập sự"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Dấu Hiệu Đầu Tiên",
+      "ring": 2,
+      "objectives": [
+        {
+          "type": "killBoss",
+          "bossIds": [
+            "Lang Vương Đồng Cỏ",
+            "Hổ Vương Sương Mù"
+          ],
+          "needDmgPct": 5
+        }
+      ],
+      "reward": {
+        "materials": "Nguyên liệu V1–V2 + Đá Cường Hóa theo bậc"
+      }
+    },
+    {
+      "id": "H2",
+      "name": "Vết Nứt",
+      "ring": 4,
+      "objectives": [
+        {
+          "type": "killBoss",
+          "bossIds": [
+            "Thạch Vương Đồi Đá",
+            "Hắc Thạch Ma Vương"
+          ],
+          "needDmgPct": 5
+        },
+        {
+          "type": "defend",
+          "count": 1
+        }
+      ],
+      "reward": {
+        "materials": "Nguyên liệu V3–V4 + Đá Cường Hóa theo bậc"
+      }
+    },
+    {
+      "id": "H3",
+      "name": "Độc Và Lửa",
+      "ring": 6,
+      "objectives": [
+        {
+          "type": "killBoss",
+          "bossIds": [
+            "Độc Vương Rừng Độc",
+            "Hỏa Ma Vương"
+          ],
+          "needDmgPct": 5
+        }
+      ],
+      "reward": {
+        "materials": "Nguyên liệu V5–V6 + Đá Cường Hóa theo bậc"
+      }
+    },
+    {
+      "id": "H4",
+      "name": "Băng Và Bóng Tối",
+      "ring": 8,
+      "objectives": [
+        {
+          "type": "killBoss",
+          "bossIds": [
+            "Băng Vương"
+          ],
+          "needDmgPct": 5
+        },
+        {
+          "type": "meetBoss",
+          "bossIds": [
+            "Hắc Ám Ma Đế"
+          ]
+        }
+      ],
+      "reward": {
+        "materials": "Nguyên liệu V7–V8 + Đá Cường Hóa theo bậc"
+      }
+    },
+    {
+      "id": "H5",
+      "name": "Tứ Hung Hội Tụ",
+      "ring": 8,
+      "objectives": [
+        {
+          "type": "killBoss",
+          "bossIds": [
+            "Độc Vương Rừng Độc",
+            "Hỏa Ma Vương",
+            "Băng Vương",
+            "Hắc Ám Ma Đế"
+          ],
+          "needDmgPct": 5,
+          "withinDays": 7,
+          "tickets": 4
+        }
+      ],
+      "reward": {
+        "chest": "hom-nguyen-lieu-hiem",
+        "gold": 1000000,
+        "title": "Thợ Săn Ba Lăng (+8% dame lên boss)",
+        "mount": "ngua-chien-ba-lang",
+        "note": "KHÔNG nhánh thứ 3 (Huy chốt 06:54 08/12/2026)."
+      }
+    }
+  ],
+  "towerQuests": [
+    {
+      "chapter": "I",
+      "reward": "Nguyên liệu + Đá Cường Hóa theo bậc chương (không đồ)"
+    },
+    {
+      "chapter": "II",
+      "reward": "Nguyên liệu + Đá Cường Hóa theo bậc chương (không đồ)"
+    },
+    {
+      "chapter": "III",
+      "reward": "Nguyên liệu + Đá Cường Hóa theo bậc chương (không đồ)"
+    },
+    {
+      "chapter": "IV",
+      "reward": "Nguyên liệu + Đá Cường Hóa theo bậc chương (không đồ)"
+    },
+    {
+      "chapter": "V",
+      "reward": "Nguyên liệu + Đá Cường Hóa theo bậc chương (không đồ)"
+    },
+    {
+      "chapter": "VI",
+      "reward": "Nguyên liệu + Đá Cường Hóa theo bậc chương (không đồ)"
+    },
+    {
+      "chapter": "VII",
+      "reward": "Nguyên liệu + Đá Cường Hóa theo bậc chương (không đồ)"
+    },
+    {
+      "chapter": "VIII",
+      "reward": "Nguyên liệu + Đá Cường Hóa theo bậc chương (không đồ)"
+    }
+  ],
+  "defenseHooks": [
+    "onWaveStart",
+    "onWaveEnd",
+    "onGateDamaged"
+  ]
+}

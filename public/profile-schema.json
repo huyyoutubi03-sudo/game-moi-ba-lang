@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "version": 1,
+    "updated": "2026-12-08",
+    "note": "Đợt 0 — freeze schema. Mọi số cân bằng là mặc định, chỉnh theo drill."
+  },
+  "version": 1,
+  "checksum": "",
+  "savedAt": "",
+  "profile": {
+    "id": "",
+    "name": "",
+    "lvl": 1,
+    "exp": 0,
+    "gold": 0,
+    "hp": 660,
+    "maxHp": 660,
+    "sect": null,
+    "atk": 0,
+    "def": 0,
+    "partyId": null,
+    "pk": 0,
+    "gear": {
+      "tier": "T1",
+      "branchByTier": {
+        "T2": null,
+        "T3": null,
+        "T4": null
+      },
+      "plus": {
+        "weapon": 0,
+        "hat": 0,
+        "armor": 0,
+        "gloves": 0,
+        "belt": 0,
+        "pants": 0,
+        "shoes": 0,
+        "necklace": 0
+      }
+    },
+    "titles": [],
+    "mount": null,
+    "inventory": [],
+    "quests": {},
+    "vuotai": {
+      "bestFloor": 0,
+      "bestChapter": null,
+      "attemptsLeft": 3,
+      "lastDay": "",
+      "weekBest": 0,
+      "weekTimeMs": 0
+    },
+    "defense": {
+      "contribution": 0,
+      "wavesDefended": 0,
+      "lastTideDay": ""
+    }
+  }
+}

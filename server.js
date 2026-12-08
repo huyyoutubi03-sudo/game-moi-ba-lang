@@ -28,31 +28,75 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const WebSocket = require('ws');
+const persistence = require('./server/persistence');
+persistence.init(); // Đợt A: chọn backend lưu trữ (upstash/file/ram-only), không crash nếu chưa cấu hình
+const collision = require('./server/collision');
+const spatial = require('./server/spatial');
+const snapshot = require('./server/snapshot'); // Đợt A: dirty-flag snapshot
+const combat = require('./server/combat'); // Đợt B: toán combat + trang bị thuần (unit test riêng)
+const UI2_ASSETS = require('./server/ui2-assets'); // nút PNG + font TTF nhúng base64 (push-files chỉ đẩy file chữ)
+const CB = combat.loadData(); // sects/skills/items/balance/mob-data (đọc 1 lần lúc boot)
+const SECT_IDS = CB.sects.sects.map(function (s) { return s.id; });
+const T1GEAR = { tier: 'T1', branchByTier: { T2: null, T3: null, T4: null },
+  plus: { weapon: 0, hat: 0, armor: 0, gloves: 0, belt: 0, pants: 0, shoes: 0, necklace: 0 } };
 
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const TICK_MS = 50;                 // 20 Hz
 const TICK_S = TICK_MS / 1000;
-const MAP_SIZE = 32000;              // Map gap 4 lan (Huy lenh 00:53 08/12/2026): 32000x32000, tam (16000,16000)
-const TOWN = { x: 16000, y: 16000, r: 1500 }; // V0 thanh Ba Lang, r<=1500 an toan (thanh giu nguyen co)
-const NO_HUNT_R = TOWN.r + 2000;        // 3500: bot KHONG san quai trong vung nay quanh thanh
+
+// ---- balance.json (Đợt A — hằng số dời khỏi code, GIỮ NGUYÊN GIÁ TRỊ) ----
+// Đọc lỗi -> dùng giá trị mặc định hard-code + log. Không crash.
+var BAL_DEFAULT = {
+  movement: { maxSpeed: 240, accel: 1200, mobSpeed: 40 },
+  combat: { mobHp: 200, botDps: 20, mobDps: 4, mobRespawnS: 5 },
+  bot: { count: 30, retreatHp: 0.30, healHp: 0.90, healRate: 20, patrolHuntRange: 600,
+    attackRange: 150, abandonDist: 800, reChaseDist: 200, gmHuntRange: 20000,
+    waypointMinS: 4, waypointMaxS: 8, idleSpawnMs: [500, 3000], idlePatrolMs: [2000, 5000],
+    idleHealMs: [500, 1500], followDist: 120, retreatTownFactor: 0.8 },
+  town: { x: 16000, y: 16000, r: 1500, noHuntR: 3500, spawnR: 600 },
+  net: { interestR: 2600, fullEveryTicks: 20, inputExpiryMs: 500 },
+  world: { mapSize: 32000, bossCheckS: 10, clockMs: 60000, gmLogMax: 200,
+    nameMaxLen: 20, squadMin: 1, squadMax: 13 },
+};
+function loadBalance() {
+  try {
+    var b = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'balance.json'), 'utf8'));
+    var out = JSON.parse(JSON.stringify(BAL_DEFAULT));
+    Object.keys(BAL_DEFAULT).forEach(function (g) {
+      if (b && b[g] && typeof b[g] === 'object') {
+        Object.keys(BAL_DEFAULT[g]).forEach(function (k) {
+          if (b[g][k] !== undefined) out[g][k] = b[g][k];
+        });
+      }
+    });
+    return out;
+  } catch (err) {
+    console.error('[gd0] KHONG doc duoc balance.json (' + err.message + ') — dung gia tri mac dinh hard-code.');
+    return JSON.parse(JSON.stringify(BAL_DEFAULT));
+  }
+}
+var BAL = loadBalance();
+const MAP_SIZE = BAL.world.mapSize;   // Map gap 4 lan (Huy lenh 00:53 08/12/2026): 32000x32000, tam (16000,16000)
+const TOWN = { x: BAL.town.x, y: BAL.town.y, r: BAL.town.r }; // V0 thanh Ba Lang, r<=1500 an toan (thanh giu nguyen co)
+const NO_HUNT_R = BAL.town.noHuntR;        // 3500: bot KHONG san quai trong vung nay quanh thanh
 const NO_HUNT_R2 = NO_HUNT_R * NO_HUNT_R; // (bot tu quanh thanh san thua V1 gan thanh — bao cao snapshot §6b;
 // nguoi choi dung trong thanh nhin ra 2600 thay het vung nay: quai V1 gan thanh phai hien du cho nguoi choi)
 function nearTown(x, y) { // true neu diem nam trong vung cam san quanh thanh
   var dx = x - TOWN.x, dy = y - TOWN.y;
   return dx * dx + dy * dy < NO_HUNT_R2;
 }
-const MAX_SPEED = 240;              // đơn vị/s (người chơi + bot)
-const ACCEL = 1200;                 // đơn vị/s^2
-const MOB_SPEED = 40;
-const BOT_COUNT = 30;
+const MAX_SPEED = BAL.movement.maxSpeed;              // đơn vị/s (người chơi + bot)
+const ACCEL = BAL.movement.accel;                 // đơn vị/s^2
+const MOB_SPEED = BAL.movement.mobSpeed;
+const BOT_COUNT = BAL.bot.count;
 const MOBS_PER_RING_FALLBACK = 8;
-const MOB_HP = 200;
-const BOT_DPS = 20;                 // sát thương bot gây ra / giây
-const MOB_DPS = 4;                  // sát thương quái gây ra / giây
-const MOB_RESPAWN_S = 5;
-const RETREAT_HP = 0.30;            // bot rút khi máu < 30%
-const HEAL_HP = 0.90;               // bot hồi xong khi máu >= 90%
-const HEAL_RATE = 20;               // máu/s khi hồi ở thành
+const MOB_HP = BAL.combat.mobHp;
+const BOT_DPS = BAL.combat.botDps;                 // sát thương bot gây ra / giây
+const MOB_DPS = BAL.combat.mobDps;                  // sát thương quái gây ra / giây
+const MOB_RESPAWN_S = BAL.combat.mobRespawnS;
+const RETREAT_HP = BAL.bot.retreatHp;            // bot rút khi máu < 30%
+const HEAL_HP = BAL.bot.healHp;               // bot hồi xong khi máu >= 90%
+const HEAL_RATE = BAL.bot.healRate;               // máu/s khi hồi ở thành
 
 const BOT_NAMES = [
   'Phan Thien', 'Xuyen Van', 'Hoa Tuyen', 'Bach Lien', 'Thich Tue',
@@ -98,6 +142,20 @@ try {
   ];
 }
 var MOBS_PER_RING = DATA_OK ? (MOB_DATA.mobsPerRing || 120) : MOBS_PER_RING_FALLBACK;
+// ---- Nạp lịch sự kiện (schedule.json — nguồn duy nhất, Đợt 0) ----
+// GM `event` nhận tên event từ đây, không hard-code. Đọc lỗi → chỉ còn 'arena'.
+var SCHEDULE_EVENTS = [{ name: 'arena' }];
+try {
+  var schedJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'schedule.json'), 'utf8'));
+  if (Array.isArray(schedJson.events) && schedJson.events.length > 0 &&
+      schedJson.events.every(function (e) { return typeof e.name === 'string'; })) {
+    SCHEDULE_EVENTS = schedJson.events.map(function (e) { return { name: e.name }; });
+  } else {
+    console.error('[gd0] schedule.json khong co events hop le — dung fallback arena.');
+  }
+} catch (err) {
+  console.error('[gd0] KHONG doc duoc schedule.json (' + err.message + ') — dung fallback arena.');
+}
 // So quai that moi vong lay tu mob-data.json (field `mobs` theo vong;
 // giu MOBS_PER_RING lam baseline V1 + fallback). Map 32k, mat do theo
 // dien tich vanh: 480/792/1104/1416/1732/2044/2356/2668, tong 12.592 quai
@@ -111,6 +169,16 @@ function mobsForRing(ring) {
 }
 var MOB_LEASH = DATA_OK ? (MOB_DATA.mobLeash || 300) : 300;
 var BOSS_LEASH = DATA_OK ? (MOB_DATA.bossLeash || 800) : 800;
+
+// ---- Đợt A: hình học tường thành thống nhất (rect = rings[0].inner) ----
+// map.json không có field thanhMoi.wall riêng — rect tường chính là inner
+// của vòng 1; mất dữ liệu thì fallback rect đã audit trong collision.js.
+var WALL = collision.createWall(DATA_OK && RINGS[0] && RINGS[0].inner ? RINGS[0].inner : null);
+console.log('[gd0] tuong thanh: rect [' + WALL.rect.x0 + ',' + WALL.rect.y0 + ' - ' +
+  WALL.rect.x1 + ',' + WALL.rect.y1 + '] day ' + WALL.thick + ', cong ' + WALL.gate +
+  ' (N/S/W/E: ' + WALL.gates.map(function (g) { return g.name + ' (' + Math.round(g.x) + ',' + Math.round(g.y) + ')'; }).join(' ') + ')');
+// Spatial hash rebuild mỗi simStep, dùng cho nearestLiveMob tầm nhỏ.
+var entityGrid = spatial.createGrid(512);
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
@@ -162,8 +230,9 @@ function ringOf(x, y) {
 // ---- Đồng hồ trong game (tăng 1 phút mỗi phút thật) + sự kiện ----
 var clockAbsMin = (function () { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
 var clockMin = clockAbsMin % 1440;
-var events = { tongkim: false, arena: false };
-setInterval(function () { clockAbsMin++; clockMin = clockAbsMin % 1440; }, 60000);
+var events = {};
+SCHEDULE_EVENTS.forEach(function (e) { events[e.name] = false; });
+setInterval(function () { clockAbsMin++; clockMin = clockAbsMin % 1440; }, BAL.world.clockMs);
 
 // ---- Mã quản trị (GM_CODE env; không có thì sinh ngẫu nhiên, KHÔNG ghi file) ----
 var GM_CODE = process.env.GM_CODE || null;
@@ -174,7 +243,7 @@ if (!GM_CODE) {
 var gmLog = []; // tối đa 200 mục {t, action, detail}
 function gmLogPush(action, detail) {
   gmLog.push({ t: new Date().toISOString(), action: action, detail: String(detail == null ? '' : detail).slice(0, 300) });
-  if (gmLog.length > 200) gmLog.splice(0, gmLog.length - 200);
+  if (gmLog.length > BAL.world.gmLogMax) gmLog.splice(0, gmLog.length - BAL.world.gmLogMax);
   console.log('[gm] ' + action + (detail ? ' ' + String(detail).slice(0, 200) : ''));
 }
 
@@ -189,7 +258,18 @@ function makeEntity(kind, name, x, y) {
   var e = {
     id: nextId++, kind: kind, name: name,
     x: x, y: y, vx: 0, vy: 0,
-    hp: 100, maxHp: 100, state: 'idle',
+    // Đợt B: combat mở rộng — nl (Nội lực), buffs, status (slow/stun),
+    // dots (DoT đang chạy), hots (HoT), shield (khiên hấp thụ), passIcd
+    // (cooldown nội bộ của bị động), lastCast (hồi chiêu từng chiêu),
+    // baseMaxHp (máu tối đa gốc, chưa tính buff +% máu tối đa),
+    // dmgLedger (ai gây bao nhiêu dame lên mình) + lastHitBy.
+    combat: { hp: 100, maxHp: 100, baseMaxHp: 100, nl: 102, nlMax: 102,
+      buffs: {}, status: { slowUntil: 0, stunUntil: 0 }, dots: [], hots: [],
+      shield: { amount: 0, until: 0 }, passIcd: {}, lastCast: {} },
+    dmgLedger: {}, lastHitBy: null,
+    sect: null, // Đợt B: phái (người chơi/bot); mob/boss = null
+    profile: null,                    // Đợt A: chỉ player có profile, bot/mob = null
+    state: 'idle',
     seg: 1,              // epoch đoạn: tăng mỗi lần dịch chuyển có chủ đích
     ring: ringOf(x, y),
     // Điều khiển di chuyển (đầu vào chung cho mọi thực thể):
@@ -252,7 +332,10 @@ function spawnMob(ring, opts) {
     m.name = 'Quai V' + ring.id + '-' + m.id;
     m.mobType = null; m.lvl = null; m.boss = null; m.tier = null;
   }
-  m.maxHp = MOB_HP; m.hp = MOB_HP;
+  // Đợt B: HP quái theo cấp (SO-LIEU §2.1: 180 + 6,6×(cấp−1)); fallback không dữ liệu giữ 200.
+  m.combat.maxHp = (m.lvl != null) ? Math.round(combat.mobHp(m.lvl)) : MOB_HP;
+  m.combat.hp = m.combat.maxHp;
+  m.combat.baseMaxHp = m.combat.maxHp;
   m.state = 'wander';
   pickMobWaypoint(m);
   entities.set(m.id, m);
@@ -292,7 +375,11 @@ function respawnMob(m) {
   var p = randPointInRing(ring);
   m.x = p.x; m.y = p.y; m.vx = 0; m.vy = 0;
   m.homeX = p.x; m.homeY = p.y;
-  m.hp = m.maxHp; m.state = 'wander'; m.seg++;   // epoch tăng: client không nội suy xuyên
+  m.combat.hp = m.combat.maxHp; m.state = 'wander'; m.seg++;   // epoch tăng: client không nội suy xuyên
+  // Đợt B: hồi sinh thì xóa sổ dame + trạng thái combat cũ.
+  m.dmgLedger = {}; m.lastHitBy = null;
+  m.combat.buffs = {}; m.combat.status = { slowUntil: 0, stunUntil: 0 };
+  m.combat.dots = []; m.combat.hots = []; m.combat.shield = { amount: 0, until: 0 };
   pickMobWaypoint(m);
 }
 
@@ -325,8 +412,12 @@ function spawnBoss(def, x, y) {
   b.homeX = p.x; b.homeY = p.y; b.leash = BOSS_LEASH;
   b.boss = def.tier; b.tier = def.tier; b.mobType = null;
   b.lvl = bossLvl(def, ring);
-  b.maxHp = MOB_HP * (MOB_DATA.bossHpMult[def.tier] || 1);
-  b.hp = b.maxHp;
+  // Đợt B: HP boss = HP quái theo cấp × hệ số tier (giữ nguyên mob-data.json).
+  b.combat.maxHp = Math.round(combat.mobHp(b.lvl) * (MOB_DATA.bossHpMult[def.tier] || 1));
+  b.combat.hp = b.combat.maxHp;
+  b.combat.baseMaxHp = b.combat.maxHp;
+  // Đợt B: Tứ Hung = 4 boss cao V5–V8 (rớt Tứ Hung Lệnh).
+  b.isTuHung = (def.tier === 'high' && def.ringId >= 5);
   b.state = 'wander';
   pickMobWaypoint(b);
   entities.set(b.id, b);
@@ -335,7 +426,7 @@ function spawnBoss(def, x, y) {
   return b;
 }
 function killMob(m, now) {
-  m.hp = 0; m.state = 'dead'; m.deadAt = now || Date.now(); m.desVx = 0; m.desVy = 0;
+  m.combat.hp = 0; m.state = 'dead'; m.deadAt = now || Date.now(); m.desVx = 0; m.desVy = 0;
   if (m.boss && bossesByName[m.name]) {
     bossesByName[m.name].nextSpawnAbsMin = nextBossSpawnAbsMin(m.boss, clockAbsMin);
   }
@@ -378,19 +469,25 @@ setInterval(function () {
         ', ' + def.tier + ') tai (' + Math.round(b.x) + ',' + Math.round(b.y) + ')');
     });
   } catch (err) { console.error('[boss-respawn-check]', err); }
-}, 10000);
+}, BAL.world.bossCheckS * 1000);
 
 // ---- Bot: não v0 (máy trạng thái đơn giản; bản đầy đủ kiểu Võ Tâm Offline ở phần sau) ----
 function spawnBot(i) {
   var ring = RINGS[i % RINGS.length];
   var p = randPointInRing(ring);
   var b = makeEntity('bot', BOT_NAMES[i % BOT_NAMES.length], p.x, p.y);
-  b.maxHp = 100; b.hp = 100;
+  // Đợt B: bot có phái luân phiên 10 phái, cấp = cấp tối thiểu của vòng nhà,
+  // máu theo công thức người chơi với đồ T1, Nội lực riêng (dùng chiêu dame).
+  b.sect = SECT_IDS[i % SECT_IDS.length];
+  b.lvl = ring.lvlMin;
+  b.combat.baseMaxHp = combat.maxHpFor(b.lvl, T1GEAR, CB.items);
+  b.combat.maxHp = b.combat.baseMaxHp; b.combat.hp = b.combat.maxHp;
+  b.combat.nlMax = combat.nlMaxFor(b.lvl); b.combat.nl = b.combat.nlMax;
   b.ring = ring.id;
   b.homeRing = ring.id; // vong nha co dinh: bot luon quay ve bai cua minh sau khi hoi mau o thanh
-  b.squad = (i % 13) + 1;
+  b.squad = (i % BAL.world.squadMax) + BAL.world.squadMin;
   b.enabled = true;
-  b.brain = { state: 'idle', idleUntil: Date.now() + rand(500, 3000),
+  b.brain = { state: 'idle', idleUntil: Date.now() + rand(BAL.bot.idleSpawnMs[0], BAL.bot.idleSpawnMs[1]),
     wpX: p.x, wpY: p.y, targetMob: null, gmTask: null, gmTarget: null };
   b.state = 'idle';
   entities.set(b.id, b);
@@ -406,13 +503,22 @@ function nearestLiveMob(x, y, range, allowNearTown) {
   // chi danh cho nguoi choi. GM hunt (allowNearTown=true) la lenh truc
   // tiep cua quan tri, duoc phep san moi noi.
   // Ap cho ca nao mac dinh (patrol/chase) lan GM hunt.
+  // Đợt A: tầm nhỏ (<=2000) dùng spatial hash (rebuild mỗi simStep);
+  // tầm lớn (GM hunt 20000 ≈ cả map) giữ quét brute-force như cũ vì hash
+  // không có lợi. Lọc cùng điều kiện cũ — kết quả tương đương 100%.
   var best = null, bestD = range;
-  entities.forEach(function (e) {
+  function consider(e) {
     if (e.kind !== 'mob' || e.state === 'dead' || e.boss) return;
     if (!allowNearTown && nearTown(e.x, e.y)) return;
     var d = dist(x, y, e.x, e.y);
     if (d < bestD) { bestD = d; best = e; }
-  });
+  }
+  if (range >= 5000) {
+    entities.forEach(consider);
+  } else {
+    var cands = entityGrid.query(x, y, range);
+    for (var i = 0; i < cands.length; i++) consider(cands[i]);
+  }
   return best;
 }
 
@@ -434,18 +540,29 @@ function randPatrolPoint(bot) {
 }
 
 // Một bước mô phỏng cho 1 thực thể: gia tốc về vận tốc mong muốn rồi tích phân.
+// Đợt A: player/bot va chạm tường (resolve từng trục X rồi Y -> trượt dọc
+// tường); mob không cần (waypoint đã kẹp trong dải vành lồi).
 function integrate(e) {
   var dvx = e.desVx - e.vx, dvy = e.desVy - e.vy;
   var dlen = Math.sqrt(dvx * dvx + dvy * dvy);
   var maxD = ACCEL * TICK_S;
   if (dlen > maxD && dlen > 0) { dvx = dvx / dlen * maxD; dvy = dvy / dlen * maxD; }
   e.vx += dvx; e.vy += dvy;
-  e.x = clamp(e.x + e.vx * TICK_S, 0, MAP_SIZE);
-  e.y = clamp(e.y + e.vy * TICK_S, 0, MAP_SIZE);
+  var nx = clamp(e.x + e.vx * TICK_S, 0, MAP_SIZE);
+  var ny = clamp(e.y + e.vy * TICK_S, 0, MAP_SIZE);
+  if (WALL && (e.kind === 'player' || e.kind === 'bot')) {
+    var res = collision.resolveMove(WALL, e.x, e.y, nx, ny);
+    nx = res.x; ny = res.y;
+    if (res.hitX) e.vx = 0;
+    if (res.hitY) e.vy = 0;
+  }
+  e.x = nx; e.y = ny;
   e.ring = ringOf(e.x, e.y);
 }
 
 function moveToward(e, tx, ty, speed) {
+  // Đợt B: bị chậm (slow) thì tốc độ x0,5.
+  speed = speed * combat.speedMult(e.combat, Date.now());
   var dx = tx - e.x, dy = ty - e.y;
   var d = Math.sqrt(dx * dx + dy * dy);
   if (d < 10) { e.desVx = 0; e.desVy = 0; return true; }
@@ -453,37 +570,510 @@ function moveToward(e, tx, ty, speed) {
   return false;
 }
 
+// Đợt A: đi qua cổng khi đích ở phía bên kia tường (mọi chỗ bot di chuyển
+// + moveto của player). WASD KHÔNG dùng steering — người chơi tự lái,
+// va chạm chỉ trượt dọc tường.
+function steerToward(e, tx, ty, speed) {
+  if (!WALL) return moveToward(e, tx, ty, speed);
+  var t = collision.steerTarget(WALL, e.x, e.y, tx, ty);
+  return moveToward(e, t.x, t.y, speed);
+}
+
+// =====================================================================
+// Đợt B — Engine combat (dame / chiêu / buff / loot / chết-hồi sinh).
+// Mọi công thức thuần nằm ở server/combat.js; đây là lớp trạng thái:
+// validate, ledger, event (cast/damage/die/loot), interest.
+// =====================================================================
+var eventCount = 0, eventsPerSec = 0;
+setInterval(function () { eventsPerSec = eventCount; eventCount = 0; }, 1000);
+function sendEvent(ws, obj) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  try { ws.send(JSON.stringify(obj)); eventCount++; } catch (e) {}
+}
+function sendEventToNearby(x, y, r, obj) {
+  players.forEach(function (p, ws) {
+    var dx = p.x - x, dy = p.y - y;
+    if (dx * dx + dy * dy <= r * r) sendEvent(ws, obj);
+  });
+}
+function sendEventToPlayer(p, obj) {
+  if (p && p._ws) sendEvent(p._ws, obj);
+}
+// "Fighter view" cho combat.calcDamage: gom lvl/hệ/đồ/buff từ thực thể.
+function fighterView(e) {
+  var v = { kind: e.kind, lvl: 1, elem: null, gear: null, combat: e.combat, isBoss: !!e.boss };
+  if (e.kind === 'player') {
+    v.lvl = e.profile ? e.profile.lvl : 1;
+    v.elem = combat.elemOfSect(e.sect, CB);
+    v.gear = e.profile ? e.profile.gear : null;
+  } else if (e.kind === 'bot') {
+    v.lvl = e.lvl || 1;
+    v.elem = combat.elemOfSect(e.sect, CB);
+  } else {
+    v.lvl = e.lvl || 1;
+    v.elem = combat.elemOfRing(e.ring, CB);
+  }
+  return v;
+}
+// Gộp damage 200ms theo từng cặp (người gây, mục tiêu) — HOP-DONG §10.
+var damageBatch = new Map();
+function queueDamage(attackerId, targetId, dmg, hp, maxHp, crit, dodge) {
+  if (dmg <= 0 && !dodge) return;
+  var k = attackerId + '|' + targetId;
+  var cur = damageBatch.get(k);
+  if (!cur) {
+    damageBatch.set(k, { attackerId: attackerId, targetId: targetId, dmg: dmg,
+      hp: hp, maxHp: maxHp, crit: !!crit, dodge: !!dodge });
+  } else {
+    cur.dmg += dmg; cur.hp = hp; cur.maxHp = maxHp;
+    if (crit) cur.crit = true;
+    if (dodge) cur.dodge = true;
+  }
+}
+function flushDamageBatch() {
+  if (!damageBatch.size) return;
+  damageBatch.forEach(function (d) {
+    var tgt = entities.get(d.targetId);
+    if (!tgt) return;
+    var ev = { type: 'damage', attackerId: d.attackerId, targetId: d.targetId,
+      dmg: d.dmg, hp: d.hp, maxHp: d.maxHp, crit: d.crit ? 1 : 0 };
+    if (d.dodge) ev.dodge = 1;
+    sendEventToNearby(tgt.x, tgt.y, INTEREST_R, { type: 'event', event: ev });
+  });
+  damageBatch.clear();
+}
+function passiveSkillFor(e) {
+  if (!e.sect) return null;
+  var lvl = e.kind === 'player' ? (e.profile ? e.profile.lvl : 1) : (e.lvl || 1);
+  var s = CB.skillById[e.sect + '_pass'];
+  if (!s || lvl < (s.unlockLvl || 20)) return null;
+  return s;
+}
+// Kích hoạt bị động theo trigger (onHitTaken / onCrit / onKill / onDodge / onLowHp).
+function triggerPassive(e, trigger, other, now, ctx) {
+  var s = passiveSkillFor(e);
+  if (!s || !s.effect || s.effect.trigger !== trigger) return;
+  if (trigger === 'onLowHp') {
+    var th = s.effect.threshold || 0.3;
+    if (e.combat.hp > e.combat.maxHp * th) return;
+  }
+  var icd = s.effect.icdMs || 0;
+  if (icd && (e.combat.passIcd[s.id] || 0) > now) return;
+  if (s.effect.chance != null && Math.random() >= s.effect.chance) return;
+  if (icd) e.combat.passIcd[s.id] = now + icd;
+  var eff = s.effect.effect;
+  if (!eff) return;
+  // Hiệu ứng lên bản thân (buff/hồi) hoặc lên kẻ kia (độc/chậm/choáng).
+  var target = (eff.type === 'dot' || eff.type === 'slow' || eff.type === 'stun') ? other : e;
+  if (!target || target.state === 'dead') return;
+  applySkillEffect(e, target, { effect: eff }, now, ctx || {});
+  // FX bị động: chớp dấu dưới chân người kích hoạt (client vẽ từ event cast).
+  sendEventToNearby(e.x, e.y, CB.balance.combat.castInterest, { type: 'event',
+    event: { type: 'cast', casterId: e.id, skillId: s.id, targetId: target.id,
+      t0: now, durMs: (s.fx && s.fx.durMs) || 250 } });
+}
+// Áp hiệu ứng của 1 chiêu (buff/hồi/khiên/chậm/choáng/độc) lên mục tiêu.
+function applySkillEffect(caster, target, skill, now, ctx) {
+  var eff = skill.effect;
+  if (!eff || !target) return;
+  var cLvl = caster.kind === 'player' ? (caster.profile ? caster.profile.lvl : 1) : (caster.lvl || 1);
+  switch (eff.type) {
+    case 'dot': {
+      var total = combat.dpsRef(cLvl) * (eff.s || 0);
+      var secs = Math.max(1, (eff.durMs || 1000) / 1000);
+      target.combat.dots.push({ dps: total / secs, until: now + (eff.durMs || 1000),
+        nextTick: now + 1000, srcId: caster.id, skillId: skill.id || 'dot' });
+      break;
+    }
+    case 'dmgSlow':
+      combat.applyStatus(target.combat, 'slow', eff.durMs || 3000, now);
+      break;
+    case 'dmgStun':
+      if (!(target.boss && CB.balance.combat.bossStunImmune)) {
+        combat.applyStatus(target.combat, 'stun', eff.durMs || 1000, now);
+      }
+      break;
+    case 'slow':
+      combat.applyStatus(target.combat, 'slow', eff.durMs || 1000, now);
+      break;
+    case 'stun':
+      if (!(target.boss && CB.balance.combat.bossStunImmune)) {
+        combat.applyStatus(target.combat, 'stun', eff.durMs || 1000, now);
+      }
+      break;
+    case 'heal': {
+      var heal = Math.round(target.combat.maxHp * (eff.pct || 0) / 100);
+      target.combat.hp = Math.min(target.combat.maxHp, target.combat.hp + heal);
+      if (eff.hotPct) {
+        var hotTotal = Math.round(target.combat.maxHp * eff.hotPct / 100);
+        var hsecs = Math.max(1, (eff.durMs || 5000) / 1000);
+        target.combat.hots.push({ hps: hotTotal / hsecs, until: now + (eff.durMs || 5000), nextTick: now + 1000 });
+      }
+      break;
+    }
+    case 'shield': {
+      target.combat.shield = { amount: Math.round(target.combat.maxHp * (eff.pct || 0) / 100),
+        until: now + (eff.durMs || 10000) };
+      break;
+    }
+    case 'buffDef': case 'buffAtk': case 'buffCrit': case 'buffDodge':
+    case 'buffResist': case 'buffDmg': case 'buffMaxHp': {
+      // Sinh: hệ của người buff sinh ra hệ của người nhận -> hiệu lực x1,25.
+      var mult = 1;
+      if (caster !== target && caster.sect && target.sect &&
+          combat.elemGenerates(combat.elemOfSect(caster.sect, CB), combat.elemOfSect(target.sect, CB))) {
+        mult = CB.balance.combat.elemGenerateBuffMult || 1.25;
+      }
+      combat.applyBuff(target.combat, eff.type, (eff.pct || 0) * mult, eff.durMs || 15000, now);
+      break;
+    }
+    case 'buffAtkStack': {
+      combat.applyBuff(target.combat, 'buffAtkStack', eff.pct || 0, eff.durMs || 10000, now,
+        { maxStacks: eff.maxStacks || 5 });
+      break;
+    }
+    case 'nlGain': {
+      var gain = Math.round(((ctx && ctx.dmg) || 0) * (eff.pct || 0) / 100);
+      caster.combat.nl = Math.min(caster.combat.nlMax, (caster.combat.nl || 0) + gain);
+      break;
+    }
+    // 'dmg': không có hiệu ứng phụ (dame đã tính ở dealDamage).
+  }
+}
+// Gây 1 đòn dame (đòn cơ bản hoặc chiêu) qua đường chung: ledger + event + bị động + chết.
+function dealDamage(attacker, target, skill, now) {
+  if (!attacker || !target) return null;
+  if (target.state === 'dead' || target.combat.hp <= 0) return null;
+  if (attacker.state === 'dead' || attacker.combat.hp <= 0) return null;
+  if (target.kind === 'bot') return null; // không ai được đánh bot (bot không chết)
+  var attView = fighterView(attacker), defView = fighterView(target);
+  var instantSkill = skill;
+  if (skill && skill.effect && skill.effect.instantS != null) {
+    instantSkill = { effect: { s: skill.effect.instantS } }; // độc: đòn đầu chỉ 0,6x, phần còn lại là DoT
+  }
+  var res = combat.calcDamage(attView, defView, instantSkill, CB, Math.random, now);
+  var dmg = res.dmg;
+  if (!res.dodge && dmg > 0) {
+    var sh = target.combat.shield;
+    if (sh && sh.amount > 0 && sh.until > now) {
+      var absorbed = Math.min(sh.amount, dmg);
+      sh.amount -= absorbed; dmg -= absorbed;
+    }
+    if (dmg > 0) {
+      target.combat.hp -= dmg;
+      target.dmgLedger[attacker.id] = (target.dmgLedger[attacker.id] || 0) + dmg;
+      target.lastHitBy = attacker.id;
+    }
+  }
+  queueDamage(attacker.id, target.id, dmg, Math.max(0, Math.round(target.combat.hp)),
+    target.combat.maxHp, res.crit, res.dodge);
+  if (res.dodge) {
+    triggerPassive(target, 'onDodge', attacker, now, { dmg: 0 });
+  } else {
+    triggerPassive(target, 'onHitTaken', attacker, now, { dmg: dmg });
+    if (res.crit) triggerPassive(attacker, 'onCrit', target, now, { dmg: dmg });
+    triggerPassive(target, 'onLowHp', attacker, now, { dmg: dmg });
+  }
+  if (target.combat.hp <= 0) killEntity(target, attacker, now);
+  return res;
+}
+// Thi triển 1 chiêu chủ động (dame hoặc buff): validate NL/CD/tầm/cấp rồi tính dame + hiệu ứng.
+function castSkill(caster, skill, target, now) {
+  var bal = CB.balance.combat;
+  if (!caster || caster.state === 'dead' || caster.combat.hp <= 0) return { ok: false, msg: 'Đã chết.' };
+  if (combat.isStunned(caster.combat, now)) return { ok: false, msg: 'Đang bị choáng.' };
+  var lvl = caster.kind === 'player' ? (caster.profile ? caster.profile.lvl : 1) : (caster.lvl || 1);
+  if (lvl < (skill.unlockLvl || 1)) return { ok: false, msg: 'Chưa mở chiêu này (cấp ' + skill.unlockLvl + ').' };
+  var last = caster.combat.lastCast[skill.id] || 0;
+  if (now - last < (skill.cdMs || 8000)) return { ok: false, msg: 'Chiêu đang hồi.' };
+  if ((caster.combat.nl || 0) < (skill.costNL || 0)) return { ok: false, msg: 'Không đủ Nội lực.' };
+  var isBuff = skill.kind === 'buff';
+  var tgt = isBuff ? caster : target;
+  if (!isBuff) {
+    if (!tgt || tgt.state === 'dead') return { ok: false, msg: 'Mục tiêu không còn.' };
+    if (tgt.kind === 'player' || tgt.kind === 'bot') return { ok: false, msg: 'Chưa mở PK.' };
+    if (dist(caster.x, caster.y, tgt.x, tgt.y) > (skill.range || 150)) {
+      return { ok: false, msg: 'Ngoài tầm.' };
+    }
+  }
+  caster.combat.nl -= skill.costNL || 0;
+  caster.combat.lastCast[skill.id] = now;
+  sendEventToNearby(caster.x, caster.y, bal.castInterest, { type: 'event',
+    event: { type: 'cast', casterId: caster.id, skillId: skill.id, targetId: tgt.id,
+      t0: now, durMs: (skill.fx && skill.fx.durMs) || 600 } });
+  if (isBuff) { applySkillEffect(caster, tgt, skill, now, {}); return { ok: true }; }
+  var targets = [tgt];
+  if (skill.aoeRadius) {
+    var cands = entityGrid.query(tgt.x, tgt.y, skill.aoeRadius);
+    for (var i = 0; i < cands.length && targets.length < (skill.maxTargets || 5); i++) {
+      var c = cands[i];
+      if (c.id === tgt.id || c.kind !== 'mob' || c.state === 'dead') continue;
+      targets.push(c);
+    }
+  }
+  for (var j = 0; j < targets.length; j++) {
+    dealDamage(caster, targets[j], skill, now);
+    applySkillEffect(caster, targets[j], skill, now, {});
+  }
+  return { ok: true };
+}
+// Cửa attack của người chơi: đòn cơ bản (skillId vắng) hoặc chiêu của phái mình.
+function handleAttack(player, msg, now) {
+  var bal = CB.balance.combat;
+  if (!player || player.state === 'dead' || player.combat.hp <= 0) return;
+  if (combat.isStunned(player.combat, now)) return;
+  var skillId = msg.skillId || 'basic';
+  if (skillId === 'basic') {
+    var last = player.combat.lastCast.basic || 0;
+    if (now - last < (bal.basicAttackMs || 1000)) return;
+    var tgt = entities.get(msg.targetId);
+    if (!tgt || tgt.kind !== 'mob' || tgt.state === 'dead') return;
+    if (dist(player.x, player.y, tgt.x, tgt.y) > (bal.basicRange || 150)) return;
+    player.combat.lastCast.basic = now;
+    sendEventToNearby(player.x, player.y, bal.castInterest, { type: 'event',
+      event: { type: 'cast', casterId: player.id, skillId: 'basic', targetId: tgt.id,
+        t0: now, durMs: 300 } });
+    dealDamage(player, tgt, null, now);
+    return;
+  }
+  var skill = CB.skillById[skillId];
+  if (!skill) return;
+  if (skill.sect !== player.sect) return; // chỉ dùng chiêu của phái mình
+  var tgt2 = skill.kind === 'buff' ? player : entities.get(msg.targetId);
+  var r = castSkill(player, skill, tgt2, now);
+  if (!r.ok) sendEventToPlayer(player, { type: 'event', event: { type: 'notice', msg: r.msg } });
+}
+// Bot dùng chiêu dame của phái mình khi đủ NL + hết hồi chiêu + trong tầm.
+function botCastIfReady(b, m, now) {
+  if (!b.sect) return;
+  var skill = CB.skillById[b.sect + '_dmg'];
+  if (!skill) return;
+  var last = b.combat.lastCast[skill.id] || 0;
+  if (now - last < (skill.cdMs || 8000)) return;
+  if ((b.combat.nl || 0) < (skill.costNL || 20)) return;
+  if (dist(b.x, b.y, m.x, m.y) > (skill.range || 150)) return;
+  castSkill(b, skill, m, now);
+}
 // Bot gây sát thương lên 1 quái (dùng chung cho não mặc định + GM hunt).
 function botDamageMob(b, m, now) {
-  m.hp -= BOT_DPS * TICK_S;
-  b.hp -= MOB_DPS * TICK_S;
-  if (m.hp <= 0) killMob(m, now);
+  // Đợt B: bot đánh theo nhịp 1s qua đường dame chung (ledger + event + chiêu).
+  if (now - (b.combat.lastAtkAt || 0) >= 1000) {
+    b.combat.lastAtkAt = now;
+    botCastIfReady(b, m, now);
+    dealDamage(b, m, null, now);
+  }
+  // Quái trả đòn liên tục khi áp sát (giảm theo Thủ/kháng của bot).
+  var dps = combat.mobDpsTaken(m.lvl || 1, combat.elemOfRing(m.ring, CB), fighterView(b), CB, now);
+  b.combat.hp -= dps * TICK_S;
+  if (b.combat.hp <= 0) b.combat.hp = 1; // bot không chết — rút về thành hồi (luật cũ)
+}
+// Cộng exp + lên cấp (hồi đầy máu/NL, tính lại máu tối đa).
+function grantExp(player, amount, now) {
+  if (!player.profile) return;
+  var prof = player.profile;
+  prof.exp += amount;
+  var leveled = false;
+  while (prof.lvl < 999 && prof.exp >= combat.expNeed(prof.lvl)) {
+    prof.exp -= combat.expNeed(prof.lvl);
+    prof.lvl++;
+    leveled = true;
+  }
+  if (leveled) {
+    player.combat.baseMaxHp = combat.maxHpFor(prof.lvl, prof.gear, CB.items);
+    player.combat.maxHp = player.combat.baseMaxHp;
+    player.combat.hp = player.combat.maxHp;
+    player.combat.nlMax = combat.nlMaxFor(prof.lvl);
+    player.combat.nl = player.combat.nlMax;
+    prof.maxHp = player.combat.baseMaxHp; prof.hp = player.combat.hp;
+  }
+  prof.hp = Math.round(player.combat.hp);
+  persistence.markDirty(prof); player.profileDirty = true;
+}
+// Giết 1 thực thể: die event + loot/exp (quái/boss) hoặc hẹn hồi sinh (người chơi).
+function killEntity(target, killer, now) {
+  if (!target || target.state === 'dead') return;
+  if (target.kind === 'bot') { target.combat.hp = 1; return; } // bot không chết
+  if (target.kind === 'mob') {
+    killMob(target, now);
+    sendEventToNearby(target.x, target.y, INTEREST_R, { type: 'event',
+      event: { type: 'die', id: target.id, kind: target.boss ? 'boss' : 'mob',
+        killerId: killer ? killer.id : null } });
+    // Loot + exp về người gây dame cao nhất (chỉ người chơi mới nhận).
+    var topId = null, topDmg = 0;
+    Object.keys(target.dmgLedger).forEach(function (id) {
+      if (target.dmgLedger[id] > topDmg) { topDmg = target.dmgLedger[id]; topId = +id; }
+    });
+    var top = topId != null ? entities.get(topId) : null;
+    if (top && top.kind === 'player') {
+      var loot = target.boss
+        ? combat.rollBossLoot({ ring: target.ring, bossTier: target.boss, isTuHung: !!target.isTuHung }, CB)
+        : combat.rollMobLoot({ ring: target.ring }, CB);
+      var gold = combat.lootGoldForRing(target.ring);
+      loot.forEach(function (it) {
+        // Tứ Hung Lệnh vào túi người ra đòn kết liễu (nếu là người chơi).
+        var recv = it.id === 'tu-hung-lenh' && killer && killer.kind === 'player' ? killer : top;
+        combat.invGive(recv.profile.inventory, it.id, it.qty);
+        sendEventToPlayer(recv, { type: 'event',
+          event: { type: 'loot', playerId: recv.id, itemId: it.id, qty: it.qty } });
+        persistence.markDirty(recv.profile); recv.profileDirty = true;
+      });
+      if (gold > 0) { top.profile.gold += gold; }
+      grantExp(top, (target.lvl || 1) * (CB.balance.combat.expPerKillMult || 10), now);
+      triggerPassive(top, 'onKill', target, now, {});
+      sendProfile(top);
+    }
+    return;
+  }
+  // Người chơi chết: đứng yên 5s rồi hồi sinh ở cổng thành gần nhất.
+  target.state = 'dead'; target.deadAt = now; target.desVx = 0; target.desVy = 0;
+  target.combat.hp = 0;
+  sendEventToNearby(target.x, target.y, INTEREST_R, { type: 'event',
+    event: { type: 'die', id: target.id, kind: 'player', killerId: killer ? killer.id : null } });
+}
+// Hồi sinh người chơi ở cổng thành gần nhất (lệch vào trong thành 120 đơn vị).
+function respawnPlayer(p) {
+  var gx = TOWN.x, gy = TOWN.y;
+  if (WALL && WALL.gates && WALL.gates.length) {
+    var best = null, bestD = Infinity;
+    WALL.gates.forEach(function (g) {
+      var d = dist(p.x, p.y, g.x, g.y);
+      if (d < bestD) { bestD = d; best = g; }
+    });
+    if (best) {
+      var dx = TOWN.x - best.x, dy = TOWN.y - best.y;
+      var dl = Math.sqrt(dx * dx + dy * dy) || 1;
+      gx = best.x + dx / dl * 120; gy = best.y + dy / dl * 120;
+    }
+  }
+  p.x = gx; p.y = gy; p.vx = 0; p.vy = 0; p.desVx = 0; p.desVy = 0;
+  p.tx = null; p.ty = null; p.inputX = 0; p.inputY = 0;
+  p.state = 'idle'; p.seg++;
+  p.combat.hp = p.combat.maxHp; p.combat.nl = p.combat.nlMax;
+  p.combat.buffs = {}; p.combat.status = { slowUntil: 0, stunUntil: 0 };
+  p.combat.dots = []; p.combat.hots = []; p.combat.shield = { amount: 0, until: 0 };
+  p.ring = ringOf(gx, gy);
+}
+// Quái áp sát gây dame liên tục lên người chơi (không qua damage event —
+// dame nhỏ mỗi tick, chỉ hiện trên thanh máu qua snapshot).
+function mobContactDamage(p, now) {
+  if (!p || p.state === 'dead' || p.combat.hp <= 0) return;
+  if (WALL && collision.inTownRect(WALL, p.x, p.y)) return; // trong thành an toàn
+  var cands = entityGrid.query(p.x, p.y, 150);
+  for (var i = 0; i < cands.length; i++) {
+    var m = cands[i];
+    if (m.kind !== 'mob' || m.state === 'dead') continue;
+    var dps = combat.mobDpsTaken(m.lvl || 1, combat.elemOfRing(m.ring, CB), fighterView(p), CB, now);
+    p.combat.hp -= dps * TICK_S;
+    p.lastHitBy = m.id;
+    if (p.combat.hp <= 0) { killEntity(p, m, now); return; }
+  }
+}
+// Mỗi tick: NL hồi / DoT-HoT / buff hết hạn / máu tối đa hiệu lực / hồi sinh.
+function combatTick(e, now) {
+  var c = e.combat;
+  if (e.state === 'dead') {
+    if (e.kind === 'player' && now - (e.deadAt || 0) >= (CB.balance.combat.respawnPlayerMs || 5000)) {
+      respawnPlayer(e);
+    }
+    return;
+  }
+  // Đường nhanh: quái sống không hiệu ứng đang chạy thì không có việc
+  // (12.592 quái/tick — chỉ quái dính DoT/HoT/buff/khiên mới xử lý tiếp).
+  if (e.kind === 'mob' && !c.dots.length && !c.hots.length &&
+      !(c.shield && c.shield.amount > 0)) {
+    var anyBuff = false;
+    for (var bk0 in c.buffs) { anyBuff = true; break; }
+    if (!anyBuff) return;
+  }
+  if (e.kind === 'player' || e.kind === 'bot') {
+    c.nl = Math.min(c.nlMax, (c.nl || 0) + (CB.balance.combat.nlRegenPerS || 5) * TICK_S);
+  }
+  if (c.dots.length) {
+    for (var i = c.dots.length - 1; i >= 0; i--) {
+      var d = c.dots[i];
+      if (now >= d.until) { c.dots.splice(i, 1); continue; }
+      if (now >= d.nextTick) {
+        d.nextTick += 1000;
+        var dmg = Math.max(1, Math.round(d.dps));
+        c.hp -= dmg;
+        if (d.srcId != null) {
+          e.dmgLedger[d.srcId] = (e.dmgLedger[d.srcId] || 0) + dmg;
+          e.lastHitBy = d.srcId;
+        }
+        queueDamage(d.srcId, e.id, dmg, Math.max(0, Math.round(c.hp)), c.maxHp, false, false);
+        if (c.hp <= 0) {
+          var src = d.srcId != null ? entities.get(d.srcId) : null;
+          killEntity(e, src, now);
+          return;
+        }
+      }
+    }
+  }
+  if (c.hots.length) {
+    for (var j = c.hots.length - 1; j >= 0; j--) {
+      var h = c.hots[j];
+      if (now >= h.until) { c.hots.splice(j, 1); continue; }
+      if (now >= h.nextTick) { h.nextTick += 1000; c.hp = Math.min(c.maxHp, c.hp + h.hps); }
+    }
+  }
+  var hasBuff = false;
+  for (var bk in c.buffs) { hasBuff = true; break; }
+  if (hasBuff) {
+    Object.keys(c.buffs).forEach(function (t) { if (c.buffs[t].until <= now) delete c.buffs[t]; });
+  }
+  if (c.shield && c.shield.amount > 0 && c.shield.until <= now) c.shield.amount = 0;
+  if (e.kind === 'player' || e.kind === 'bot') {
+    var effMax = Math.round((c.baseMaxHp || c.maxHp) * (1 + combat.readBuffs(c, now).maxHpPct / 100));
+    if (effMax !== c.maxHp) { c.maxHp = effMax; if (c.hp > c.maxHp) c.hp = c.maxHp; }
+  }
+}
+// Đồng bộ profile từ combat (hp/maxHp/Công/Thủ/phái) + đánh dấu dirty.
+function syncProfileFromCombat(p) {
+  if (!p.profile) return;
+  var gs = combat.gearStats(p.profile.gear, CB.items);
+  p.profile.hp = Math.round(p.combat.hp);
+  p.profile.maxHp = p.combat.baseMaxHp;
+  p.profile.atk = Math.round(gs.atk);
+  p.profile.def = Math.round(gs.def);
+  p.profile.sect = p.sect;
+  persistence.markDirty(p.profile); p.profileDirty = true;
+}
+// Gửi hồ sơ đầy đủ cho 1 người chơi (lúc join + sau mọi thay đổi đồ/loot/cấp).
+function sendProfile(p) {
+  if (!p || !p.profile || !p._ws) return;
+  syncProfileFromCombat(p);
+  var out = JSON.parse(JSON.stringify(p.profile));
+  out.nl = Math.round(p.combat.nl || 0);
+  out.nlMax = p.combat.nlMax || 0;
+  sendEvent(p._ws, { type: 'profile', profile: out });
 }
 
 function botTick(b, now) {
   var br = b.brain;
   // GM: tắt bot -> đứng yên, state 'off'.
   if (!b.enabled) { b.desVx = 0; b.desVy = 0; b.state = 'off'; return; }
+  // Đợt B: bị choáng thì đứng yên, không đánh.
+  if (combat.isStunned(b.combat, now)) { b.desVx = 0; b.desVy = 0; return; }
   // GM: nhiệm vụ ghi đè (gmTask) thắng não mặc định.
   if (br.gmTask) {
     if (br.gmTask === 'hunt') {
-      var mob = nearestLiveMob(b.x, b.y, 20000, true); // GM hunt: lenh truc tiep, san moi noi
+      var mob = nearestLiveMob(b.x, b.y, BAL.bot.gmHuntRange, true); // GM hunt: lenh truc tiep, san moi noi
       if (!mob) { b.desVx = 0; b.desVy = 0; b.state = 'idle'; return; }
-      if (dist(b.x, b.y, mob.x, mob.y) <= 150) {
+      if (dist(b.x, b.y, mob.x, mob.y) <= BAL.bot.attackRange) {
         b.state = 'attack'; b.desVx = 0; b.desVy = 0;
         botDamageMob(b, mob, now);
       } else {
         b.state = 'chase';
-        moveToward(b, mob.x, mob.y, MAX_SPEED);
+        steerToward(b, mob.x, mob.y, MAX_SPEED);
       }
       return;
     }
     if (br.gmTask === 'town') {
-      if (dist(b.x, b.y, TOWN.x, TOWN.y) <= TOWN.r * 0.8) {
+      if (collision.inTownRect(WALL, b.x, b.y)) {
         b.desVx = 0; b.desVy = 0; b.state = 'idle';
       } else {
         b.state = 'town';
-        moveToward(b, TOWN.x, TOWN.y, MAX_SPEED);
+        steerToward(b, TOWN.x, TOWN.y, MAX_SPEED);
       }
       return;
     }
@@ -491,13 +1081,13 @@ function botTick(b, now) {
     if (br.gmTask === 'follow') {
       var tgt = br.gmTarget != null ? entities.get(br.gmTarget) : null;
       if (!tgt || tgt.kind !== 'player') { b.desVx = 0; b.desVy = 0; b.state = 'idle'; return; }
-      if (dist(b.x, b.y, tgt.x, tgt.y) <= 120) { b.desVx = 0; b.desVy = 0; b.state = 'follow'; }
-      else { b.state = 'follow'; moveToward(b, tgt.x, tgt.y, MAX_SPEED); }
+      if (dist(b.x, b.y, tgt.x, tgt.y) <= BAL.bot.followDist) { b.desVx = 0; b.desVy = 0; b.state = 'follow'; }
+      else { b.state = 'follow'; steerToward(b, tgt.x, tgt.y, MAX_SPEED); }
       return;
     }
   }
   // Rút khi máu thấp (ưu tiên cao nhất, trừ khi đang hồi).
-  if (b.hp < b.maxHp * RETREAT_HP && br.state !== 'heal' && br.state !== 'retreat') {
+  if (b.combat.hp < b.combat.maxHp * RETREAT_HP && br.state !== 'heal' && br.state !== 'retreat') {
     br.state = 'retreat'; br.targetMob = null;
   }
   switch (br.state) {
@@ -514,21 +1104,21 @@ function botTick(b, now) {
       // thang khong dung danh — neu khong bot cu gap quai la dung danh
       // (V1 day quai, cach 600 luc nao cung co muc tieu) nen mai ket o
       // V1 gan thanh, khong bao gio ve duoc bai cua minh.
-      var mob = (b.ring === b.homeRing) ? nearestLiveMob(b.x, b.y, 600) : null;
+      var mob = (b.ring === b.homeRing) ? nearestLiveMob(b.x, b.y, BAL.bot.patrolHuntRange) : null;
       if (mob) { br.targetMob = mob.id; br.state = 'chase'; break; }
-      if (moveToward(b, br.wpX, br.wpY, MAX_SPEED)) {
-        br.state = 'idle'; br.idleUntil = now + rand(2000, 5000);
+      if (steerToward(b, br.wpX, br.wpY, MAX_SPEED)) {
+        br.state = 'idle'; br.idleUntil = now + rand(BAL.bot.idlePatrolMs[0], BAL.bot.idlePatrolMs[1]);
       }
       break;
     }
     case 'chase': {
       b.state = 'chase';
       var m = entities.get(br.targetMob);
-      if (!m || m.state === 'dead' || m.boss || nearTown(m.x, m.y) || dist(b.x, b.y, m.x, m.y) > 800) {
+      if (!m || m.state === 'dead' || m.boss || nearTown(m.x, m.y) || dist(b.x, b.y, m.x, m.y) > BAL.bot.abandonDist) {
         br.targetMob = null; br.state = 'patrol'; break;
       }
-      if (dist(b.x, b.y, m.x, m.y) <= 150) { br.state = 'attack'; break; }
-      moveToward(b, m.x, m.y, MAX_SPEED);
+      if (dist(b.x, b.y, m.x, m.y) <= BAL.bot.attackRange) { br.state = 'attack'; break; }
+      steerToward(b, m.x, m.y, MAX_SPEED);
       break;
     }
     case 'attack': {
@@ -536,7 +1126,7 @@ function botTick(b, now) {
       var m2 = entities.get(br.targetMob);
       if (!m2 || m2.state === 'dead' || m2.boss || nearTown(m2.x, m2.y)) { br.targetMob = null; br.state = 'patrol'; break; }
       b.desVx = 0; b.desVy = 0;
-      if (dist(b.x, b.y, m2.x, m2.y) > 200) { br.state = 'chase'; break; }
+      if (dist(b.x, b.y, m2.x, m2.y) > BAL.bot.reChaseDist) { br.state = 'chase'; break; }
       // Gây sát thương + nhận sát thương lại từ quái.
       botDamageMob(b, m2, now);
       if (m2.state === 'dead') { br.targetMob = null; br.state = 'patrol'; }
@@ -544,15 +1134,15 @@ function botTick(b, now) {
     }
     case 'retreat':
       b.state = 'retreat';
-      if (dist(b.x, b.y, TOWN.x, TOWN.y) <= TOWN.r * 0.8) { br.state = 'heal'; break; }
-      moveToward(b, TOWN.x, TOWN.y, MAX_SPEED);
+      if (collision.inTownRect(WALL, b.x, b.y)) { br.state = 'heal'; break; }
+      steerToward(b, TOWN.x, TOWN.y, MAX_SPEED);
       break;
     case 'heal':
       b.state = 'heal';
       b.desVx = 0; b.desVy = 0;
-      b.hp = Math.min(b.maxHp, b.hp + HEAL_RATE * TICK_S);
-      if (b.hp >= b.maxHp * HEAL_HP) {
-        br.state = 'idle'; br.idleUntil = now + rand(500, 1500);
+      b.combat.hp = Math.min(b.combat.maxHp, b.combat.hp + HEAL_RATE * TICK_S);
+      if (b.combat.hp >= b.combat.maxHp * HEAL_HP) {
+        br.state = 'idle'; br.idleUntil = now + rand(BAL.bot.idleHealMs[0], BAL.bot.idleHealMs[1]);
       }
       break;
   }
@@ -564,23 +1154,31 @@ function mobTick(m, now) {
     if (now - m.deadAt >= MOB_RESPAWN_S * 1000) respawnMob(m);
     return;
   }
+  // Đợt B: bị choáng thì đứng yên.
+  if (combat.isStunned(m.combat, now)) { m.desVx = 0; m.desVy = 0; return; }
   // Đi lang thang chậm, đổi đích mỗi 4-8 s hoặc khi tới nơi.
-  if (m.wpX === null || now - m.wpAt > rand(4000, 8000) ||
+  if (m.wpX === null || now - m.wpAt > rand(BAL.bot.waypointMinS * 1000, BAL.bot.waypointMaxS * 1000) ||
       moveToward(m, m.wpX, m.wpY, MOB_SPEED)) {
     pickMobWaypoint(m);
   }
 }
 
 function playerTick(p, now) {
+  // Đợt B: bị choáng thì đứng yên, không đánh, không di chuyển.
+  if (combat.isStunned(p.combat, now)) {
+    p.desVx = 0; p.desVy = 0; p.state = 'idle'; return;
+  }
+  // Đợt B: bị chậm (slow) thì tốc độ x0,5.
+  var sp = MAX_SPEED * combat.speedMult(p.combat, now);
   // WASD (input) thắng click-to-move.
-  if (now - p.inputAt <= 500 && (p.inputX !== 0 || p.inputY !== 0)) {
+  if (now - p.inputAt <= BAL.net.inputExpiryMs && (p.inputX !== 0 || p.inputY !== 0)) {
     var len = Math.sqrt(p.inputX * p.inputX + p.inputY * p.inputY) || 1;
-    p.desVx = p.inputX / len * MAX_SPEED;
-    p.desVy = p.inputY / len * MAX_SPEED;
+    p.desVx = p.inputX / len * sp;
+    p.desVy = p.inputY / len * sp;
     p.tx = null; p.ty = null;
     p.state = 'move';
   } else if (p.tx !== null && p.ty !== null) {
-    if (moveToward(p, p.tx, p.ty, MAX_SPEED)) { p.tx = null; p.ty = null; p.state = 'idle'; }
+    if (steerToward(p, p.tx, p.ty, sp)) { p.tx = null; p.ty = null; p.state = 'idle'; }
     else p.state = 'move';
   } else {
     p.desVx = 0; p.desVy = 0;
@@ -591,15 +1189,26 @@ function playerTick(p, now) {
 function simStep() {
   var now = Date.now();
   tick++;
+  // Đợt A: rebuild spatial hash 1 lần/tick (snapshot vị trí đầu tick —
+  // thực thể chỉ dịch tối đa ~12 đơn vị/tick nên sai số không đáng kể).
+  entityGrid.clear();
+  entities.forEach(function (e) { entityGrid.insert(e); });
   entities.forEach(function (e) {
     if (e.kind === 'bot') botTick(e, now);
     else if (e.kind === 'mob') mobTick(e, now);
     else if (e.kind === 'player') playerTick(e, now);
     integrate(e);
+    // Đợt B: combatTick gộp vào vòng chính (bỏ 1 vòng quét 12.687 thực
+    // thể/tick — drill tải tick avg 55,6ms > 50ms/tick).
+    combatTick(e, now);
+    snapshot.updateDirty(e); // Đợt A: đánh dấu đổi sau integrate, trước mọi snapshot cùng tick
   });
+  // Đợt B: dame quái áp sát người chơi.
+  players.forEach(function (p) { mobContactDamage(p, now); });
+  if (tick % 4 === 0) flushDamageBatch(); // gộp damage 200ms
 }
 
-// ---- Snapshot delta + interest (toi uu 08/12/2026) ----
+// ---- Snapshot delta + interest (toi uu 08/12/2026) + dirty-flag (Đợt A) ----
 // Truoc: moi tick (20 Hz) gui FULL ~1054 thuc the (~186 KB/ban,
 // ~3,6 MB/s/client) lam nghe duong truyen, tele Xa phu tre 5-15 s.
 // Sau: moi client chi nhan thuc the trong tam nhin (interest, ban kinh
@@ -610,56 +1219,20 @@ function simStep() {
 // 2 field cong them (full, removed) — client cu bo qua field la; client
 // hien tai merge delta trong measure.js recordSnapshot(). Khong doi giao
 // thuc client, khong doi tick 20 Hz.
-var INTEREST_R = 2600;
+// Đợt A: them dirty-flag (server/snapshot.js) — sig JSON cache 1 lan/tick,
+// chi gui entity dirty / client chua tung nhan; wire format KHONG doi
+// (chung minh bang unit test tuong duong tools/dot-a-snapshot-test.js).
+var INTEREST_R = BAL.net.interestR;
 var INTEREST_R2 = INTEREST_R * INTEREST_R;
-var FULL_EVERY_TICKS = 20; // full refresh moi 1 s
+var FULL_EVERY_TICKS = BAL.net.fullEveryTicks; // full refresh moi 1 s
 var clientSnap = new Map(); // ws -> {ws, last: Map(id->chuoi JSON lan gui truoc), hasBaseline}
 var netStats = { bytesSent: 0, snapsSent: 0, fullSnaps: 0, deltaSnaps: 0, entSent: 0 };
-
-function snapEnt(e) {
-  var o = { id: e.id, name: e.name, kind: e.kind,
-    x: +e.x.toFixed(2), y: +e.y.toFixed(2),
-    vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2),
-    state: e.state, hp: Math.round(e.hp), maxHp: e.maxHp,
-    seg: e.seg, ring: e.ring };
-  if (e.kind === 'mob') { o.mobType = e.mobType; o.lvl = e.lvl; o.boss = e.boss; }
-  return o;
-}
-
-// Snapshot rieng cho 1 client: chi thuc the trong interest + chi thuc the
-// doi so voi lan gui truoc (so chuoi JSON). Tra null neu client chua join
-// (chua co tam interest).
-function snapshotForClient(st, nowMs, isFull) {
-  var pl = players.get(st.ws);
-  if (!pl) return null;
-  var px = pl.x, py = pl.y;
-  var list = [];
-  var seen = new Set();
-  entities.forEach(function (e) {
-    var dx = e.x - px, dy = e.y - py;
-    if (dx * dx + dy * dy > INTEREST_R2) return;
-    seen.add(e.id);
-    var ent = snapEnt(e);
-    var sig = JSON.stringify(ent);
-    if (isFull || st.last.get(e.id) !== sig) {
-      list.push(ent);
-      st.last.set(e.id, sig);
-    }
-  });
-  var removed = [];
-  st.last.forEach(function (_v, id) {
-    if (!seen.has(id)) { removed.push(id); st.last.delete(id); }
-  });
-  var snap = { type: 'snapshot', t: nowMs, tick: tick, full: isFull, entities: list };
-  if (removed.length) snap.removed = removed;
-  return snap;
-}
 
 // ---- Tóm tắt thực thể cho API GM ----
 function entitySummary(e) {
   var o = { id: e.id, name: e.name, kind: e.kind,
     x: Math.round(e.x), y: Math.round(e.y),
-    hp: Math.round(e.hp), maxHp: e.maxHp, state: e.state, ring: e.ring, seg: e.seg };
+    hp: Math.round(e.combat.hp), maxHp: e.combat.maxHp, state: e.state, ring: e.ring, seg: e.seg };
   if (e.kind === 'mob') { o.mobType = e.mobType; o.lvl = e.lvl; o.boss = e.boss; o.tier = e.tier; }
   if (e.kind === 'bot') { o.task = e.brain ? e.brain.gmTask : null; o.enabled = e.enabled; o.squad = e.squad; o.homeRing = e.homeRing || null; }
   return o;
@@ -691,7 +1264,8 @@ function gmOk(extra) {
 function gmErr(msg) { return { ok: false, error: msg }; }
 
 // ---- Xử lý 1 action GM (đã qua xác thực mã) ----
-function handleGmAction(body) {
+// Async từ Đợt A vì action save-all phải đợi flush persistence xong.
+async function handleGmAction(body) {
   var action = body.action;
   var id = body.id != null ? parseInt(body.id, 10) : null;
   switch (action) {
@@ -699,7 +1273,7 @@ function handleGmAction(body) {
       var rc = ringCounts();
       return gmOk({ tick: tick, uptimeMs: Date.now() - serverStartMs,
         entities: countEntities(), rings: rc,
-        events: { tongkim: events.tongkim, arena: events.arena }, clockMin: clockMin });
+        events: events, clockMin: clockMin });
     }
     case 'list-mobs': {
       var ringFilter = body.ring != null ? parseInt(body.ring, 10) : null;
@@ -709,7 +1283,7 @@ function handleGmAction(body) {
         if (ringFilter != null && e.ring !== ringFilter) return;
         mobs.push({ id: e.id, name: e.name, type: e.mobType, lvl: e.lvl, tier: e.tier,
           ring: e.ring, x: Math.round(e.x), y: Math.round(e.y),
-          hp: Math.round(e.hp), maxHp: e.maxHp, state: e.state, seg: e.seg });
+          hp: Math.round(e.combat.hp), maxHp: e.combat.maxHp, state: e.state, seg: e.seg });
       });
       return gmOk({ mobs: mobs });
     }
@@ -718,9 +1292,10 @@ function handleGmAction(body) {
       entities.forEach(function (e) {
         if (e.kind !== 'bot') return;
         bots.push({ id: e.id, name: e.name, x: Math.round(e.x), y: Math.round(e.y),
-          hp: Math.round(e.hp), maxHp: e.maxHp, state: e.state,
+          hp: Math.round(e.combat.hp), maxHp: e.combat.maxHp, state: e.state,
           task: e.brain ? e.brain.gmTask : null, enabled: e.enabled,
-          squad: e.squad, ring: e.ring, homeRing: e.homeRing || null, seg: e.seg });
+          squad: e.squad, ring: e.ring, homeRing: e.homeRing || null, seg: e.seg,
+          sect: e.sect || null, lvl: e.lvl || null }); // Đợt B
       });
       return gmOk({ bots: bots });
     }
@@ -729,7 +1304,9 @@ function handleGmAction(body) {
       entities.forEach(function (e) {
         if (e.kind !== 'player') return;
         pls.push({ id: e.id, name: e.name, x: Math.round(e.x), y: Math.round(e.y),
-          hp: Math.round(e.hp), maxHp: e.maxHp, ring: e.ring, seg: e.seg });
+          hp: Math.round(e.combat.hp), maxHp: e.combat.maxHp, ring: e.ring, seg: e.seg,
+          lvl: e.profile ? e.profile.lvl : null, sect: e.sect || null,
+          gold: e.profile ? e.profile.gold : null }); // Đợt B
       });
       return gmOk({ players: pls });
     }
@@ -780,6 +1357,7 @@ function handleGmAction(body) {
       if (!e2) return gmErr('not found');
       if (body.x == null || body.y == null || isNaN(+body.x) || isNaN(+body.y)) return gmErr('bad x/y');
       var nx = clamp(+body.x, 0, MAP_SIZE), ny = clamp(+body.y, 0, MAP_SIZE);
+      if (WALL) { var poT = collision.pushOut(WALL, nx, ny); nx = poT.x; ny = poT.y; } // đích trong tường -> đẩy ra
       e2.x = nx; e2.y = ny; e2.vx = 0; e2.vy = 0; e2.seg++;
       e2.ring = ringOf(nx, ny);
       e2.tx = null; e2.ty = null; e2.inputX = 0; e2.inputY = 0; e2.desVx = 0; e2.desVy = 0;
@@ -798,12 +1376,12 @@ function handleGmAction(body) {
       if (body.maxHp != null) {
         var mh = +body.maxHp;
         if (!(mh > 0)) return gmErr('bad maxHp');
-        e3.maxHp = mh;
-        if (e3.hp > mh) e3.hp = mh;
+        e3.combat.maxHp = mh;
+        if (e3.combat.hp > mh) e3.combat.hp = mh;
       }
-      if (body.hp != null) e3.hp = clamp(+body.hp, 0, e3.maxHp);
-      if (e3.hp <= 0 && e3.state !== 'dead') killMob(e3, Date.now());
-      gmLogPush('set-mob', 'id=' + e3.id + ' ' + e3.name + ' hp=' + Math.round(e3.hp) + '/' + e3.maxHp);
+      if (body.hp != null) e3.combat.hp = clamp(+body.hp, 0, e3.combat.maxHp);
+      if (e3.combat.hp <= 0 && e3.state !== 'dead') killMob(e3, Date.now());
+      gmLogPush('set-mob', 'id=' + e3.id + ' ' + e3.name + ' hp=' + Math.round(e3.combat.hp) + '/' + e3.combat.maxHp);
       return gmOk({ entity: entitySummary(e3) });
     }
     case 'bot-set': {
@@ -823,9 +1401,11 @@ function handleGmAction(body) {
       }
       if (body.targetId != null) e4.brain.gmTarget = parseInt(body.targetId, 10);
       if ('targetId' in body && body.targetId == null) e4.brain.gmTarget = null;
-      if (body.squad != null) e4.squad = clamp(parseInt(body.squad, 10) || 1, 1, 13);
+      if (body.squad != null) e4.squad = clamp(parseInt(body.squad, 10) || BAL.world.squadMin, BAL.world.squadMin, BAL.world.squadMax);
       if (body.x != null && body.y != null) {
-        e4.x = clamp(+body.x, 0, MAP_SIZE); e4.y = clamp(+body.y, 0, MAP_SIZE);
+        var bx4 = clamp(+body.x, 0, MAP_SIZE), by4 = clamp(+body.y, 0, MAP_SIZE);
+        if (WALL) { var po4 = collision.pushOut(WALL, bx4, by4); bx4 = po4.x; by4 = po4.y; }
+        e4.x = bx4; e4.y = by4;
         e4.vx = 0; e4.vy = 0; e4.seg++; e4.ring = ringOf(e4.x, e4.y);
         e4.brain.state = 'idle'; e4.brain.idleUntil = Date.now() + 1000;
         e4.brain.wpX = e4.x; e4.brain.wpY = e4.y; e4.brain.targetMob = null; e4.state = 'idle';
@@ -838,7 +1418,7 @@ function handleGmAction(body) {
       var e5 = id != null ? entities.get(id) : null;
       if (!e5) return gmErr('not found');
       if (e5.kind !== 'player') return gmErr('not a player');
-      e5.hp = e5.maxHp;
+      e5.combat.hp = e5.combat.maxHp;
       gmLogPush('player-heal', 'id=' + e5.id + ' ' + e5.name);
       return gmOk({ player: entitySummary(e5) });
     }
@@ -854,10 +1434,10 @@ function handleGmAction(body) {
       return gmOk({ kicked: e6.id });
     }
     case 'event': {
-      if (body.name !== 'tongkim' && body.name !== 'arena') return gmErr('bad event name');
+      if (!Object.prototype.hasOwnProperty.call(events, body.name)) return gmErr('bad event name');
       events[body.name] = !!body.open;
       gmLogPush('event', body.name + ' open=' + events[body.name]);
-      return gmOk({ events: { tongkim: events.tongkim, arena: events.arena } });
+      return gmOk({ events: events });
     }
     case 'clock': {
       if (body.min != null) {
@@ -875,6 +1455,70 @@ function handleGmAction(body) {
       if (n > 200) n = 200;
       return gmOk({ entries: gmLog.slice(-n) });
     }
+    // ---- Đợt A: persistence (4 action) ----
+    case 'persistence': {
+      return gmOk({ persistence: persistence.getStatus() });
+    }
+    case 'save-all': {
+      var sr = await persistence.saveAllDirty();
+      gmLogPush('save-all', 'saved=' + sr.saved + ' failed=' + sr.failed);
+      return gmOk({ saved: sr.saved, failed: sr.failed, lastSaveAt: sr.lastSaveAt });
+    }
+    case 'profile-set': {
+      var e7 = id != null ? entities.get(id) : null;
+      if (!e7) return gmErr('not found');
+      if (e7.kind !== 'player' || !e7.profile) return gmErr('not a player with profile');
+      var changed7 = false;
+      var fields7 = ['gold', 'exp', 'lvl'];
+      for (var fi = 0; fi < fields7.length; fi++) {
+        var f7 = fields7[fi];
+        if (body[f7] != null) {
+          var v7 = +body[f7];
+          if (!isFinite(v7) || v7 < 0 || Math.floor(v7) !== v7) return gmErr('bad ' + f7);
+          e7.profile[f7] = v7; changed7 = true;
+        }
+      }
+      if (changed7) { persistence.markDirty(e7.profile); e7.profileDirty = true; }
+      gmLogPush('profile-set', 'id=' + e7.id + ' gold=' + e7.profile.gold + ' exp=' + e7.profile.exp + ' lvl=' + e7.profile.lvl);
+      return gmOk({ profile: JSON.parse(JSON.stringify(e7.profile)) });
+    }
+    case 'profile': {
+      var e8 = id != null ? entities.get(id) : null;
+      if (!e8) return gmErr('not found');
+      if (e8.kind !== 'player' || !e8.profile) return gmErr('not a player with profile');
+      return gmOk({ profile: JSON.parse(JSON.stringify(e8.profile)) });
+    }
+    // ---- Đợt B: GM cho drill combat + trang bị ----
+    case 'gear-give': {
+      var e9 = id != null ? entities.get(id) : null;
+      if (!e9) return gmErr('not found');
+      if (e9.kind !== 'player' || !e9.profile) return gmErr('not a player with profile');
+      if (body.gold != null) {
+        var g9 = +body.gold;
+        if (!isFinite(g9) || g9 < 0 || Math.floor(g9) !== g9) return gmErr('bad gold');
+        e9.profile.gold += g9;
+      }
+      if (body.item) {
+        var q9 = body.qty != null ? +body.qty : 1;
+        if (!isFinite(q9) || q9 < 1 || Math.floor(q9) !== q9) return gmErr('bad qty');
+        combat.invGive(e9.profile.inventory, String(body.item), q9);
+      }
+      persistence.markDirty(e9.profile); e9.profileDirty = true;
+      sendProfile(e9);
+      gmLogPush('gear-give', 'id=' + e9.id + ' gold=' + body.gold + ' item=' + body.item + ' qty=' + body.qty);
+      return gmOk({ profile: JSON.parse(JSON.stringify(e9.profile)) });
+    }
+    case 'sect-set': {
+      var e10 = id != null ? entities.get(id) : null;
+      if (!e10) return gmErr('not found');
+      if (e10.kind !== 'player' || !e10.profile) return gmErr('not a player with profile');
+      if (!body.sect || !CB.sectById[body.sect]) return gmErr('bad sect');
+      e10.profile.sect = body.sect; e10.sect = body.sect;
+      persistence.markDirty(e10.profile); e10.profileDirty = true;
+      sendProfile(e10);
+      gmLogPush('sect-set', 'id=' + e10.id + ' sect=' + body.sect);
+      return gmOk({ profile: JSON.parse(JSON.stringify(e10.profile)) });
+    }
     default:
       return gmErr('unknown action');
   }
@@ -890,8 +1534,20 @@ const httpServer = http.createServer(function (req, res) {
   try {
     if (req.url === '/health') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
+      var pst = persistence.getStatus();
+      var tickAvg = 0, tickMax = 0, tickP95 = 0;
+      if (tickDurations.length) {
+        var tickSum = 0;
+        var sorted = tickDurations.slice().sort(function (a, b) { return a - b; });
+        tickDurations.forEach(function (d) { tickSum += d; if (d > tickMax) tickMax = d; });
+        tickAvg = +(tickSum / tickDurations.length).toFixed(2);
+        tickP95 = sorted[Math.floor(0.95 * (sorted.length - 1))]; // Đợt B (CV1 P0): p95 cho drill nền
+      }
       res.end(JSON.stringify({ ok: true, tick: tick, entities: entities.size,
         uptimeMs: Date.now() - serverStartMs, clientErrors: clientErrorCount,
+        persistence: pst.backend, lastSaveAt: pst.lastSaveAt,
+        tickMs: { avg: tickAvg, max: tickMax, p95: tickP95 },
+        eventsPerSec: eventsPerSec, // Đợt B: số event game gửi/giây (cổng ≤200/s)
         rings: ringCounts(), gm: true,
         net: { bytesSent: netStats.bytesSent, snapsSent: netStats.snapsSent,
           fullSnaps: netStats.fullSnaps, deltaSnaps: netStats.deltaSnaps,
@@ -930,21 +1586,36 @@ const httpServer = http.createServer(function (req, res) {
           res.end(JSON.stringify(gmErr('unauthorized')));
           return;
         }
-        var out;
-        try { out = handleGmAction(body); }
+        var outP;
+        try { outP = handleGmAction(body); } // async từ Đợt A
         catch (err) {
           console.error('[gm]', err);
           res.writeHead(500, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify(gmErr('server error')));
           return;
         }
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(out));
+        Promise.resolve(outP).then(function (out) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(out));
+        }).catch(function (err) {
+          console.error('[gm]', err);
+          if (!res.headersSent) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(gmErr('server error')));
+          }
+        });
       });
       return;
     }
     var urlPath = req.url.split('?')[0];
     if (urlPath === '/') urlPath = '/index.html';
+    // Asset giao diện ui2 nhúng base64 (binary không đẩy qua push-files được).
+    if (Object.prototype.hasOwnProperty.call(UI2_ASSETS, urlPath)) {
+      var ui2Type = urlPath.endsWith('.ttf') ? 'font/ttf' : 'image/png';
+      res.writeHead(200, { 'Content-Type': ui2Type, 'Cache-Control': 'public, max-age=86400' });
+      res.end(Buffer.from(UI2_ASSETS[urlPath], 'base64'));
+      return;
+    }
     var file = path.join(PUBLIC_DIR, decodeURIComponent(urlPath));
     if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); res.end('Forbidden'); return; }
     fs.readFile(file, function (err, data) {
@@ -962,21 +1633,49 @@ const httpServer = http.createServer(function (req, res) {
 const wss = new WebSocket.Server({ server: httpServer });
 wss.on('connection', function (ws) {
   var player = null;
-  ws.on('message', function (raw) {
+  ws.on('message', async function (raw) {
     var msg;
     try { msg = JSON.parse(raw.toString()); } catch (e) { return; }
     try {
       if (msg.type === 'join') {
-        var name = String((msg.name || 'Khach').slice(0, 20)) || 'Khach';
+        var name = String((msg.name || 'Khach').slice(0, BAL.world.nameMaxLen)) || 'Khach';
+        // Đợt A: join nhận thêm pid (optional) để nối profile cũ.
+        var pid = (typeof msg.pid === 'string' && msg.pid) ? msg.pid.slice(0, 64) : null;
+        var profile = null;
+        if (pid) {
+          try { profile = await persistence.loadProfile(pid); } catch (err) { console.error('[profile] load loi', err); }
+        }
+        if (!profile) profile = persistence.newProfile(pid || persistence.newPid(), name);
         // Spawn trong thành (gần tâm) cho người chơi mới.
-        var ang = rand(0, Math.PI * 2), r = rand(0, 600);
+        var ang = rand(0, Math.PI * 2), r = rand(0, BAL.town.spawnR);
         player = makeEntity('player', name, TOWN.x + Math.cos(ang) * r, TOWN.y + Math.sin(ang) * r);
-        player.maxHp = 100; player.hp = 100;
+        player.profile = profile;
+        player.profileDirty = false;
+        // Đợt B: phái từ client (bộ chọn lúc vào) hoặc hồ sơ cũ; máu tối đa
+        // tính lại từ cấp + đồ (SO-LIEU §3.1), Nội lực đầy lúc vào.
+        if (profile.sect === undefined) profile.sect = null;
+        if (msg.sect && CB.sectById[msg.sect]) profile.sect = msg.sect;
+        player.sect = profile.sect;
+        if (!profile.gear) profile.gear = JSON.parse(JSON.stringify(T1GEAR));
+        player.combat.baseMaxHp = combat.maxHpFor(profile.lvl || 1, profile.gear, CB.items);
+        player.combat.maxHp = player.combat.baseMaxHp;
+        player.combat.hp = (profile.hp > 0) ? Math.min(profile.hp, player.combat.maxHp) : player.combat.maxHp;
+        player.combat.nlMax = combat.nlMaxFor(profile.lvl || 1);
+        player.combat.nl = player.combat.nlMax;
+        if (profile.hp !== player.combat.hp || profile.maxHp !== player.combat.maxHp ||
+            profile.name !== name || profile.sect !== player.sect) {
+          profile.hp = player.combat.hp; profile.maxHp = player.combat.maxHp;
+          profile.name = name; profile.sect = player.sect;
+          persistence.markDirty(profile);
+        }
+        persistence.registerProfile(profile);
         entities.set(player.id, player);
         players.set(ws, player);
-        ws.send(JSON.stringify({ type: 'welcome', id: player.id, name: name,
+        player._ws = ws;
+        ws.send(JSON.stringify({ type: 'welcome', id: player.id, name: name, pid: profile.id,
           tickHz: 1000 / TICK_MS, serverTime: Date.now(),
           map: { size: MAP_SIZE, town: TOWN, rings: RINGS } }));
+        sendProfile(player); // Đợt B: hồ sơ đầy đủ ngay lúc join
       } else if (!player) {
         return; // chưa join thì bỏ qua mọi message khác
       } else if (msg.type === 'input') {
@@ -988,6 +1687,48 @@ wss.on('connection', function (ws) {
         var my = clamp(+msg.y || 0, 0, MAP_SIZE);
         player.tx = mx; player.ty = my;
         player.inputX = 0; player.inputY = 0;
+      } else if (msg.type === 'sect') {
+        // Đợt B: chọn phái (10 slug, validate server).
+        if (msg.sect && CB.sectById[msg.sect]) {
+          player.sect = msg.sect; player.profile.sect = msg.sect;
+          persistence.markDirty(player.profile); player.profileDirty = true;
+          sendProfile(player);
+        }
+      } else if (msg.type === 'attack') {
+        // Đợt B: đánh / thi triển chiêu (server validate + tính dame).
+        handleAttack(player, msg, Date.now());
+      } else if (msg.type === 'gear-upgrade') {
+        // Đợt B: nâng bậc theo bộ (Thợ Rèn).
+        var rU = combat.applyGearUpgrade(player.profile, msg.branch || null, CB);
+        if (rU.ok) {
+          player.combat.baseMaxHp = combat.maxHpFor(player.profile.lvl, player.profile.gear, CB.items);
+          player.combat.maxHp = player.combat.baseMaxHp;
+          if (player.combat.hp > player.combat.maxHp) player.combat.hp = player.combat.maxHp;
+        }
+        sendEventToPlayer(player, { type: 'event', event: { type: 'gear-result', ok: rU.ok, msg: rU.msg } });
+        sendProfile(player);
+      } else if (msg.type === 'gear-enhance') {
+        // Đợt B: cộng đồ từng món.
+        var rE = combat.applyGearEnhance(player.profile, msg.slot, CB);
+        if (rE.ok) {
+          player.combat.baseMaxHp = combat.maxHpFor(player.profile.lvl, player.profile.gear, CB.items);
+          player.combat.maxHp = player.combat.baseMaxHp;
+          if (player.combat.hp > player.combat.maxHp) player.combat.hp = player.combat.maxHp;
+        }
+        sendEventToPlayer(player, { type: 'event', event: { type: 'gear-result', ok: rE.ok, msg: rE.msg } });
+        sendProfile(player);
+      } else if (msg.type === 'gear-rebranch') {
+        // Đợt B: đổi nhánh (1 Đá Đúc Lại).
+        var rR = combat.applyGearRebranch(player.profile, msg.tier, msg.branch, CB);
+        if (rR.ok) {
+          player.combat.baseMaxHp = combat.maxHpFor(player.profile.lvl, player.profile.gear, CB.items);
+          player.combat.maxHp = player.combat.baseMaxHp;
+          if (player.combat.hp > player.combat.maxHp) player.combat.hp = player.combat.maxHp;
+        }
+        sendEventToPlayer(player, { type: 'event', event: { type: 'gear-result', ok: rR.ok, msg: rR.msg } });
+        sendProfile(player);
+      } else if (msg.type === 'gear-info') {
+        sendProfile(player);
       } else if (msg.type === 'teleport') {
         // Demo thành mới (?thanh=moi): Xa phu tele tới bãi quái theo bậc cấp.
         // Chỉ dùng trong demo (GĐ-0 chưa có cấp/kiểm quyền thật — client đã
@@ -998,6 +1739,17 @@ wss.on('connection', function (ws) {
         // bấm tele (xem BAO-CAO-THANH-MOI.md). Harness không tele nên không ảnh hưởng.
         var tx2 = clamp(+msg.x || 0, 0, MAP_SIZE);
         var ty2 = clamp(+msg.y || 0, 0, MAP_SIZE);
+        // Đợt B: chỉ đi xa nhất hơn 1 bậc (50 cấp) so với cấp hiện tại.
+        var destRing = ringOf(tx2, ty2);
+        if (player.profile && destRing > 0) {
+          var ringDef = ringById(destRing);
+          if (ringDef && ringDef.lvlMin > (player.profile.lvl || 1) + 50) {
+            sendEventToPlayer(player, { type: 'event', event: { type: 'notice',
+              msg: 'Cần cấp ' + (ringDef.lvlMin - 50) + ' mới đi được vòng này.' } });
+            return;
+          }
+        }
+        if (WALL) { var po2 = collision.pushOut(WALL, tx2, ty2); tx2 = po2.x; ty2 = po2.y; } // đích trong tường -> đẩy ra
         player.x = tx2; player.y = ty2; player.vx = 0; player.vy = 0;
         player.tx = null; player.ty = null; player.inputX = 0; player.inputY = 0;
         player.desVx = 0; player.desVy = 0; player.seg++;
@@ -1011,14 +1763,27 @@ wss.on('connection', function (ws) {
     }
   });
   ws.on('close', function () {
-    if (player) { entities.delete(player.id); players.delete(ws); player = null; }
+    if (player) {
+      if (player.profile) {
+        // Đợt A: save best-effort khi ngắt kết nối; save lỗi thì giữ trong
+        // registry để flush 5 phút thử lại, chỉ unregister khi save xong.
+        var prof = player.profile;
+        persistence.saveProfile(prof).then(function (ok) {
+          if (ok) persistence.unregisterProfile(prof.id);
+          else console.error('[profile] save on close that bai, giu trong registry de flush thu lai: ' + prof.id);
+        }).catch(function (err) { console.error('[profile] save on close loi', err && err.message); });
+      }
+      entities.delete(player.id); players.delete(ws); player = null;
+    }
     clientSnap.delete(ws);
   });
   ws.on('error', function (err) { console.error('[ws]', err.message); });
 });
 
 // ---- Tick + broadcast 20 Hz (snapshot delta + interest moi client) ----
+var tickDurations = []; // ms, 100 tick gần nhất (cho /health tickMs, Đợt A)
 var tickTimer = setInterval(function () {
+  var tickStart = Date.now();
   try {
     simStep();
     var nowMs = Date.now();
@@ -1028,7 +1793,7 @@ var tickTimer = setInterval(function () {
       var st = clientSnap.get(c);
       if (!st) { st = { ws: c, last: new Map(), hasBaseline: false }; clientSnap.set(c, st); }
       var full = isFull || !st.hasBaseline;
-      var snap = snapshotForClient(st, nowMs, full);
+      var snap = snapshot.buildSnapshot(st, entities, players, tick, nowMs, full, INTEREST_R2);
       if (!snap) return; // chua join
       st.hasBaseline = true;
       var str = JSON.stringify(snap);
@@ -1041,7 +1806,45 @@ var tickTimer = setInterval(function () {
   } catch (err) {
     console.error('[tick]', err);
   }
+  var tickDt = Date.now() - tickStart;
+  tickDurations.push(tickDt);
+  if (tickDurations.length > 100) tickDurations.shift();
 }, TICK_MS);
+
+// ---- Flush profile dirty mỗi 5 phút (Đợt A — CẤM save trong tick 20 Hz) ----
+setInterval(function () {
+  persistence.saveAllDirty().then(function (r) {
+    var swept = persistence.sweepStale(function (pid) {
+      var live = false;
+      entities.forEach(function (e) { if (e.kind === 'player' && e.profile && e.profile.id === pid) live = true; });
+      return live;
+    });
+    if (r.saved > 0 || r.failed > 0 || swept > 0) {
+      console.log('[profile] flush 5 phut: saved=' + r.saved + ' failed=' + r.failed + ' swept=' + swept);
+    }
+  }).catch(function (err) { console.error('[profile] flush loi', err); });
+}, 5 * 60 * 1000);
+
+// ---- Boot verify manifest (Đợt A, HOP-DONG §13): sai checksum -> log rõ + fallback, không crash ----
+function verifyManifest() {
+  try {
+    var man = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'data-manifest.json'), 'utf8'));
+    var bad = [], n = 0;
+    Object.keys(man.files || {}).forEach(function (rel) {
+      n++;
+      try {
+        var buf = fs.readFileSync(path.join(__dirname, rel));
+        var h = crypto.createHash('sha256').update(buf).digest('hex');
+        if (h !== man.files[rel].sha256) bad.push(rel + ' (hash lech)');
+      } catch (e) { bad.push(rel + ' (khong doc duoc: ' + e.message + ')'); }
+    });
+    if (bad.length) console.error('[gd0] manifest KHONG KHOP (' + bad.length + '/' + n + '): ' + bad.join('; ') + ' — dung file hien tai, khong crash.');
+    else console.log('[gd0] manifest OK (' + n + ' file).');
+  } catch (err) {
+    console.error('[gd0] KHONG doc duoc data-manifest.json (' + err.message + ') — bo qua verify.');
+  }
+}
+verifyManifest();
 
 httpServer.listen(PORT, function () {
   var c = countEntities();
@@ -1056,7 +1859,26 @@ httpServer.listen(PORT, function () {
     }).join(' '));
 });
 
-process.on('SIGINT', function () {
-  clearInterval(tickTimer);
-  httpServer.close(function () { process.exit(0); });
-});
+// Đợt A: SIGTERM (Render gửi khi deploy/restart) + SIGINT đều save profile
+// dirty trước khi thoát (best-effort, tối đa ~5 s), rồi mới đóng server.
+var shuttingDown = false;
+function gracefulShutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log('[gd0] ' + signal + ' — save profile (toi da ~5s) truoc khi thoat…');
+  var finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    clearInterval(tickTimer);
+    try { httpServer.close(function () { process.exit(0); }); } catch (e) { process.exit(0); }
+    setTimeout(function () { process.exit(0); }, 1000);
+  }
+  setTimeout(finish, 5000);
+  persistence.saveAllDirty().then(function (r) {
+    console.log('[profile] shutdown save: saved=' + r.saved + ' failed=' + r.failed);
+    finish();
+  }).catch(function (err) { console.error('[profile] shutdown save loi', err); finish(); });
+}
+process.on('SIGINT', function () { gracefulShutdown('SIGINT'); });
+process.on('SIGTERM', function () { gracefulShutdown('SIGTERM'); });

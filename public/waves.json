@@ -1,0 +1,114 @@
+{
+  "_meta": {
+    "version": 1,
+    "updated": "2026-12-08",
+    "note": "Đợt 0 — freeze schema. Mọi số cân bằng là mặc định, chỉnh theo drill."
+  },
+  "tides": {
+    "times": [
+      "09:00",
+      "13:00",
+      "17:00",
+      "21:00"
+    ],
+    "warnMin": 10,
+    "towerCloseNote": "Tháp đóng khi đợt bắt đầu (lượt đang leo tạm dừng, không tính là đã dùng). Con số 'tháp đóng 5 phút trước' trong bang-tinh là điểm mở, chốt lại ở Đợt D.",
+    "gateHpDefault": 72000,
+    "gateHpNote": "HP cong 72000 = 120 DPS/cong (30 quai song 1) x 600 giay — khong ai thu thi cong vo sau ~10 phut (2 song). Mac dinh — chinh theo drill S2."
+  },
+  "waves": [
+    {
+      "id": 1,
+      "rings": [
+        1,
+        2
+      ],
+      "lvlRange": "1-250",
+      "totalCount": 120,
+      "perGate": 30,
+      "boss": null,
+      "reward": {
+        "exp": 2000,
+        "gold": 2000,
+        "materials": "2 (V1/V2)"
+      },
+      "durationMin": 5
+    },
+    {
+      "id": 2,
+      "rings": [
+        3,
+        4
+      ],
+      "lvlRange": "251-500",
+      "totalCount": 100,
+      "perGate": 25,
+      "boss": null,
+      "reward": {
+        "exp": 4000,
+        "gold": 4000,
+        "materials": "3 (V3/V4)"
+      },
+      "durationMin": 5
+    },
+    {
+      "id": 3,
+      "rings": [
+        5,
+        6
+      ],
+      "lvlRange": "501-750",
+      "totalCount": 80,
+      "perGate": 20,
+      "boss": null,
+      "reward": {
+        "exp": 6000,
+        "gold": 6000,
+        "materials": "4 (V5/V6)"
+      },
+      "durationMin": 5
+    },
+    {
+      "id": 4,
+      "rings": [
+        7,
+        8
+      ],
+      "lvlRange": "751-999",
+      "totalCount": 60,
+      "perGate": 15,
+      "boss": null,
+      "reward": {
+        "exp": 8000,
+        "gold": 8000,
+        "materials": "5 (V7/V8)"
+      },
+      "durationMin": 5
+    },
+    {
+      "id": 5,
+      "rings": [],
+      "lvlRange": "theo boss",
+      "totalCount": 20,
+      "perGate": 5,
+      "boss": "1 boss cao trong Bat Vuong (luan phien) + 20 quai ho tong vong cua boss",
+      "reward": {
+        "exp": 10000,
+        "gold": 10000,
+        "materials": "theo bang boss cao (8 NL + 2 Da Cuong Hoa; Tu Hung +1 Tu Hung Lenh)"
+      },
+      "durationMin": 5
+    }
+  ],
+  "bossRotation": [
+    "Lang Vương Đồng Cỏ",
+    "Hổ Vương Sương Mù",
+    "Thạch Vương Đồi Đá",
+    "Hắc Thạch Ma Vương",
+    "Độc Vương Rừng Độc",
+    "Hỏa Ma Vương",
+    "Băng Vương",
+    "Hắc Ám Ma Đế"
+  ],
+  "rewardRule": "gay >=1% tong dame song; thuong chia theo ty le dame; khong danh = 0; thua dot (thu tran qua cong) = mat thuong dot do"
+}

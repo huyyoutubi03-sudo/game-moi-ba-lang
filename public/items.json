@@ -1,0 +1,285 @@
+{
+ "_meta": {
+  "version": 1,
+  "updated": "2026-12-08",
+  "note": "Đợt 0 — freeze schema. Mọi số cân bằng là mặc định, chỉnh theo drill."
+ },
+ "materials": [
+  {
+   "id": "da-soi-xam",
+   "name": "Da Sói Xám",
+   "ring": 1
+  },
+  {
+   "id": "nanh-ho-suong",
+   "name": "Nanh Hổ Sương",
+   "ring": 2
+  },
+  {
+   "id": "da-xam-tinh",
+   "name": "Đá Xám Tinh",
+   "ring": 3
+  },
+  {
+   "id": "ma-thach-den",
+   "name": "Ma Thạch Đen",
+   "ring": 4
+  },
+  {
+   "id": "noc-doc-rung",
+   "name": "Nọc Độc Rừng",
+   "ring": 5
+  },
+  {
+   "id": "hoa-tinh-dung-nham",
+   "name": "Hỏa Tinh Dung Nham",
+   "ring": 6
+  },
+  {
+   "id": "bang-tinh",
+   "name": "Băng Tinh",
+   "ring": 7
+  },
+  {
+   "id": "ma-hach-hac-am",
+   "name": "Ma Hạch Hắc Ám",
+   "ring": 8
+  }
+ ],
+ "special": [
+  {
+   "id": "da-cuong-hoa",
+   "name": "Đá Cường Hóa",
+   "use": "Cộng đồ +1→+10. Không bán ở shop."
+  },
+  {
+   "id": "da-duc-lai",
+   "name": "Đá Đúc Lại",
+   "use": "Đổi nhánh bậc hiện tại tại Thợ Rèn. Shop Ngự Cát 100.000/cái; boss trung/cao rớt hiếm 10%."
+  },
+  {
+   "id": "tu-hung-lenh",
+   "name": "Tứ Hung Lệnh",
+   "use": "Vật phẩm nhiệm vụ Chương 5. Vào túi người ra đòn kết liễu Tứ Hung. Không giao dịch, không rơi khi chết."
+  },
+  {
+   "id": "lenh-thi-luyen",
+   "name": "Lệnh Thí Luyện",
+   "use": "Tiền tháp. Đổi ở Quầy Tháp: 10 = 1 nguyên liệu ngẫu nhiên; 30 = 1 gói thuốc/tiêu hao; 100 = 1 Hòm Nguyên Liệu (tối đa 1/tuần)."
+  }
+ ],
+ "chests": [
+  {
+   "id": "hom-nguyen-lieu",
+   "name": "Hòm Nguyên Liệu",
+   "contains": "5 nguyên liệu vòng cao nhất đã qua + 2 Đá Cường Hóa"
+  },
+  {
+   "id": "hom-nguyen-lieu-hac-am",
+   "name": "Hòm Nguyên Liệu Hắc Ám",
+   "contains": "10 Ma Hạch Hắc Ám + 5 Đá Cường Hóa"
+  },
+  {
+   "id": "hom-nguyen-lieu-hiem",
+   "name": "Hòm Nguyên Liệu Hiếm",
+   "contains": "40 Băng Tinh + 40 Ma Hạch Hắc Ám + 10 Đá Cường Hóa (thưởng cuối Chương 5)"
+  }
+ ],
+ "consumables": [
+  {
+   "id": "thuoc-hoi-mau",
+   "name": "Thuốc Hồi Máu",
+   "effect": "Hồi máu khi dùng"
+  },
+  {
+   "id": "thuoc-hoi-suc",
+   "name": "Thuốc Hồi Sức",
+   "effect": "Hồi thể lực khi dùng"
+  }
+ ],
+ "tieuKipTan": {
+  "id": "tieu-kip-tan",
+  "name": "Tiêu Kíp Tán",
+  "price": 50000,
+  "effect": "-1 điểm PK"
+ },
+ "gearSet": {
+  "id": "bo-do-tho-san-tap-su",
+  "name": "Bộ Đồ Thợ Săn Tập Sự",
+  "slots": {
+   "weapon": {
+    "name": "Kiếm Cơ Bản",
+    "atk": 20,
+    "def": 0,
+    "hp": 0,
+    "note": "Tên hiển thị đổi theo phái khi chọn phái (xem sects.json); lúc đầu cầm Kiếm Cơ Bản."
+   },
+   "hat": {
+    "name": "Mũ",
+    "atk": 5,
+    "def": 8,
+    "hp": 50
+   },
+   "armor": {
+    "name": "Áo giáp",
+    "atk": 0,
+    "def": 15,
+    "hp": 100
+   },
+   "gloves": {
+    "name": "Găng tay",
+    "atk": 8,
+    "def": 5,
+    "hp": 30
+   },
+   "belt": {
+    "name": "Thắt lưng",
+    "atk": 5,
+    "def": 8,
+    "hp": 50
+   },
+   "pants": {
+    "name": "Quần",
+    "atk": 0,
+    "def": 12,
+    "hp": 80
+   },
+   "shoes": {
+    "name": "Giày",
+    "atk": 5,
+    "def": 5,
+    "hp": 30
+   },
+   "necklace": {
+    "name": "Dây chuyền",
+    "atk": 10,
+    "def": 0,
+    "hp": 20
+   }
+  },
+  "tierMult": {
+   "T2": 2.5,
+   "T3": 6,
+   "T4": 15
+  },
+  "branches": {
+   "hunter": {
+    "name": "Thợ Săn",
+    "atk": 1.3,
+    "critPct": 10,
+    "def": 0.9,
+    "hp": 0.9,
+    "forms": {
+     "T2": "Nanh Sói",
+     "T3": "Độc Hỏa",
+     "T4": "Hắc Long"
+    },
+    "setBonus": "+10% dame lên quái/boss",
+    "setBonusObj": {
+     "dmgVsMobPct": 10
+    }
+   },
+   "defense": {
+    "name": "Thủ Thành",
+    "atk": 0.9,
+    "def": 1.3,
+    "hp": 1.2,
+    "forms": {
+     "T2": "Đá Thành",
+     "T3": "Thiết Tường",
+     "T4": "Trấn Mạch"
+    },
+    "setBonus": "+10% giảm dame nhận + 5% máu tối đa",
+    "setBonusObj": {
+     "dmgTakenPct": -10,
+     "maxHpPct": 5
+    }
+   }
+  },
+  "enhance": {
+   "perPlusPct": 5,
+   "maxPlus": 10,
+   "rate": [
+    100,
+    95,
+    90,
+    85,
+    80,
+    75,
+    70,
+    65,
+    60,
+    50
+   ],
+   "stones": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5
+   ],
+   "goldT1": [
+    500,
+    1000,
+    2000,
+    5000,
+    10000,
+    20000,
+    30000,
+    50000,
+    80000,
+    120000
+   ],
+   "goldTierMult": {
+    "T1": 1,
+    "T2": 2,
+    "T3": 4,
+    "T4": 8
+   },
+   "note": "Thất bại giữ nguyên cấp +, nguyên liệu mất. Nâng bậc không mất cấp +."
+  },
+  "note": "Chỉ 1 bộ đồ trong game. KHÔNG có nhánh thứ 3 (Huy bác 06:54 08/12/2026).",
+  "upgrade": {
+   "note": "Nâng bậc theo bộ (cả 8 món cùng lên), 100% thành công khi đủ nguyên liệu + vàng, yêu cầu cấp. Không mất cấp +.",
+   "levels": {
+    "T2": 251,
+    "T3": 501,
+    "T4": 751
+   },
+   "costs": {
+    "T2": {
+     "gold": 10000,
+     "mats": {
+      "da-soi-xam": 15,
+      "nanh-ho-suong": 15,
+      "da-xam-tinh": 15,
+      "ma-thach-den": 15
+     }
+    },
+    "T3": {
+     "gold": 50000,
+     "mats": {
+      "da-xam-tinh": 25,
+      "ma-thach-den": 25,
+      "noc-doc-rung": 25,
+      "hoa-tinh-dung-nham": 25
+     }
+    },
+    "T4": {
+     "gold": 200000,
+     "mats": {
+      "noc-doc-rung": 40,
+      "hoa-tinh-dung-nham": 40,
+      "bang-tinh": 40,
+      "ma-hach-hac-am": 40
+     }
+    }
+   }
+  }
+ }
+}

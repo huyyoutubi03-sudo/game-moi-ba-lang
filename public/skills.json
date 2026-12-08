@@ -1,0 +1,934 @@
+{
+ "_meta": {
+  "basicAttack": {
+   "cdMs": 1000,
+   "costNL": 0,
+   "range": 150,
+   "s": 1
+  },
+  "elements": {
+   "Hoa": "Hỏa",
+   "Kim": "Kim",
+   "Moc": "Mộc",
+   "Tho": "Thổ",
+   "Thuy": "Thủy"
+  },
+  "fxCaps": {
+   "globalMax": 300,
+   "particlePool": 256,
+   "perFxMax": 12
+  },
+  "hitstopMs": {
+   "heavy": 100,
+   "light": 33,
+   "medium": 66
+  },
+  "note": "30 chiêu dữ liệu (10 phái x dame + buff + bị động) — Đợt B (08/12/2026). Freeze schema, không freeze số. Khung FX chiêu dame các phái chưa có art thì client fallback về khung lõi hệ (fx_core_<he>_burst). Chiêu dame S=2,0 (AoE S=1,2, tối đa 5 mục tiêu), buff 15s/CD 20s, mở khóa dame cấp 1 / buff cấp 10 / bị động cấp 20 (H-3 đề xuất, chỉnh theo drill).",
+  "ringElements": {
+   "1": "Moc",
+   "2": "Moc",
+   "3": "Tho",
+   "4": "Tho",
+   "5": "Moc",
+   "6": "Hoa",
+   "7": "Thuy",
+   "8": "Tho"
+  },
+  "ringElementsNote": "Gán hệ cho quái theo địa hình vòng — gán tạm ở Đợt B để drill ma trận khắc, chờ Huy chốt (V8 gán Thổ tạm). Boss cùng vòng lấy hệ của vòng.",
+  "unlock": {
+   "buff": 10,
+   "dmg": 1,
+   "pass": 20
+  },
+  "version": 1
+ },
+ "skills": [
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Chưởng ấn vàng kim bay thẳng, nổ tung khi chạm mục tiêu.",
+   "effect": {
+    "s": 2,
+    "type": "dmg"
+   },
+   "element": "Kim",
+   "fx": {
+    "durMs": 700,
+    "frames": [
+     "fx_thieulam_dmg_proj_0",
+     "fx_thieulam_dmg_proj_1",
+     "fx_thieulam_dmg_proj_2",
+     "fx_thieulam_dmg_proj_3",
+     "fx_thieulam_dmg_burst_0",
+     "fx_thieulam_dmg_burst_1",
+     "fx_thieulam_dmg_burst_2",
+     "fx_thieulam_dmg_burst_3",
+     "fx_thieulam_dmg_burst_4"
+    ],
+    "radius": 90
+   },
+   "id": "thieulam_dmg",
+   "kind": "dmg",
+   "name": "Kim Cang Chưởng",
+   "range": 150,
+   "sect": "thieulam",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Chuông vàng chữ phạn vạn xoay dưới chân, tăng 30% Thủ trong 15 giây.",
+   "effect": {
+    "durMs": 15000,
+    "pct": 30,
+    "type": "buffDef"
+   },
+   "element": "Kim",
+   "fx": {
+    "durMs": 1200,
+    "frames": [
+     "fx_thieulam_buff_0",
+     "fx_thieulam_buff_1",
+     "fx_thieulam_buff_2",
+     "fx_thieulam_buff_3",
+     "fx_thieulam_buff_4",
+     "fx_thieulam_buff_5"
+    ],
+    "radius": 110
+   },
+   "id": "thieulam_buff",
+   "kind": "buff",
+   "name": "Kim Chung Tráo",
+   "range": 0,
+   "sect": "thieulam",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Khi bị đánh, 20% tỉ lệ tăng 30% Thủ trong 3 giây (hồi nội bộ 10 giây).",
+   "effect": {
+    "chance": 0.2,
+    "effect": {
+     "durMs": 3000,
+     "pct": 30,
+     "type": "buffDef"
+    },
+    "icdMs": 10000,
+    "trigger": "onHitTaken",
+    "type": "passive"
+   },
+   "element": "Kim",
+   "fx": {
+    "durMs": 450,
+    "frames": [
+     "fx_thieulam_pass_0",
+     "fx_thieulam_pass_1",
+     "fx_thieulam_pass_2"
+    ],
+    "radius": 80
+   },
+   "id": "thieulam_pass",
+   "kind": "pass",
+   "name": "La Hán Hộ Thể",
+   "sect": "thieulam",
+   "unlockLvl": 20
+  },
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Thương đâm xuyên kèm cờ chiến vàng, xuyên thấu một đường thẳng.",
+   "effect": {
+    "s": 2,
+    "type": "dmg"
+   },
+   "element": "Kim",
+   "fx": {
+    "durMs": 700,
+    "radius": 90,
+    "frames": [
+     "fx_thienvuong_dmg_proj_0",
+     "fx_thienvuong_dmg_proj_1",
+     "fx_thienvuong_dmg_proj_2",
+     "fx_thienvuong_dmg_proj_3",
+     "fx_thienvuong_dmg_burst_0",
+     "fx_thienvuong_dmg_burst_1",
+     "fx_thienvuong_dmg_burst_2",
+     "fx_thienvuong_dmg_burst_3",
+     "fx_thienvuong_dmg_burst_4"
+    ]
+   },
+   "id": "thienvuong_dmg",
+   "kind": "dmg",
+   "name": "Thiên Vương Phá Quân",
+   "range": 200,
+   "sect": "thienvuong",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Cờ chiến tung bay, tăng 15% Công trong 15 giây (bản thân; party sau).",
+   "effect": {
+    "durMs": 15000,
+    "pct": 15,
+    "type": "buffAtk"
+   },
+   "element": "Kim",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_thienvuong_buff_0",
+     "fx_thienvuong_buff_1",
+     "fx_thienvuong_buff_2",
+     "fx_thienvuong_buff_3",
+     "fx_thienvuong_buff_4",
+     "fx_thienvuong_buff_5"
+    ]
+   },
+   "id": "thienvuong_buff",
+   "kind": "buff",
+   "name": "Chiến Kỳ Thiên Vương",
+   "range": 0,
+   "sect": "thienvuong",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Hạ quái tăng 5% Công, cộng dồn tối đa 5 tầng, kéo dài 10 giây.",
+   "effect": {
+    "durMs": 10000,
+    "effect": {
+     "durMs": 10000,
+     "maxStacks": 5,
+     "pct": 5,
+     "type": "buffAtkStack"
+    },
+    "trigger": "onKill",
+    "type": "passive"
+   },
+   "element": "Kim",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_thienvuong_pass_0",
+     "fx_thienvuong_pass_1",
+     "fx_thienvuong_pass_2"
+    ]
+   },
+   "id": "thienvuong_pass",
+   "kind": "pass",
+   "name": "Thiết Giáp Chiến Ý",
+   "sect": "thienvuong",
+   "unlockLvl": 20
+  },
+  {
+   "aoeRadius": 200,
+   "cdMs": 12000,
+   "costNL": 20,
+   "desc": "Hoa vũ độc châm rải khắp một vùng, tối đa 5 mục tiêu.",
+   "effect": {
+    "s": 1.2,
+    "type": "dmg"
+   },
+   "element": "Moc",
+   "fx": {
+    "durMs": 700,
+    "radius": 200,
+    "frames": [
+     "fx_duongmon_dmg_proj_0",
+     "fx_duongmon_dmg_proj_1",
+     "fx_duongmon_dmg_proj_2",
+     "fx_duongmon_dmg_proj_3",
+     "fx_duongmon_dmg_burst_0",
+     "fx_duongmon_dmg_burst_1",
+     "fx_duongmon_dmg_burst_2",
+     "fx_duongmon_dmg_burst_3",
+     "fx_duongmon_dmg_burst_4"
+    ]
+   },
+   "id": "duongmon_dmg",
+   "kind": "dmg",
+   "maxTargets": 5,
+   "name": "Mạn Thiên Hoa Vũ",
+   "range": 400,
+   "sect": "duongmon",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Dây leo xanh quấn quanh thân, tăng 15% Né trong 15 giây.",
+   "effect": {
+    "durMs": 15000,
+    "pct": 15,
+    "type": "buffDodge"
+   },
+   "element": "Moc",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_duongmon_buff_0",
+     "fx_duongmon_buff_1",
+     "fx_duongmon_buff_2",
+     "fx_duongmon_buff_3",
+     "fx_duongmon_buff_4",
+     "fx_duongmon_buff_5"
+    ]
+   },
+   "id": "duongmon_buff",
+   "kind": "buff",
+   "name": "Thanh Đằng Hộ Thể",
+   "range": 0,
+   "sect": "duongmon",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Né được đòn thì phản độc châm: kẻ đánh trúng độc trong 6 giây.",
+   "effect": {
+    "effect": {
+     "durMs": 6000,
+     "s": 0.8,
+     "type": "dot"
+    },
+    "trigger": "onDodge",
+    "type": "passive"
+   },
+   "element": "Moc",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_duongmon_pass_0",
+     "fx_duongmon_pass_1",
+     "fx_duongmon_pass_2"
+    ]
+   },
+   "id": "duongmon_pass",
+   "kind": "pass",
+   "name": "Độc Châm Phản Kích",
+   "sect": "duongmon",
+   "unlockLvl": 20
+  },
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Độc long xanh lục cắn mục tiêu, độc lan trong 6 giây.",
+   "effect": {
+    "durMs": 6000,
+    "instantS": 0.6,
+    "s": 1.8,
+    "type": "dot"
+   },
+   "element": "Moc",
+   "fx": {
+    "durMs": 700,
+    "radius": 90,
+    "frames": [
+     "fx_ngudoc_dmg_proj_0",
+     "fx_ngudoc_dmg_proj_1",
+     "fx_ngudoc_dmg_proj_2",
+     "fx_ngudoc_dmg_proj_3",
+     "fx_ngudoc_dmg_burst_0",
+     "fx_ngudoc_dmg_burst_1",
+     "fx_ngudoc_dmg_burst_2",
+     "fx_ngudoc_dmg_burst_3",
+     "fx_ngudoc_dmg_burst_4"
+    ]
+   },
+   "id": "ngudoc_dmg",
+   "kind": "dmg",
+   "name": "Độc Long Xuất Động",
+   "range": 300,
+   "sect": "ngudoc",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Sương độc bao phủ, tăng 20% Kháng mọi hệ trong 15 giây.",
+   "effect": {
+    "durMs": 15000,
+    "pct": 20,
+    "type": "buffResist"
+   },
+   "element": "Moc",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_ngudoc_buff_0",
+     "fx_ngudoc_buff_1",
+     "fx_ngudoc_buff_2",
+     "fx_ngudoc_buff_3",
+     "fx_ngudoc_buff_4",
+     "fx_ngudoc_buff_5"
+    ]
+   },
+   "id": "ngudoc_buff",
+   "kind": "buff",
+   "name": "Độc Vụ Hộ Thân",
+   "range": 0,
+   "sect": "ngudoc",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Kẻ đánh mình trúng độc trong 3 giây (hồi nội bộ 3 giây).",
+   "effect": {
+    "effect": {
+     "durMs": 3000,
+     "s": 0.4,
+     "type": "dot"
+    },
+    "icdMs": 3000,
+    "trigger": "onHitTaken",
+    "type": "passive"
+   },
+   "element": "Moc",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_ngudoc_pass_0",
+     "fx_ngudoc_pass_1",
+     "fx_ngudoc_pass_2"
+    ]
+   },
+   "id": "ngudoc_pass",
+   "kind": "pass",
+   "name": "Xà Độc Phản Phệ",
+   "sect": "ngudoc",
+   "unlockLvl": 20
+  },
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Sen hồng-trắng nở giữa làn nước, tịnh hóa kẻ địch.",
+   "effect": {
+    "s": 2,
+    "type": "dmg"
+   },
+   "element": "Thuy",
+   "fx": {
+    "durMs": 700,
+    "radius": 90,
+    "frames": [
+     "fx_ngami_dmg_proj_0",
+     "fx_ngami_dmg_proj_1",
+     "fx_ngami_dmg_proj_2",
+     "fx_ngami_dmg_proj_3",
+     "fx_ngami_dmg_burst_0",
+     "fx_ngami_dmg_burst_1",
+     "fx_ngami_dmg_burst_2",
+     "fx_ngami_dmg_burst_3",
+     "fx_ngami_dmg_burst_4"
+    ]
+   },
+   "id": "ngami_dmg",
+   "kind": "dmg",
+   "name": "Quan Âm Phổ Độ",
+   "range": 400,
+   "sect": "ngami",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Cam lộ hồi 30% Sinh lực ngay và thêm 10% trong 5 giây.",
+   "effect": {
+    "durMs": 5000,
+    "hotPct": 10,
+    "pct": 30,
+    "type": "heal"
+   },
+   "element": "Thuy",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_ngami_buff_0",
+     "fx_ngami_buff_1",
+     "fx_ngami_buff_2",
+     "fx_ngami_buff_3",
+     "fx_ngami_buff_4",
+     "fx_ngami_buff_5"
+    ]
+   },
+   "id": "ngami_buff",
+   "kind": "buff",
+   "name": "Từ Hàng Cam Lộ",
+   "range": 0,
+   "sect": "ngami",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Sinh lực dưới 30% thì sen nở, hồi ngay 25% Sinh lực tối đa (hồi nội bộ 60 giây).",
+   "effect": {
+    "effect": {
+     "pct": 25,
+     "type": "heal"
+    },
+    "icdMs": 60000,
+    "threshold": 0.3,
+    "trigger": "onLowHp",
+    "type": "passive"
+   },
+   "element": "Thuy",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_ngami_pass_0",
+     "fx_ngami_pass_1",
+     "fx_ngami_pass_2"
+    ]
+   },
+   "id": "ngami_pass",
+   "kind": "pass",
+   "name": "Liên Hoa Hộ Tâm",
+   "sect": "ngami",
+   "unlockLvl": 20
+  },
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Băng tinh xanh kết quanh mục tiêu, làm chậm 50% trong 3 giây.",
+   "effect": {
+    "durMs": 3000,
+    "s": 1.8,
+    "slowMult": 0.5,
+    "type": "dmgSlow"
+   },
+   "element": "Thuy",
+   "fx": {
+    "durMs": 700,
+    "radius": 90,
+    "frames": [
+     "fx_thuyyen_dmg_proj_0",
+     "fx_thuyyen_dmg_proj_1",
+     "fx_thuyyen_dmg_proj_2",
+     "fx_thuyyen_dmg_proj_3",
+     "fx_thuyyen_dmg_burst_0",
+     "fx_thuyyen_dmg_burst_1",
+     "fx_thuyyen_dmg_burst_2",
+     "fx_thuyyen_dmg_burst_3",
+     "fx_thuyyen_dmg_burst_4"
+    ]
+   },
+   "id": "thuyyen_dmg",
+   "kind": "dmg",
+   "name": "Băng Tinh Kết",
+   "range": 400,
+   "sect": "thuyyen",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Kết giới ánh trăng, khiên hấp thụ bằng 20% Sinh lực tối đa trong 10 giây.",
+   "effect": {
+    "durMs": 10000,
+    "pct": 20,
+    "type": "shield"
+   },
+   "element": "Thuy",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_thuyyen_buff_0",
+     "fx_thuyyen_buff_1",
+     "fx_thuyyen_buff_2",
+     "fx_thuyyen_buff_3",
+     "fx_thuyyen_buff_4",
+     "fx_thuyyen_buff_5"
+    ]
+   },
+   "id": "thuyyen_buff",
+   "kind": "buff",
+   "name": "Nguyệt Hoa Kết Giới",
+   "range": 0,
+   "sect": "thuyyen",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Khi bị đánh, 25% tỉ lệ làm chậm kẻ đánh 40% trong 2 giây (hồi nội bộ 8 giây).",
+   "effect": {
+    "chance": 0.25,
+    "effect": {
+     "durMs": 2000,
+     "mult": 0.6,
+     "type": "slow"
+    },
+    "icdMs": 8000,
+    "trigger": "onHitTaken",
+    "type": "passive"
+   },
+   "element": "Thuy",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_thuyyen_pass_0",
+     "fx_thuyyen_pass_1",
+     "fx_thuyyen_pass_2"
+    ]
+   },
+   "id": "thuyyen_pass",
+   "kind": "pass",
+   "name": "Hàn Sương Phản Xạ",
+   "sect": "thuyyen",
+   "unlockLvl": 20
+  },
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Hỏa long đỏ cam lao thẳng, thiêu đốt mục tiêu.",
+   "effect": {
+    "s": 2,
+    "type": "dmg"
+   },
+   "element": "Hoa",
+   "fx": {
+    "durMs": 700,
+    "radius": 90,
+    "frames": [
+     "fx_caibang_dmg_proj_0",
+     "fx_caibang_dmg_proj_1",
+     "fx_caibang_dmg_proj_2",
+     "fx_caibang_dmg_proj_3",
+     "fx_caibang_dmg_burst_0",
+     "fx_caibang_dmg_burst_1",
+     "fx_caibang_dmg_burst_2",
+     "fx_caibang_dmg_burst_3",
+     "fx_caibang_dmg_burst_4"
+    ]
+   },
+   "id": "caibang_dmg",
+   "kind": "dmg",
+   "name": "Hỏa Long Quyền",
+   "range": 300,
+   "sect": "caibang",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Tửu ý dâng trào, tăng 15% Bạo kích trong 15 giây.",
+   "effect": {
+    "durMs": 15000,
+    "pct": 15,
+    "type": "buffCrit"
+   },
+   "element": "Hoa",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_caibang_buff_0",
+     "fx_caibang_buff_1",
+     "fx_caibang_buff_2",
+     "fx_caibang_buff_3",
+     "fx_caibang_buff_4",
+     "fx_caibang_buff_5"
+    ]
+   },
+   "id": "caibang_buff",
+   "kind": "buff",
+   "name": "Tửu Ý Cuồng Ca",
+   "range": 0,
+   "sect": "caibang",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Hạ quái hồi 5% Sinh lực tối đa.",
+   "effect": {
+    "effect": {
+     "pct": 5,
+     "type": "heal"
+    },
+    "trigger": "onKill",
+    "type": "passive"
+   },
+   "element": "Hoa",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_caibang_pass_0",
+     "fx_caibang_pass_1",
+     "fx_caibang_pass_2"
+    ]
+   },
+   "id": "caibang_pass",
+   "kind": "pass",
+   "name": "Huyết Dũng Cái Bang",
+   "sect": "caibang",
+   "unlockLvl": 20
+  },
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Cột lửa đứng bốc lên từ dưới đất, đao khí thiêu đốt.",
+   "effect": {
+    "s": 2.2,
+    "type": "dmg"
+   },
+   "element": "Hoa",
+   "fx": {
+    "durMs": 700,
+    "radius": 90,
+    "frames": [
+     "fx_thiennhan_dmg_proj_0",
+     "fx_thiennhan_dmg_proj_1",
+     "fx_thiennhan_dmg_proj_2",
+     "fx_thiennhan_dmg_proj_3",
+     "fx_thiennhan_dmg_burst_0",
+     "fx_thiennhan_dmg_burst_1",
+     "fx_thiennhan_dmg_burst_2",
+     "fx_thiennhan_dmg_burst_3",
+     "fx_thiennhan_dmg_burst_4"
+    ]
+   },
+   "id": "thiennhan_dmg",
+   "kind": "dmg",
+   "name": "Hỏa Diệm Đao",
+   "range": 150,
+   "sect": "thiennhan",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Huyết nhẫn cuồng bạo, tăng 20% Dame trong 10 giây.",
+   "effect": {
+    "durMs": 10000,
+    "pct": 20,
+    "type": "buffDmg"
+   },
+   "element": "Hoa",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_thiennhan_buff_0",
+     "fx_thiennhan_buff_1",
+     "fx_thiennhan_buff_2",
+     "fx_thiennhan_buff_3",
+     "fx_thiennhan_buff_4",
+     "fx_thiennhan_buff_5"
+    ]
+   },
+   "id": "thiennhan_buff",
+   "kind": "buff",
+   "name": "Huyết Nhẫn Cuồng Bạo",
+   "range": 0,
+   "sect": "thiennhan",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Khi bạo kích, mục tiêu bị bỏng trong 4 giây.",
+   "effect": {
+    "effect": {
+     "durMs": 4000,
+     "s": 0.6,
+     "type": "dot"
+    },
+    "trigger": "onCrit",
+    "type": "passive"
+   },
+   "element": "Hoa",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_thiennhan_pass_0",
+     "fx_thiennhan_pass_1",
+     "fx_thiennhan_pass_2"
+    ]
+   },
+   "id": "thiennhan_pass",
+   "kind": "pass",
+   "name": "Liệt Diễm Phản Kích",
+   "sect": "thiennhan",
+   "unlockLvl": 20
+  },
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Vòng thái cực vàng kim xoay tròn, kiếm khí bay xa.",
+   "effect": {
+    "s": 2,
+    "type": "dmg"
+   },
+   "element": "Tho",
+   "fx": {
+    "durMs": 700,
+    "radius": 90,
+    "frames": [
+     "fx_vodang_dmg_proj_0",
+     "fx_vodang_dmg_proj_1",
+     "fx_vodang_dmg_proj_2",
+     "fx_vodang_dmg_proj_3",
+     "fx_vodang_dmg_burst_0",
+     "fx_vodang_dmg_burst_1",
+     "fx_vodang_dmg_burst_2",
+     "fx_vodang_dmg_burst_3",
+     "fx_vodang_dmg_burst_4"
+    ]
+   },
+   "id": "vodang_dmg",
+   "kind": "dmg",
+   "name": "Thái Cực Kiếm Khí",
+   "range": 300,
+   "sect": "vodang",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Thái cực hộ thể, tăng 40% Thủ trong 15 giây.",
+   "effect": {
+    "durMs": 15000,
+    "pct": 40,
+    "type": "buffDef"
+   },
+   "element": "Tho",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_vodang_buff_0",
+     "fx_vodang_buff_1",
+     "fx_vodang_buff_2",
+     "fx_vodang_buff_3",
+     "fx_vodang_buff_4",
+     "fx_vodang_buff_5"
+    ]
+   },
+   "id": "vodang_buff",
+   "kind": "buff",
+   "name": "Thái Cực Hộ Thể",
+   "range": 0,
+   "sect": "vodang",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Khi nhận dame, 20% tỉ lệ chuyển 50% dame đó thành Nội lực (hồi nội bộ 5 giây).",
+   "effect": {
+    "chance": 0.2,
+    "effect": {
+     "pct": 50,
+     "type": "nlGain"
+    },
+    "icdMs": 5000,
+    "trigger": "onHitTaken",
+    "type": "passive"
+   },
+   "element": "Tho",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_vodang_pass_0",
+     "fx_vodang_pass_1",
+     "fx_vodang_pass_2"
+    ]
+   },
+   "id": "vodang_pass",
+   "kind": "pass",
+   "name": "Âm Dương Chuyển Hóa",
+   "sect": "vodang",
+   "unlockLvl": 20
+  },
+  {
+   "cdMs": 8000,
+   "costNL": 20,
+   "desc": "Sét dọc trời giáng xuống, choáng mục tiêu 1 giây.",
+   "effect": {
+    "durMs": 1000,
+    "s": 2,
+    "type": "dmgStun"
+   },
+   "element": "Tho",
+   "fx": {
+    "durMs": 700,
+    "radius": 90,
+    "frames": [
+     "fx_conlon_dmg_proj_0",
+     "fx_conlon_dmg_proj_1",
+     "fx_conlon_dmg_proj_2",
+     "fx_conlon_dmg_proj_3",
+     "fx_conlon_dmg_burst_0",
+     "fx_conlon_dmg_burst_1",
+     "fx_conlon_dmg_burst_2",
+     "fx_conlon_dmg_burst_3",
+     "fx_conlon_dmg_burst_4"
+    ]
+   },
+   "id": "conlon_dmg",
+   "kind": "dmg",
+   "name": "Thiên Lôi Phá",
+   "range": 300,
+   "sect": "conlon",
+   "unlockLvl": 1
+  },
+  {
+   "cdMs": 20000,
+   "costNL": 15,
+   "desc": "Núi Côn Lôn che chở, tăng 20% Sinh lực tối đa trong 15 giây.",
+   "effect": {
+    "durMs": 15000,
+    "pct": 20,
+    "type": "buffMaxHp"
+   },
+   "element": "Tho",
+   "fx": {
+    "durMs": 1200,
+    "radius": 110,
+    "frames": [
+     "fx_conlon_buff_0",
+     "fx_conlon_buff_1",
+     "fx_conlon_buff_2",
+     "fx_conlon_buff_3",
+     "fx_conlon_buff_4",
+     "fx_conlon_buff_5"
+    ]
+   },
+   "id": "conlon_buff",
+   "kind": "buff",
+   "name": "Côn Lôn Sơn Nhạc",
+   "range": 0,
+   "sect": "conlon",
+   "unlockLvl": 10
+  },
+  {
+   "desc": "Khi bị đánh, 15% tỉ lệ choáng kẻ đánh 1 giây (hồi nội bộ 12 giây).",
+   "effect": {
+    "chance": 0.15,
+    "effect": {
+     "durMs": 1000,
+     "type": "stun"
+    },
+    "icdMs": 12000,
+    "trigger": "onHitTaken",
+    "type": "passive"
+   },
+   "element": "Tho",
+   "fx": {
+    "durMs": 450,
+    "radius": 80,
+    "frames": [
+     "fx_conlon_pass_0",
+     "fx_conlon_pass_1",
+     "fx_conlon_pass_2"
+    ]
+   },
+   "id": "conlon_pass",
+   "kind": "pass",
+   "name": "Lôi Đình Hộ Giáp",
+   "sect": "conlon",
+   "unlockLvl": 20
+  }
+ ]
+}

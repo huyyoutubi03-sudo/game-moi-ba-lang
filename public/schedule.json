@@ -1,0 +1,38 @@
+{
+  "_meta": {
+    "version": 1,
+    "updated": "2026-12-08",
+    "note": "Đợt 0 — freeze schema. Mọi số cân bằng là mặc định, chỉnh theo drill."
+  },
+  "events": [
+    {
+      "name": "thutrieu",
+      "mode": "fixed",
+      "times": [
+        "09:00",
+        "13:00",
+        "17:00",
+        "21:00"
+      ],
+      "durationMin": 25,
+      "desc": "Thú triều — 5 sóng/đợt, báo trước 10 phút bằng Kèn Triều."
+    },
+    {
+      "name": "vuotai",
+      "mode": "always",
+      "times": [],
+      "durationMin": null,
+      "desc": "Ải Thí Luyện — mở 24/7, đóng khi thú triều."
+    },
+    {
+      "name": "arena",
+      "mode": "fixed",
+      "times": [
+        "Sat 20:00"
+      ],
+      "durationMin": 120,
+      "desc": "Lôi đài party 3v3 thứ Bảy 20:00."
+    }
+  ],
+  "note": "NGUỒN DUY NHẤT cho mọi lịch giờ cố định. GM event nhận tên event từ đây. Event cũ đã bỏ hẳn 02:19 ngày 08/12/2026."
+}

@@ -41,33 +41,268 @@
   #btnDo { position: fixed; bottom: 8px; right: 8px; z-index: 5; padding: 4px 10px;
     border: 1px solid #30363d; background: rgba(33,38,45,.85); color: #e6edf3;
     border-radius: 6px; cursor: pointer; font-size: 12px; }
-  /* Khung đối thoại thành mới (?thanh=moi): bấm nhà khu / Xa phu / lầu / Ngự Cát */
+  /* Khung đối thoại thành mới (?thanh=moi): bấm nhà khu / nhà phái / Xa phu / lầu */
+  /* Khung đối thoại F1 (UI-DESIGN-SYSTEM §5): nền ngói, viền vàng + ngói trong,
+     tiêu đề nền gỗ + hoa đào + gạch vàng dưới. */
   #dlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: 420px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px);
-    overflow-y: auto; background: rgba(13,17,23,.96); border: 1px solid #d8b36a;
-    border-radius: 10px; padding: 14px 16px; z-index: 10; font-size: 14px; line-height: 1.6; }
-  #dlgTitle { font-size: 16px; font-weight: bold; color: #f0b429; margin-bottom: 6px; }
+    overflow-y: auto; background: linear-gradient(180deg, #3c474e, #273543);
+    border: 1px solid #c9a227; box-shadow: 0 0 0 2px #273543, 0 4px 16px rgba(0,0,0,.5);
+    border-radius: 8px; padding: 16px; z-index: 10; font-size: 14px; line-height: 1.6;
+    font-family: "Noto Serif", Georgia, serif; color: #f2e6c4; }
+  #dlgTitle { font-size: 16px; font-weight: bold; color: #e3c15a;
+    background: #423831 url("ui2/blossom-16.png") no-repeat 12px center;
+    margin: -16px -16px 12px; padding: 8px 12px 8px 36px;
+    border-bottom: 2px solid #c9a227; }
   #dlgBody p { margin: 6px 0; }
-  #dlgBody button { margin: 2px; padding: 6px 10px; border: 1px solid #30363d;
-    background: #21262d; color: #e6edf3; border-radius: 6px; cursor: pointer; font-size: 13px; }
-  #dlgBody button:hover:not(:disabled) { background: #30363d; }
+  #dlgBody b { color: #e3c15a; }
+  #dlgBody button { margin: 2px; padding: 0 12px; height: 28px;
+    border: 1px solid rgba(201,162,39,.55); background: #3c474e; color: #f2e6c4;
+    border-radius: 6px; cursor: pointer; font-size: 13px;
+    font-family: "Noto Serif", Georgia, serif; }
+  #dlgBody button:hover:not(:disabled) { background: #4a565e; border-color: #e8c84a; }
   #dlgBody button:disabled { opacity: .45; cursor: not-allowed; }
-  #dlgClose { margin-top: 10px; padding: 6px 14px; border: 1px solid #30363d;
-    background: #21262d; color: #e6edf3; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  #dlgClose { margin-top: 12px; padding: 0 16px; height: 32px; border: 1px solid #c9a227;
+    background: linear-gradient(180deg, #423831, #273543); color: #e3c15a; border-radius: 6px;
+    cursor: pointer; font-size: 14px; font-weight: bold;
+    font-family: "Noto Serif", Georgia, serif; }
   /* Bộ chọn phái lúc vào game (?art=moi2, Giai đoạn 2): 10 nút phái,
      mặc định Thiếu Lâm, chỉ phía client. */
   #sectPick { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: 520px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px);
-    overflow-y: auto; background: rgba(13,17,23,.96); border: 1px solid #d8b36a;
-    border-radius: 10px; padding: 14px 16px; z-index: 20; font-size: 14px; line-height: 1.6; }
-  #sectTitle { font-size: 16px; font-weight: bold; color: #f0b429; margin-bottom: 6px; }
-  #sectBtns button { margin: 3px; padding: 8px 12px; border: 1px solid #30363d;
-    background: #21262d; color: #e6edf3; border-radius: 6px; cursor: pointer; font-size: 13px; }
-  #sectBtns button:hover { background: #30363d; }
-  #sectBtns button.sel { border-color: #f0b429; background: #3a2f18; color: #ffd479; }
-  #sectGo { margin-top: 10px; padding: 8px 18px; border: 1px solid #f0b429;
-    background: #3a2f18; color: #ffd479; border-radius: 6px; cursor: pointer;
-    font-size: 14px; font-weight: bold; }
+    overflow-y: auto; background: linear-gradient(180deg, #3c474e, #273543);
+    border: 1px solid #c9a227; box-shadow: 0 0 0 2px #273543, 0 4px 16px rgba(0,0,0,.5);
+    border-radius: 8px; padding: 16px; z-index: 20; font-size: 14px; line-height: 1.6;
+    font-family: "Noto Serif", Georgia, serif; color: #f2e6c4; }
+  #sectTitle { font-size: 16px; font-weight: bold; color: #e3c15a;
+    background: #423831 url("ui2/blossom-16.png") no-repeat 12px center;
+    margin: -16px -16px 12px; padding: 8px 12px 8px 36px;
+    border-bottom: 2px solid #c9a227; }
+  #sectBtns button { margin: 2px; padding: 0 12px; height: 32px;
+    border: 1px solid rgba(201,162,39,.55); background: #3c474e; color: #f2e6c4;
+    border-radius: 6px; cursor: pointer; font-size: 13px;
+    font-family: "Noto Serif", Georgia, serif; }
+  #sectBtns button:hover { background: #4a565e; border-color: #e8c84a; }
+  #sectBtns button.sel { border-color: #e3c15a; background: #423831; color: #f6e0a0; }
+  #sectGo { margin-top: 12px; padding: 0 18px; height: 32px; border: 1px solid #c9a227;
+    background: linear-gradient(180deg, #423831, #273543); color: #e3c15a; border-radius: 6px;
+    cursor: pointer; font-size: 14px; font-weight: bold;
+    font-family: "Noto Serif", Georgia, serif; }
+
+  /* ---- HUD kiểu Ba Lăng (?art=moi2) — UI-DESIGN-SYSTEM v1.0 ----
+     Ý tưởng bố cục từ Võ Lâm 1 (dải trên/dưới, minimap, chat, nút chức năng)
+     nhưng THIẾT KẾ LẠI HOÀN TOÀN theo phong cách Ba Lăng: lưới 4px, thang
+     khoảng cách 4/8/12/16, bảng màu khóa art bible, 1 kiểu khung cho 1 loại,
+     font Noto Serif (OFL), icon/motif vẽ mới (public/ui2/). KHÔNG dùng asset
+     VL1 — asset cũ chỉ còn trong tu-lieu-tham-chieu/ui-vl1/ để tham chiếu. */
+  @font-face { font-family: "Noto Serif"; src: url("ui2/font/noto-serif-regular.ttf"); }
+  @font-face { font-family: "Noto Serif"; font-weight: bold; src: url("ui2/font/noto-serif-bold.ttf"); }
+  #vlHud { position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    font-family: "Noto Serif", Georgia, serif; }
+  #vlHud * { box-sizing: border-box; }
+  /* Dải trên F2-thanh: 1024×24, nền đá-ngói + viền vàng dưới 2px. */
+  #vlTop { position: absolute; top: 0; left: 50%; width: 1024px; height: 24px;
+    transform: translateX(-50%); transform-origin: top center;
+    background: linear-gradient(180deg, #2b3138, #1f2429);
+    border-bottom: 2px solid #c9a227;
+    box-shadow: 0 1px 0 rgba(0,0,0,.6), 0 4px 14px rgba(0,0,0,.45);
+    border-radius: 0 0 8px 8px; }
+  #vlTop > div { position: absolute; }
+  #vlAva { left: 6px; top: -11px; width: 46px; height: 46px; pointer-events: auto;
+    border: 2px solid #c9a227; outline: 2px solid #273543; border-radius: 4px;
+    background: #232120 center no-repeat;
+    box-shadow: 0 2px 6px rgba(0,0,0,.6); cursor: pointer;
+    color: #e3c15a; font-size: 20px; line-height: 42px; text-align: center;
+    text-shadow: 1px 1px 0 #000; }
+  #vlLogo { left: 64px; top: 5px; padding-left: 20px; font-size: 13px; line-height: 13px;
+    font-weight: bold; color: #e3c15a; text-shadow: 1px 1px 0 #000; white-space: nowrap;
+    background: url("ui2/blossom-16.png") no-repeat left center; }
+  #vlSect { left: 144px; top: 5px; width: 96px; font-size: 12px; line-height: 13px;
+    color: #b3afac; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; }
+  #vlLv { left: 244px; top: 4px; width: 64px; height: 15px; font-size: 12px; line-height: 15px;
+    color: #fff; text-align: center; text-shadow: 1px 1px 0 #000; }
+  #vlRank { left: 836px; top: 4px; width: 56px; height: 15px; font-size: 12px; line-height: 15px;
+    color: #fff; text-align: center; text-shadow: 1px 1px 0 #000; cursor: pointer; }
+  /* Thanh F2: rãnh khắc đá, viền vàng mờ, fill gradient màu chức năng. */
+  .vlBar { top: 4px; width: 120px; height: 14px; overflow: hidden;
+    border: 1px solid rgba(201,162,39,.6); border-radius: 6px;
+    background: #1c2126; box-shadow: inset 0 2px 4px rgba(0,0,0,.7); }
+  .vlBar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+    border-radius: 5px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 3px rgba(0,0,0,.3);
+    background-image: linear-gradient(180deg, rgba(255,255,255,.15),
+      rgba(255,255,255,0) 45%, rgba(0,0,0,.18)); }
+  .vlBar span { position: absolute; inset: 0; text-align: center; font-size: 11px;
+    line-height: 14px; color: #fff; font-variant-numeric: tabular-nums;
+    text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; white-space: nowrap; }
+  #vlBarStamina { left: 316px; } #vlBarStamina i { background-color: rgb(111,174,98); }
+  #vlBarHp { left: 444px; } #vlBarHp i { background-color: rgb(194,90,72); }
+  #vlBarMp { left: 572px; } #vlBarMp i { background-color: rgb(90,127,176); }
+  #vlBarExp { left: 700px; } #vlBarExp i { background-color: rgb(216,178,58); }
+  /* Minimap F4: viền ngói 2px + góc vàng, biển #305c7e. */
+  #vlMm { position: absolute; top: 0; right: 0; width: 130px; height: 146px;
+    transform-origin: top right; pointer-events: none; }
+  #vlMm > * { position: absolute; pointer-events: auto; }
+  #vlMmCv { left: 1px; top: 1px; width: 128px; height: 128px;
+    border: 2px solid #273543; outline: 1px solid #c9a227; cursor: crosshair; }
+  #vlMmName { left: 2px; top: 1px; width: 112px; height: 14px; font-size: 12px; line-height: 14px;
+    text-align: right; color: #e3c15a; text-shadow: 1px 1px 0 #000; cursor: pointer;
+    white-space: nowrap; overflow: hidden; }
+  #vlMmPos { left: -27px; top: 129px; width: 110px; height: 14px; font-size: 12px; line-height: 14px;
+    text-align: center; color: #b3afac;
+    text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; cursor: pointer; }
+  .vlMmBtn { top: 129px; width: 14px; height: 14px; cursor: pointer;
+    background-size: 42px 14px; background-position: 0 0; }
+  .vlMmBtn:hover { background-position: -28px 0; }
+  .vlMmBtn:active { background-position: -14px 0; }
+  /* Khung chat F4: nền ngói tối mờ, chữ giấy, tin hệ thống màu đào.
+     Đáy cách đáy màn hình 93px — nằm TRÊN dải dưới, không đè lên dải
+     (kiểm CDP 1280px: bottom:0 làm thẻ kênh/tin hệ thống chui dưới dải dưới). */
+  #vlChat { position: absolute; bottom: 93px; left: 0; width: 380px; height: 190px;
+    transform-origin: bottom left; pointer-events: none; }
+  #vlChatList, #vlChatSys { position: absolute; left: 15px; width: 280px;
+    display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none;
+    font-size: 13px; line-height: 15px; color: #f2e6c4;
+    text-shadow: 1px 1px 0 #000; word-break: break-word;
+    background: linear-gradient(90deg, rgba(20,26,32,.78), rgba(20,26,32,.55) 75%, rgba(20,26,32,.12)); }
+  #vlChatList::-webkit-scrollbar, #vlChatSys::-webkit-scrollbar { display: none; }
+  #vlChatList > :first-child, #vlChatSys > :first-child { margin-top: auto; }
+  #vlChatList { top: 0; height: 104px; pointer-events: auto; }
+  #vlChatSys { top: 136px; height: 42px; pointer-events: auto; color: #f6c6d1; }
+  #vlChatTabs { position: absolute; left: 15px; top: 104px; width: 350px; height: 28px;
+    display: flex; flex-wrap: wrap; pointer-events: auto; }
+  .vlTab { width: 70px; height: 14px; font-size: 11px; line-height: 14px; text-align: center;
+    color: #a6a3a0; cursor: pointer; white-space: nowrap; }
+  .vlTab.sel { color: #e3c15a; }
+  .vlTab:hover { color: #fff; }
+  /* Dải dưới: mặt bàn đá — gradient đá-ngói + vân gạch ngang mờ 8px + viền trên vàng 2px.
+     Hàng A y8–44 (chat gõ · chiêu · nút trên · chữ hiệu · ô Ngự Cát), Hàng B y48–84
+     (9 ô đồ · nút dưới). Khe trong nhóm 4px, giữa nhóm 8/12px (UI-DESIGN-SYSTEM §6). */
+  #vlBot { position: absolute; bottom: 0; left: 50%; width: 1024px; height: 93px;
+    transform: translateX(-50%); transform-origin: bottom center;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,.025) 0 1px, rgba(0,0,0,0) 1px 8px),
+      linear-gradient(180deg, #2b3138, #1f2429);
+    border-top: 2px solid #c9a227; pointer-events: none; }
+  .vlBotRow { position: absolute; left: 0; top: 0; width: 1024px; height: 93px; pointer-events: none; }
+  .vlBotRow > * { position: absolute; pointer-events: auto; }
+  #vlWordmark { position: absolute; left: 856px; top: 8px; width: 76px; height: 32px; line-height: 32px;
+    padding-left: 20px; font-size: 13px; font-weight: bold; color: #e3c15a;
+    text-shadow: 1px 1px 0 #000; white-space: nowrap; pointer-events: none;
+    background: url("ui2/blossom-16.png") no-repeat left center; }
+  /* Huy hiệu ngũ hành (x 584–648, hàng A): chữ hệ phái, F3 — lấp khe giữa
+     ô chiêu và nút chức năng, gắn với hệ thống chiêu ngũ hành. */
+  #vlElem { position: absolute; left: 584px; top: 8px; width: 64px; height: 32px;
+    line-height: 30px; text-align: center; font-size: 14px; font-weight: bold;
+    color: #e3c15a; text-shadow: 1px 1px 0 #000; cursor: pointer;
+    background: linear-gradient(180deg, #545c5f, #273543);
+    border: 1px solid rgba(201,162,39,.55); border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 3px rgba(0,0,0,.3); }
+  #vlInBack { left: 128px; top: 8px; width: 360px; height: 32px;
+    background: #232120; border: 1px solid rgba(201,162,39,.55); border-radius: 6px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.7); pointer-events: none; }
+  #vlChatInput { left: 156px; top: 12px; width: 284px; height: 24px; border: 0; outline: 0;
+    background: transparent; color: #f2e6c4;
+    font-family: "Noto Serif", Georgia, serif; font-size: 13px; }
+  #vlChBtn { left: 128px; top: 8px; width: 24px; height: 32px; cursor: pointer;
+    color: #e3c15a; font-size: 12px; line-height: 32px; text-align: center;
+    text-shadow: 1px 1px 0 #000; }
+  #vlSendBtn { left: 468px; top: 12px; width: 20px; height: 20px; cursor: pointer;
+    background: url("ui2/btn/sendbtn.png") no-repeat; background-size: 60px 20px; }
+  #vlSendBtn:hover { background-position: -40px 0; }
+  #vlSendBtn:active { background-position: -20px 0; }
+  #vlFaceBtn { left: 444px; top: 12px; width: 20px; height: 20px; cursor: pointer;
+    background: url("ui2/btn/face.png") no-repeat; background-size: 60px 20px; }
+  #vlFaceBtn:hover { background-position: -40px 0; }
+  #vlFaceBtn:active { background-position: -20px 0; }
+  /* Ô F3: rãnh tối khi trống, viền rêu; phím tắt góc trên-phải 11px. */
+  .vlSlot { top: 48px; width: 36px; height: 36px; cursor: pointer;
+    background: #232120; border: 1px solid #4f564b; border-radius: 3px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.7); }
+  .vlSlot:hover, .vlSkill:hover { border-color: #e8c84a; }
+  .vlSlot i { position: absolute; right: 2px; top: 1px; font-size: 11px; color: #9fd8ff;
+    font-style: normal; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; }
+  .vlSkill { top: 8px; width: 36px; height: 36px; cursor: pointer;
+    background: #232120; border: 1px solid #4f564b; border-radius: 3px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.7); }
+  .vlSkill b { position: absolute; right: 2px; top: 1px; font-size: 12px; color: #e3c15a;
+    text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; }
+  /* Tên chiêu dưới ô T/P + lớp phủ hồi chiêu (Đợt B). */
+  .vlSkillName { position: absolute; left: 50%; top: 38px; transform: translateX(-50%);
+    font-size: 9px; line-height: 1.1; color: #e3c15a; white-space: nowrap;
+    text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; pointer-events: none; }
+  .vlSkillCd { position: absolute; left: 0; bottom: 0; width: 100%; height: 0%;
+    background: rgba(0,0,0,.65); pointer-events: none; }
+  /* Nút chức năng F3: strip 3 khung [thường, nhấn, rê] — hover khung 2, nhấn khung 1. */
+  .vlFBtn { cursor: pointer; background-position: 0 0; background-repeat: no-repeat;
+    width: var(--w, 28px); height: var(--h, 28px);
+    background-size: calc(var(--w, 28px) * 3) var(--h, 28px); }
+  .vlFBtn:hover { background-position-x: calc(var(--w, 28px) * -2); }
+  .vlFBtn:active { background-position-x: calc(var(--w, 28px) * -1); }
+  /* Ô Ngự Cát LUÔN HIỆN (Huy lệnh 11:38 08/12/2026) — ô riêng cố định,
+     không nằm trong 16 nút chức năng, như nút Bảo Vật VL1 (75x48 góc phải
+     dưới). Máy tính: cuối hàng A dải dưới (x940, 76x40), viền vàng 2px
+     trong sprite + bóng nổi; điện thoại: ghim phải dải dưới (xem media). */
+  #vlNguCat { position: absolute; left: 940px; top: 8px; width: 76px; height: 40px;
+    cursor: pointer; pointer-events: auto; border-radius: 3px;
+    background: url("ui2/btn/ngucat.png") no-repeat; background-size: 228px 40px;
+    background-position: 0 0;
+    box-shadow: 0 0 0 1px rgba(201,162,39,.35), 0 2px 8px rgba(0,0,0,.55); }
+  #vlNguCat:hover { background-position-x: -152px; }
+  #vlNguCat:active { background-position-x: -76px; }
+  #vlChatToggle { display: none; }
+  /* Điện thoại (dưới 700px): cùng hệ thống, bố cục gọn — dải trên 2 hàng
+     (ảnh đại diện + Cấp + Sinh lực/Nội lực), minimap nhỏ, chat ẩn sau nút Chat,
+     dải dưới 3 hàng (ô đồ·chiêu / nút chức năng / ô chat). Khe 4px, nút 28px, ô 30px. */
+  @media (max-width: 700px) {
+    #vlTop { left: 0; transform: none; width: 100%; height: 46px;
+      background: linear-gradient(180deg, #1f2429, #1a1e23);
+      border-bottom: 2px solid #c9a227; }
+    #vlAva { left: 4px; top: 4px; width: 38px; height: 38px; line-height: 34px; font-size: 16px; }
+    #vlLogo, #vlSect, #vlRank, #vlBarStamina, #vlBarExp { display: none; }
+    #vlLv { left: 48px; top: 5px; width: auto; text-align: left; }
+    .vlBar { top: 22px; width: calc((100vw - 146px) / 2); height: 12px; }
+    #vlBarHp { left: 48px; }
+    #vlBarMp { left: calc(48px + (100vw - 146px) / 2 + 6px); }
+    #vlMm { width: 86px; height: 102px; }
+    #vlMmCv { width: 84px; height: 84px; }
+    #vlMmName, #vlMmPos, .vlMmBtn { display: none; }
+    #vlChat { display: none; width: 100%; height: 180px; bottom: 104px; background: rgba(20,26,32,.85); }
+    #vlHud.vlChatOpen #vlChat { display: block; }
+    #vlChatList, #vlChatSys { left: 8px; width: calc(100vw - 16px); }
+    #vlChatList { height: 110px; }
+    #vlChatSys { top: 128px; height: 36px; }
+    #vlChatTabs { left: 8px; }
+    #vlBot { left: 0; transform: none; width: 100%; height: auto; min-height: 100px;
+      background: linear-gradient(180deg, #2b3138, #1f2429);
+      border-top: 2px solid #c9a227;
+      display: flex; flex-direction: column; padding: 4px 4px 6px; gap: 4px; }
+    .vlBotRow { position: static; width: 100%; height: auto; display: flex; gap: 4px;
+      align-items: center; overflow-x: auto; scrollbar-width: none; }
+    .vlBotRow::-webkit-scrollbar { display: none; }
+    .vlBotRow > * { position: static; flex: none; }
+    #vlWordmark { display: none; }
+    #vlInBack { display: none; }
+    #vlChatInput { flex: 1; width: auto; height: 26px; border: 1px solid rgba(201,162,39,.55);
+      background: #232120; padding: 0 6px; font-size: 14px; }
+    #vlChBtn { width: 26px; height: 26px; line-height: 26px; }
+    #vlSendBtn { width: 26px; height: 26px; background-size: 78px 26px; }
+    #vlSendBtn:hover { background-position: -52px 0; }
+    #vlSendBtn:active { background-position: -26px 0; }
+    #vlFaceBtn { width: 26px; height: 26px; background-size: 78px 26px; }
+    #vlFaceBtn:hover { background-position: -52px 0; }
+    #vlFaceBtn:active { background-position: -26px 0; }
+    .vlSlot, .vlSkill { width: 30px; height: 30px; }
+    .vlFBtn { --w: 28px; --h: 28px; }
+    /* Ô Ngự Cát ghim phải dải dưới — luôn hiện, không cuộn theo hàng nút;
+       2 hàng đầu thu hẹp nhường 88px (ô 76 + khe 12). */
+    #vlNguCat { left: auto; right: 4px; top: 4px; }
+    #vlSlotsRow, #vlFBtnsRow { width: calc(100% - 88px); }
+    #vlChatToggle { display: block; width: 34px; height: 26px; cursor: pointer;
+      color: #e3c15a; font-size: 12px; line-height: 26px; text-align: center;
+      border: 1px solid #c9a227; background: #232120; }
+  }
+
 </style>
 </head>
 <body>
@@ -119,9 +354,53 @@
 </div>
 <div id="sectPick" style="display:none">
   <div id="sectTitle">Chọn môn phái</div>
-  <div id="sectSub" style="color:#8b949e;font-size:13px">10 phái Võ Lâm 1 — mặc định Thiếu Lâm. Chọn phái rồi bấm Vào thành.</div>
+  <div id="sectSub" style="color:#a6a3a0;font-size:13px">10 phái Võ Lâm 1 — mặc định Thiếu Lâm. Chọn phái rồi bấm Vào thành.</div>
   <div id="sectBtns" style="margin:10px 0"></div>
   <button id="sectGo">Vào thành</button>
+</div>
+<!-- HUD kiểu Ba Lăng (?art=moi2) — UI-DESIGN-SYSTEM v1.0, asset ui2/ vẽ mới -->
+<div id="vlHud" style="display:none">
+  <div id="vlTop">
+    <div id="vlAva" title="Nhân vật — bấm xem thông tin"></div>
+    <div id="vlLogo">Ba Lăng</div>
+    <div id="vlSect" title="Môn phái · Hệ">Thiếu Lâm · Kim</div>
+    <div id="vlLv" title="Cấp">Cấp 1</div>
+    <div class="vlBar" id="vlBarStamina" title="Thể lực"><i></i><span></span></div>
+    <div class="vlBar" id="vlBarHp" title="Sinh lực"><i></i><span></span></div>
+    <div class="vlBar" id="vlBarMp" title="Nội lực"><i></i><span></span></div>
+    <div class="vlBar" id="vlBarExp" title="Kinh nghiệm"><i></i><span></span></div>
+    <div id="vlRank" title="Hạng">—</div>
+  </div>
+  <div id="vlMm">
+    <canvas id="vlMmCv" width="128" height="128"></canvas>
+    <div id="vlMmName">Ba Lăng Huyện</div>
+    <div id="vlMmPos">16000/16000</div>
+    <div class="vlMmBtn" data-mm="BtnFlag" title="cắm cờ lên" style="left:73px;background-image:url(ui2/btn/mm_btnflag.png)"></div>
+    <div class="vlMmBtn" data-mm="SwitchBtn" title="phóng to bản đồ" style="left:87px;background-image:url(ui2/btn/mm_switchbtn.png)"></div>
+    <div class="vlMmBtn" data-mm="WorldMapBtn" title="hiển thị bản đồ thế giới" style="left:101px;background-image:url(ui2/btn/mm_worldmapbtn.png)"></div>
+    <div class="vlMmBtn" data-mm="CaveMapBtn" title="Hiển thị bản đồ sơn động." style="left:115px;background-image:url(ui2/btn/mm_cavemapbtn.png)"></div>
+  </div>
+  <div id="vlChat">
+    <div id="vlChatList"></div>
+    <div id="vlChatTabs"></div>
+    <div id="vlChatSys"></div>
+  </div>
+  <div id="vlBot">
+    <div id="vlElem" title="Hệ ngũ hành của phái">Kim</div>
+    <div id="vlWordmark">Ba Lăng</div>
+    <!-- Ô Ngự Cát luôn hiện (Huy lệnh 11:38 08/12/2026) — bấm mở shop mọi lúc -->
+    <div id="vlNguCat" title="Shop Ngự Cát — mở mọi lúc"></div>
+    <div class="vlBotRow" id="vlSlotsRow"></div>
+    <div class="vlBotRow" id="vlFBtnsRow"></div>
+    <div class="vlBotRow" id="vlInputRow">
+      <div id="vlInBack"></div>
+      <div id="vlChBtn" title="Kênh chat: Gần">Gần</div>
+      <input id="vlChatInput" maxlength="80" spellcheck="false" autocomplete="off">
+      <div id="vlFaceBtn" title="Biểu cảm"></div>
+      <div id="vlSendBtn" title="Gửi"></div>
+      <div id="vlChatToggle" title="Hiện khung chat">Chat</div>
+    </div>
+  </div>
 </div>
 <button id="btnDo" title="Hiện/ẩn bảng đo (F9)">Đo</button>
 <script src="measure.js"></script>
