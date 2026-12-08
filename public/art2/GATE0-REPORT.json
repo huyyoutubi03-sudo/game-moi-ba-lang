@@ -89,20 +89,6 @@
     2652
    ]
   },
-  "pavilion": {
-   "frame": [
-    512,
-    512
-   ],
-   "body_w": 300,
-   "raw_bbox": [
-    55,
-    141,
-    1067,
-    2087
-   ],
-   "colors": 16
-  },
   "gate": {
    "frame": [
     448,
@@ -257,6 +243,41 @@
    ],
    "colors": 16
   },
+  "pavilionTop": {
+   "frame": [
+    512,
+    512
+   ],
+   "colors": 16
+  },
+  "pavilion": {
+   "frame": [
+    512,
+    512
+   ],
+   "colors": 16
+  },
+  "tower80": {
+   "frames": {
+    "pavilion": [
+     512,
+     512
+    ],
+    "pavilionTop": [
+     512,
+     512
+    ]
+   },
+   "total_h": 1024,
+   "base_h": 179,
+   "top_h": 71,
+   "shaft_h": 774,
+   "tier_h": 9.92,
+   "width_peaks": 84,
+   "roof_peaks": 80,
+   "tiers_expected": 80,
+   "tiers_ok": true
+  },
   "wolfwalk": {
    "frames_found": 8,
    "flipped": false
@@ -383,9 +404,9 @@
    2048,
    2048
   ],
-  "used_h": 1792,
-  "png_bytes": 961026,
-  "js_bytes": 1285772,
-  "frames": 30
+  "used_h": 2016,
+  "png_bytes": 1065502,
+  "js_bytes": 1425211,
+  "frames": 31
  }
 }

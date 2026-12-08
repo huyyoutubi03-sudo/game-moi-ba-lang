@@ -856,7 +856,9 @@
         });
       })(allHouses[hi]);
     }
-    // Tháp Thí Luyện — Ải Thí Luyện (tách 2: tầng trên vẽ sau).
+    // Tháp Thí Luyện 80 tầng — Ải Thí Luyện (tách 2: tầng trên vẽ sau).
+    // 2 frame 512x512 chồng nhau: pavilion (nửa dưới, chân tại footY) +
+    // pavilionTop (nửa trên, chân tại footY - 512) = tháp cao 1024 đơn vị.
     (function () {
       var pv = M.pavilion, footY = pv.y + pv.size / 2;
       if (!addSplit('pavilion', pv.x, footY, 512, 512, 0.45, false)) {
@@ -864,13 +866,18 @@
           ctx.fillStyle = 'rgba(0,0,0,0.30)';
           ctx.beginPath(); ctx.ellipse(X(pv.x), Y(pv.y + pv.size * 0.42), pv.size * 0.42 * s, pv.size * 0.10 * s, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#8a8578';
-          ctx.fillRect(X(pv.x - pv.size / 2 - 20), Y(pv.y - pv.size / 2 - 20), (pv.size + 40) * s, (pv.size + 40) * s);
+          ctx.fillRect(X(pv.x - 128), Y(footY - 1024), 256 * s, 1024 * s);
           ctx.fillStyle = '#544a3d';
-          ctx.fillRect(X(pv.x - pv.size / 2), Y(pv.y - pv.size / 2), pv.size * s, pv.size * s);
+          ctx.fillRect(X(pv.x - 100), Y(footY - 1024), 200 * s, 1024 * s);
           ctx.fillStyle = '#6b4a35';
-          ctx.fillRect(X(pv.x - pv.size * 0.38), Y(pv.y - pv.size * 0.38), pv.size * 0.76 * s, pv.size * 0.76 * s);
+          ctx.fillRect(X(pv.x - 90), Y(footY - 180), 180 * s, 180 * s);
           ctx.fillStyle = '#d8b36a';
-          ctx.fillRect(X(pv.x - 5), Y(pv.y - pv.size * 0.14 - 44), 10 * s, 44 * s);
+          ctx.fillRect(X(pv.x - 5), Y(footY - 180), 10 * s, 44 * s);
+        });
+      } else if (art2Ready && a2('pavilionTop')) {
+        // Nửa trên tháp: toàn bộ nằm trên tầm người chơi -> vẽ đè sau cùng.
+        upperList.push(function () {
+          drawA2('pavilionTop', pv.x, footY - 512, 512, 512, false);
         });
       }
       // Biển hiệu tháp (đặt lệch trái bậc thềm — không che cửa vòm vàng).

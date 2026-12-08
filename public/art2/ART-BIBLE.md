@@ -19,7 +19,7 @@ Thành đá vuông, lầu nhiều tầng mái ngói giữa quảng trường đ�
 - **Ô nền đá:** tile 512×512, 4×4 viên lát 128px, mạch 10px (tỉ lệ mạch/viên ~1/13 theo ảnh chuẩn; đọc rõ ở zoom 1.2).
 - **Gạch tường:** viên 64×24px, running bond (so le 32px), mỗi viên 3 tông (sáng trên-trái, giữa, tối dưới-phải), mạch vữa 3px tối.
 - **Tường:** trim-sheet 512×160 (mặt trên 90 = đúng dày tường 90 đơn vị + mặt đứng 70 = chiều cao tường ở góc 3/4), lặp ngang, không kéo giãn; góc là sprite riêng 256×256.
-- **Khung sprite (px = đơn vị thế giới):** nhà 320×320 (thân ~300); cổng 448×448 (nhà cổng ~420, đúng số đã chốt); lầu 512×512 (thân ~300 rộng × ~480 cao, nhiều tầng mái + cột gỗ + đế đá); tháp 256×320 (thân ~150×300); cây đào 256×256 (thân ~200×240); sói 256×256 (thân ~90 dài); boss 384×384 (thân ~170 dài, = 1,5–2× sói).
+- **Khung sprite (px = đơn vị thế giới):** nhà 320×320 (thân ~300); cổng 448×448 (nhà cổng ~420, đúng số đã chốt); tháp thí luyện 2 frame 512×512 chồng nhau (thân ~255 rộng × ~1024 cao, **80 tầng mái** + cột gỗ + đế đá + chóp vàng, Huy duyệt 80 tầng 07:24 08/12/2026 — mỗi tầng ải là 1 tầng tháp; đế đá + bậc thềm + cửa vòm vàng phát sáng giữ nguyên mẫu lầu 5 tầng cũ); tháp 256×320 (thân ~150×300); cây đào 256×256 (thân ~200×240); sói 256×256 (thân ~90 dài); boss 384×384 (thân ~170 dài, = 1,5–2× sói).
 - **Y-sort (mẫu chuẩn §10.3, đã rút mẫu la bàn sai):** 1 danh sách vẽ theo điểm chân Y; tường là ô lưới xếp theo hàng, vẽ theo chân Y như mọi vật; vật cao tách làm 2 (phần dưới vào Y-sort, phần trên vẽ đè lên thực thể); cổng vào danh sách Y-sort như 1 vật.
 - **Góc nhìn:** khóa 3/4 cho vật, mặt đất giữ nhìn từ trên xuống. **Chi tiết theo zoom:** zoom <0,5 bỏ mạch vữa; zoom ≥1,2 mới vẽ mạch + răng tường.
 - **Map:** 32.000×32.000 (Huy lệnh 00:53 08/12/2026, ×4 so với 16.000), ranh giới 8 vòng ×2; thành giữ nguyên cỡ ở tâm (tường 7250–8750, lầu 8000,8000). Nền 8 vòng đợt 2 phải phủ hình học mới (vòng rộng gấp đôi). Chuẩn art không đổi.
@@ -34,7 +34,7 @@ Thành đá vuông, lầu nhiều tầng mái ngói giữa quảng trường đ�
 Style guide khóa trước → 1 hero asset duyệt → nhiều reference → chuẩn hóa (crop/size/anchor/pivot/tên/nén/alpha) → QA contact sheet + thử batch nhỏ bắt buộc. "AI giữ style bằng 1 ảnh neo" đã BÁC ở dạng mạnh — không tin khi chưa thử batch nhỏ.
 
 ## Danh mục P0 (12 asset, lát cắt)
-`paving` (ô nền đá) · `wallTrim` (trim-sheet tường) · `wallCorner` (góc 90°) · `gate` (cổng) · `house` (nhà khu) · `tree` (cây đào) · `pavilion` (lầu) · `tower` (tháp canh + pháo) · `wolfKey` (Sói Xám key pose) · `wolfWalk` (Sói Xám walk 8f) · `bossKey` (Lang Vương key pose) · `bossWalk` (Lang Vương walk 8f).
+`paving` (ô nền đá) · `wallTrim` (trim-sheet tường) · `wallCorner` (góc 90°) · `gate` (cổng) · `house` (nhà khu) · `tree` (cây đào) · `pavilion` (tháp thí luyện 80 tầng, nửa dưới) · `pavilionTop` (tháp thí luyện, nửa trên) · `tower` (tháp canh + pháo) · `wolfKey` (Sói Xám key pose) · `wolfWalk` (Sói Xám walk 8f) · `bossKey` (Lang Vương key pose) · `bossWalk` (Lang Vương walk 8f).
 Atlas 2048×2048 + JSON (frame/pivot/trim), trim whitespace, tắt rotation, palette lock ≤16+1, zero mixels, registration không jitter. Sprite chỉ tĩnh KHÔNG qua cổng — quái/boss phải có key pose + walk 8f (4 pose Contact→Down→Pass→Up mirror, khung Pass bắt buộc; walk 4–8f @100–150ms; idle 2–4f @200–400ms).
 
 ## Cổng (áp cho lát cắt)
