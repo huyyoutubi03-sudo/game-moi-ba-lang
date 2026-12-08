@@ -4,20 +4,29 @@
  * mặc định, chỉnh theo đo). Rebuild 1 lần mỗi simStep. query(x, y, r) trả
  * entity trong hình vuông bao + lọc theo khoảng cách thật (tập trả về là
  * SIÊU TẬP của brute-force cùng tầm — kiểm tương đương 100% ở unit test).
+ *
+ * Tối ưu đẩy live 08/12/2026 (Render Free CPU yếu, tick live ~198ms):
+ * khóa số thay khóa chuỗi + tái dùng mảng bucket (clear chỉ reset độ dài),
+ * tránh cấp phát 12.687 chuỗi/mảng mỗi tick.
  */
 'use strict';
 
 function createGrid(cellSize) {
   var cell = cellSize || 512;
-  var buckets = new Map();
-  function key(cx, cy) { return cx + ':' + cy; }
+  var buckets = new Map(); // khóa số -> mảng entity (tái dùng qua các tick)
+  var used = [];           // bucket đã dùng trong tick hiện tại
+  function key(cx, cy) { return (cx + 64) * 256 + (cy + 64); }
   return {
     cell: cell,
-    clear: function () { buckets.clear(); },
+    clear: function () {
+      for (var i = 0; i < used.length; i++) used[i].length = 0;
+      used.length = 0;
+    },
     insert: function (e) {
       var k = key(Math.floor(e.x / cell), Math.floor(e.y / cell));
       var b = buckets.get(k);
       if (!b) { b = []; buckets.set(k, b); }
+      if (b.length === 0) used.push(b);
       b.push(e);
     },
     query: function (x, y, r) {

@@ -264,7 +264,7 @@ function makeEntity(kind, name, x, y) {
     // baseMaxHp (máu tối đa gốc, chưa tính buff +% máu tối đa),
     // dmgLedger (ai gây bao nhiêu dame lên mình) + lastHitBy.
     combat: { hp: 100, maxHp: 100, baseMaxHp: 100, nl: 102, nlMax: 102,
-      buffs: {}, status: { slowUntil: 0, stunUntil: 0 }, dots: [], hots: [],
+      buffs: {}, buffCount: 0, status: { slowUntil: 0, stunUntil: 0 }, dots: [], hots: [],
       shield: { amount: 0, until: 0 }, passIcd: {}, lastCast: {} },
     dmgLedger: {}, lastHitBy: null,
     sect: null, // Đợt B: phái (người chơi/bot); mob/boss = null
@@ -339,6 +339,7 @@ function spawnMob(ring, opts) {
   m.state = 'wander';
   pickMobWaypoint(m);
   entities.set(m.id, m);
+  registerMobBucket(m);
   return m;
 }
 function pickMobWaypoint(m) {
@@ -366,9 +367,9 @@ function pickMobWaypoint(m) {
       x = clamp(x, band.x0, band.x1);
       y = clamp(y, band.y0, band.y1);
     }
-    if (ringOf(x, y) === m.ring) { m.wpX = x; m.wpY = y; m.wpAt = Date.now(); return; }
+    if (ringOf(x, y) === m.ring) { m.wpX = x; m.wpY = y; m.wpAt = Date.now(); m.wpDur = rand(BAL.bot.waypointMinS * 1000, BAL.bot.waypointMaxS * 1000); return; }
   }
-  m.wpX = m.homeX; m.wpY = m.homeY; m.wpAt = Date.now();
+  m.wpX = m.homeX; m.wpY = m.homeY; m.wpAt = Date.now(); m.wpDur = rand(BAL.bot.waypointMinS * 1000, BAL.bot.waypointMaxS * 1000);
 }
 function respawnMob(m) {
   var ring = ringById(m.ring) || RINGS[0];
@@ -378,7 +379,7 @@ function respawnMob(m) {
   m.combat.hp = m.combat.maxHp; m.state = 'wander'; m.seg++;   // epoch tăng: client không nội suy xuyên
   // Đợt B: hồi sinh thì xóa sổ dame + trạng thái combat cũ.
   m.dmgLedger = {}; m.lastHitBy = null;
-  m.combat.buffs = {}; m.combat.status = { slowUntil: 0, stunUntil: 0 };
+  m.combat.buffs = {}; m.combat.buffCount = 0; m.combat.status = { slowUntil: 0, stunUntil: 0 };
   m.combat.dots = []; m.combat.hots = []; m.combat.shield = { amount: 0, until: 0 };
   pickMobWaypoint(m);
 }
@@ -421,6 +422,7 @@ function spawnBoss(def, x, y) {
   b.state = 'wander';
   pickMobWaypoint(b);
   entities.set(b.id, b);
+  registerMobBucket(b);
   bossesByName[def.name].id = b.id;
   bossesByName[def.name].nextSpawnAbsMin = null;
   return b;
@@ -542,14 +544,15 @@ function randPatrolPoint(bot) {
 // Một bước mô phỏng cho 1 thực thể: gia tốc về vận tốc mong muốn rồi tích phân.
 // Đợt A: player/bot va chạm tường (resolve từng trục X rồi Y -> trượt dọc
 // tường); mob không cần (waypoint đã kẹp trong dải vành lồi).
-function integrate(e) {
+function integrate(e, dtS) {
+  dtS = dtS || TICK_S;
   var dvx = e.desVx - e.vx, dvy = e.desVy - e.vy;
   var dlen = Math.sqrt(dvx * dvx + dvy * dvy);
-  var maxD = ACCEL * TICK_S;
+  var maxD = ACCEL * dtS;
   if (dlen > maxD && dlen > 0) { dvx = dvx / dlen * maxD; dvy = dvy / dlen * maxD; }
   e.vx += dvx; e.vy += dvy;
-  var nx = clamp(e.x + e.vx * TICK_S, 0, MAP_SIZE);
-  var ny = clamp(e.y + e.vy * TICK_S, 0, MAP_SIZE);
+  var nx = clamp(e.x + e.vx * dtS, 0, MAP_SIZE);
+  var ny = clamp(e.y + e.vy * dtS, 0, MAP_SIZE);
   if (WALL && (e.kind === 'player' || e.kind === 'bot')) {
     var res = collision.resolveMove(WALL, e.x, e.y, nx, ny);
     nx = res.x; ny = res.y;
@@ -560,12 +563,12 @@ function integrate(e) {
   e.ring = ringOf(e.x, e.y);
 }
 
-function moveToward(e, tx, ty, speed) {
+function moveToward(e, tx, ty, speed, dtS) {
   // Đợt B: bị chậm (slow) thì tốc độ x0,5.
-  speed = speed * combat.speedMult(e.combat, Date.now());
+  if (e.combat.status && e.combat.status.slowUntil > Date.now()) speed = speed * 0.5;
   var dx = tx - e.x, dy = ty - e.y;
   var d = Math.sqrt(dx * dx + dy * dy);
-  if (d < 10) { e.desVx = 0; e.desVy = 0; return true; }
+  if (d < Math.max(10, speed * (dtS || TICK_S))) { e.desVx = 0; e.desVy = 0; return true; }
   e.desVx = dx / d * speed; e.desVy = dy / d * speed;
   return false;
 }
@@ -949,7 +952,7 @@ function respawnPlayer(p) {
   p.tx = null; p.ty = null; p.inputX = 0; p.inputY = 0;
   p.state = 'idle'; p.seg++;
   p.combat.hp = p.combat.maxHp; p.combat.nl = p.combat.nlMax;
-  p.combat.buffs = {}; p.combat.status = { slowUntil: 0, stunUntil: 0 };
+  p.combat.buffs = {}; p.combat.buffCount = 0; p.combat.status = { slowUntil: 0, stunUntil: 0 };
   p.combat.dots = []; p.combat.hots = []; p.combat.shield = { amount: 0, until: 0 };
   p.ring = ringOf(gx, gy);
 }
@@ -980,10 +983,8 @@ function combatTick(e, now) {
   // Đường nhanh: quái sống không hiệu ứng đang chạy thì không có việc
   // (12.592 quái/tick — chỉ quái dính DoT/HoT/buff/khiên mới xử lý tiếp).
   if (e.kind === 'mob' && !c.dots.length && !c.hots.length &&
-      !(c.shield && c.shield.amount > 0)) {
-    var anyBuff = false;
-    for (var bk0 in c.buffs) { anyBuff = true; break; }
-    if (!anyBuff) return;
+      !(c.shield && c.shield.amount > 0) && !c.buffCount) {
+    return;
   }
   if (e.kind === 'player' || e.kind === 'bot') {
     c.nl = Math.min(c.nlMax, (c.nl || 0) + (CB.balance.combat.nlRegenPerS || 5) * TICK_S);
@@ -1016,10 +1017,10 @@ function combatTick(e, now) {
       if (now >= h.nextTick) { h.nextTick += 1000; c.hp = Math.min(c.maxHp, c.hp + h.hps); }
     }
   }
-  var hasBuff = false;
-  for (var bk in c.buffs) { hasBuff = true; break; }
-  if (hasBuff) {
-    Object.keys(c.buffs).forEach(function (t) { if (c.buffs[t].until <= now) delete c.buffs[t]; });
+  if (c.buffCount) {
+    Object.keys(c.buffs).forEach(function (t) {
+      if (c.buffs[t].until <= now) { delete c.buffs[t]; c.buffCount--; }
+    });
   }
   if (c.shield && c.shield.amount > 0 && c.shield.until <= now) c.shield.amount = 0;
   if (e.kind === 'player' || e.kind === 'bot') {
@@ -1148,17 +1149,17 @@ function botTick(b, now) {
   }
 }
 
-function mobTick(m, now) {
+function mobTick(m, now, dtS) {
   if (m.state === 'dead') {
     if (m.boss) return; // boss hồi sinh theo GIỜ CỐ ĐỊNH (kiểm mỗi 10 s), không đếm 5 s
     if (now - m.deadAt >= MOB_RESPAWN_S * 1000) respawnMob(m);
     return;
   }
   // Đợt B: bị choáng thì đứng yên.
-  if (combat.isStunned(m.combat, now)) { m.desVx = 0; m.desVy = 0; return; }
+  if (m.combat.status && m.combat.status.stunUntil > now) { m.desVx = 0; m.desVy = 0; return; }
   // Đi lang thang chậm, đổi đích mỗi 4-8 s hoặc khi tới nơi.
-  if (m.wpX === null || now - m.wpAt > rand(BAL.bot.waypointMinS * 1000, BAL.bot.waypointMaxS * 1000) ||
-      moveToward(m, m.wpX, m.wpY, MOB_SPEED)) {
+  if (m.wpX === null || now - m.wpAt > (m.wpDur || 6000) ||
+      moveToward(m, m.wpX, m.wpY, MOB_SPEED, dtS)) {
     pickMobWaypoint(m);
   }
 }
@@ -1186,23 +1187,71 @@ function playerTick(p, now) {
   }
 }
 
+// Tối ưu đẩy live 08/12/2026 (Render Free CPU yếu: tick live ~198ms, chỉ
+// ~5Hz thay vì 20Hz): quái gần người chơi (interest 2600) + quái dính
+// hiệu ứng mô phỏng đủ 20Hz; quái xa chia 16 rổ, mỗi tick mô phỏng 1 rổ
+// (1,25Hz) với dt cộng dồn — lang thang xa không ai thấy, vị trí/tốc độ
+// vẫn đúng theo thời gian thật. Grid rebuild 2 tick/lần (lệch ≤1 tick,
+// quái dịch ≤2 đơn vị/tick ở tốc độ lang thang).
+var mobBuckets = null; // 16 rổ quái theo id % 16
+var fxMobs = new Set(); // quái đang dính DoT/HoT/buff/khiên/chết chờ hồi sinh
+var botList = null;
+function registerMobBucket(e) {
+  if (mobBuckets) mobBuckets[e.id % 16].push(e);
+}
 function simStep() {
   var now = Date.now();
   tick++;
-  // Đợt A: rebuild spatial hash 1 lần/tick (snapshot vị trí đầu tick —
-  // thực thể chỉ dịch tối đa ~12 đơn vị/tick nên sai số không đáng kể).
-  entityGrid.clear();
-  entities.forEach(function (e) { entityGrid.insert(e); });
-  entities.forEach(function (e) {
-    if (e.kind === 'bot') botTick(e, now);
-    else if (e.kind === 'mob') mobTick(e, now);
-    else if (e.kind === 'player') playerTick(e, now);
-    integrate(e);
-    // Đợt B: combatTick gộp vào vòng chính (bỏ 1 vòng quét 12.687 thực
-    // thể/tick — drill tải tick avg 55,6ms > 50ms/tick).
-    combatTick(e, now);
-    snapshot.updateDirty(e); // Đợt A: đánh dấu đổi sau integrate, trước mọi snapshot cùng tick
+  if (!mobBuckets) {
+    mobBuckets = [];
+    for (var bi = 0; bi < 16; bi++) mobBuckets.push([]);
+    botList = [];
+    entities.forEach(function (e) {
+      if (e.kind === 'mob') mobBuckets[e.id % 16].push(e);
+      else if (e.kind === 'bot') botList.push(e);
+    });
+  }
+  if (tick % 2 === 1) {
+    entityGrid.clear();
+    entities.forEach(function (e) { entityGrid.insert(e); });
+  }
+  function simMob(e) {
+    if (e._simTick === tick || entities.get(e.id) !== e) return;
+    e._simTick = tick;
+    var dtTicks = Math.min(16, tick - (e._lastSimTick || tick - 1));
+    if (dtTicks < 1) dtTicks = 1;
+    e._lastSimTick = tick;
+    mobTick(e, now, dtTicks * TICK_S);
+    integrate(e, dtTicks * TICK_S);
+    var c = e.combat;
+    var hasFx = c.dots.length || c.hots.length || c.buffCount ||
+      (c.shield && c.shield.amount > 0) || e.state === 'dead';
+    if (hasFx) { combatTick(e, now); fxMobs.add(e); }
+    else fxMobs.delete(e);
+    snapshot.updateDirty(e);
+  }
+  // Người chơi + bot: đủ 20Hz.
+  players.forEach(function (p) {
+    playerTick(p, now); integrate(p); combatTick(p, now); snapshot.updateDirty(p);
   });
+  for (var i = 0; i < botList.length; i++) {
+    var b = botList[i];
+    botTick(b, now); integrate(b); combatTick(b, now); snapshot.updateDirty(b);
+  }
+  // Quái gần người chơi: đủ 20Hz cho mượt mắt.
+  if (players.size) {
+    players.forEach(function (p) {
+      var near = entityGrid.query(p.x, p.y, INTEREST_R);
+      for (var j = 0; j < near.length; j++) {
+        if (near[j].kind === 'mob') simMob(near[j]);
+      }
+    });
+  }
+  // Quái dính hiệu ứng: đủ 20Hz.
+  if (fxMobs.size) fxMobs.forEach(simMob);
+  // Quái xa: 1 rổ/tick.
+  var bucket = mobBuckets[tick % 16];
+  for (var k = 0; k < bucket.length; k++) simMob(bucket[k]);
   // Đợt B: dame quái áp sát người chơi.
   players.forEach(function (p) { mobContactDamage(p, now); });
   if (tick % 4 === 0) flushDamageBatch(); // gộp damage 200ms
@@ -1793,7 +1842,7 @@ var tickTimer = setInterval(function () {
       var st = clientSnap.get(c);
       if (!st) { st = { ws: c, last: new Map(), hasBaseline: false }; clientSnap.set(c, st); }
       var full = isFull || !st.hasBaseline;
-      var snap = snapshot.buildSnapshot(st, entities, players, tick, nowMs, full, INTEREST_R2);
+      var snap = snapshot.buildSnapshot(st, entities, players, tick, nowMs, full, INTEREST_R2, entityGrid);
       if (!snap) return; // chua join
       st.hasBaseline = true;
       var str = JSON.stringify(snap);

@@ -137,34 +137,34 @@
    "sha256": "531a0b9c218721034c2d20982a4db9278cc00cf69b1c899f72daa205f0281be1"
   },
   "server.js": {
-   "bytes": 89689,
-   "sha256": "7d82e290b2999e332aaf78d9aecea92385553fbfdd109962a13c3634036eb131"
+   "bytes": 91694,
+   "sha256": "c81829a4dfcdbcc1c4bb31c06acc74df392c58b7b13cbeb7a0f164f8f031680a"
   },
   "server/collision.js": {
    "bytes": 5611,
    "sha256": "3aeacbaede889f8b70a8a75c179d29dc1d682f9c06ece1c6583fb33aa456dc3b"
   },
   "server/combat.js": {
-   "bytes": 16543,
-   "sha256": "3984b4076127118f0d1f40916b33e664cdd71b27d7b1a87e88297a672fd3b36f"
+   "bytes": 16624,
+   "sha256": "816da07843c51946caf034132261de3ccdb6271d9186d270109d45fc32f97204"
   },
   "server/persistence.js": {
    "bytes": 13809,
    "sha256": "ad0efe5d67677d89065db1c6f92f9a7f7b676c425f64fb733b95fe1cec5edb35"
   },
   "server/snapshot.js": {
-   "bytes": 4186,
-   "sha256": "01b8652baa56b4ca81211d6844e69eac885c968bb72414297c1986cbbc75750b"
+   "bytes": 4651,
+   "sha256": "2afbc9155d49ce208042ca897cc363c9b37d6536a3f5d0dabe237771929f3884"
   },
   "server/spatial.js": {
-   "bytes": 1519,
-   "sha256": "206bad8c1affd2c81e469f30bc5cb60577fc4615ad3604fbc61c473073cd4b66"
+   "bytes": 2007,
+   "sha256": "46958fcc3894c99c37e3544afb5683206e8ce95d939360bff3147f7a9caaa8c9"
   },
   "server/ui2-assets.js": {
    "bytes": 1646482,
    "sha256": "60053157eebcff574501430eee311e8532a4cf70726781d63524474157126046"
   }
  },
- "updated": "2026-12-08T13:47:07.242255+07:00",
+ "updated": "2026-12-08T14:07:57.080664+07:00",
  "version": 1
 }

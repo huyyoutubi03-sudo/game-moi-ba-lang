@@ -104,7 +104,7 @@ function maxHpFor(lvl, gear, items) {
 // e.combat.buffs: {type: {pct, until, stacks?, maxStacks?}} — pct là % (VD 30 = +30%).
 function readBuffs(combat, now) {
   var out = { dmgPct: 0, atkPct: 0, defPct: 0, critPct: 0, dodgePct: 0, resistPct: 0, maxHpPct: 0 };
-  if (!combat || !combat.buffs) return out;
+  if (!combat || !combat.buffs || !combat.buffCount) return out;
   Object.keys(combat.buffs).forEach(function (type) {
     var b = combat.buffs[type];
     if (!b || b.until <= now) return;
@@ -128,6 +128,7 @@ function applyBuff(combat, type, pct, durMs, now, opts) {
     cur.until = now + durMs;
     return;
   }
+  if (!cur) combat.buffCount = (combat.buffCount || 0) + 1;
   combat.buffs[type] = { pct: pct, until: now + durMs, stacks: 1 };
 }
 function isStunned(combat, now) {

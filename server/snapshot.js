@@ -54,8 +54,10 @@ function updateDirty(e) {
   if (!p || p.x !== rx || p.y !== ry || p.vx !== rvx || p.vy !== rvy ||
       p.state !== e.state || p.hp !== rhp || p.maxHp !== e.combat.maxHp ||
       p.seg !== e.seg || p.ring !== e.ring || p.nl !== rnl || p.sect !== rsect) {
-    e._prev = { x: rx, y: ry, vx: rvx, vy: rvy, state: e.state, hp: rhp,
-      maxHp: e.combat.maxHp, seg: e.seg, ring: e.ring, nl: rnl, sect: rsect };
+    // Tối ưu 08/12/2026: sửa tại chỗ _prev, không cấp object mới mỗi tick.
+    if (!p) p = e._prev = {};
+    p.x = rx; p.y = ry; p.vx = rvx; p.vy = rvy; p.state = e.state; p.hp = rhp;
+    p.maxHp = e.combat.maxHp; p.seg = e.seg; p.ring = e.ring; p.nl = rnl; p.sect = rsect;
     e._dirty = true;
     e._sig = null;
   } else {
@@ -64,13 +66,16 @@ function updateDirty(e) {
 }
 
 // Snapshot riêng cho 1 client. Tra null neu client chua join.
-function buildSnapshot(st, entities, players, tick, nowMs, isFull, interestR2) {
+// grid (tùy chọn): spatial hash để chỉ quét entity trong interest thay vì
+// toàn bộ 12.687 entity/client/tick (tối ưu 08/12/2026).
+function buildSnapshot(st, entities, players, tick, nowMs, isFull, interestR2, grid) {
   var pl = players.get(st.ws);
   if (!pl) return null;
   var px = pl.x, py = pl.y;
   var list = [];
   var seen = new Set();
-  entities.forEach(function (e) {
+  var cands = grid ? grid.query(px, py, Math.sqrt(interestR2)) : null;
+  function consider(e) {
     var dx = e.x - px, dy = e.y - py;
     if (dx * dx + dy * dy > interestR2) return;
     seen.add(e.id);
@@ -80,7 +85,9 @@ function buildSnapshot(st, entities, players, tick, nowMs, isFull, interestR2) {
       list.push(ent);
       st.last.set(e.id, sig);
     }
-  });
+  }
+  if (cands) { for (var i = 0; i < cands.length; i++) consider(cands[i]); }
+  else entities.forEach(consider);
   var removed = [];
   st.last.forEach(function (_v, id) {
     if (!seen.has(id)) { removed.push(id); st.last.delete(id); }
