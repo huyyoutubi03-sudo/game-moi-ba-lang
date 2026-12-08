@@ -1,0 +1,404 @@
+{
+ "version": 2,
+ "note": "v2 hoanh phi 11:37 08/12/2026 — thap \"Tháp Thí Luyện\", bang dinh vao kien truc (gia do + bong + goc vuong)",
+ "font": "Noto Serif Bold (OFL, ui2/font)",
+ "signs": {
+  "sign_pavilion": {
+   "text": "Tháp Thí Luyện",
+   "kind": "pavilion",
+   "w": 182,
+   "h": 43,
+   "pivot_y": 40,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_nhiemvu": {
+   "text": "Nhà nhiệm vụ",
+   "kind": "house",
+   "w": 145,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_dattau": {
+   "text": "Dã Tẩu",
+   "kind": "house",
+   "w": 84,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_thuthanh": {
+   "text": "Nhà Thủ Thành",
+   "kind": "house",
+   "w": 157,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_santap": {
+   "text": "Sân tập",
+   "kind": "house",
+   "w": 88,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_muaban": {
+   "text": "Khu mua bán",
+   "kind": "house",
+   "w": 139,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_loidai": {
+   "text": "Nhà lôi đài",
+   "kind": "house",
+   "w": 118,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_thoren": {
+   "text": "Thợ rèn",
+   "kind": "house",
+   "w": 93,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_thany": {
+   "text": "Ngô thần y",
+   "kind": "house",
+   "w": 116,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_bangphai": {
+   "text": "Nhà bang phái",
+   "kind": "house",
+   "w": 149,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_banghoi": {
+   "text": "Nhà bang hội",
+   "kind": "house",
+   "w": 138,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_vuondao": {
+   "text": "Vườn đào",
+   "kind": "house",
+   "w": 109,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_tuulau": {
+   "text": "Chủ tửu lâu",
+   "kind": "house",
+   "w": 126,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_ngucat": {
+   "text": "Shop Ngự Cát",
+   "kind": "house",
+   "w": 141,
+   "h": 39,
+   "pivot_y": 36,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_gateN": {
+   "text": "Cổng Bắc",
+   "kind": "gate",
+   "w": 116,
+   "h": 43,
+   "pivot_y": 40,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_gateS": {
+   "text": "Cổng Nam",
+   "kind": "gate",
+   "w": 127,
+   "h": 43,
+   "pivot_y": 40,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_gateW": {
+   "text": "Cổng Tây",
+   "kind": "gate",
+   "w": 115,
+   "h": 43,
+   "pivot_y": 40,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_gateE": {
+   "text": "Cổng Đông",
+   "kind": "gate",
+   "w": 132,
+   "h": 43,
+   "pivot_y": 40,
+   "colors": 5,
+   "palette_ok": true
+  },
+  "sign_xaphu": {
+   "text": "Xa phu",
+   "kind": "xaphu",
+   "w": 103,
+   "h": 102,
+   "pivot_y": 102,
+   "colors": 5,
+   "palette_ok": true
+  }
+ },
+ "placements": [
+  {
+   "id": "pavilion",
+   "frame": "sign_pavilion",
+   "text": "Tháp Thí Luyện",
+   "x": 16000,
+   "footY": 16170,
+   "bottomOff": 111,
+   "dx": 0
+  },
+  {
+   "id": "nhiemvu",
+   "frame": "sign_nhiemvu",
+   "text": "Nhà nhiệm vụ",
+   "x": 15550,
+   "footY": 15530,
+   "bottomOff": 105,
+   "dx": -20,
+   "houseFrame": "house"
+  },
+  {
+   "id": "datTau",
+   "frame": "sign_dattau",
+   "text": "Dã Tẩu",
+   "x": 16450,
+   "footY": 15530,
+   "bottomOff": 107,
+   "dx": -4,
+   "houseFrame": "house2"
+  },
+  {
+   "id": "thuthanh",
+   "frame": "sign_thuthanh",
+   "text": "Nhà Thủ Thành",
+   "x": 15550,
+   "footY": 16630,
+   "bottomOff": 105,
+   "dx": -20,
+   "houseFrame": "house"
+  },
+  {
+   "id": "santap",
+   "frame": "sign_santap",
+   "text": "Sân tập",
+   "x": 16450,
+   "footY": 16630,
+   "bottomOff": 107,
+   "dx": -4,
+   "houseFrame": "house2"
+  },
+  {
+   "id": "muaban",
+   "frame": "sign_muaban",
+   "text": "Khu mua bán",
+   "x": 16850,
+   "footY": 15640,
+   "bottomOff": 105,
+   "dx": -20,
+   "houseFrame": "house"
+  },
+  {
+   "id": "loiDai",
+   "frame": "sign_loidai",
+   "text": "Nhà lôi đài",
+   "x": 16850,
+   "footY": 15960,
+   "bottomOff": 107,
+   "dx": -4,
+   "houseFrame": "house2"
+  },
+  {
+   "id": "thoren",
+   "frame": "sign_thoren",
+   "text": "Thợ rèn",
+   "x": 16850,
+   "footY": 16280,
+   "bottomOff": 105,
+   "dx": -20,
+   "houseFrame": "house"
+  },
+  {
+   "id": "thany",
+   "frame": "sign_thany",
+   "text": "Ngô thần y",
+   "x": 16850,
+   "footY": 16560,
+   "bottomOff": 107,
+   "dx": -4,
+   "houseFrame": "house2"
+  },
+  {
+   "id": "bangphai",
+   "frame": "sign_bangphai",
+   "text": "Nhà bang phái",
+   "x": 15150,
+   "footY": 15640,
+   "bottomOff": 105,
+   "dx": -20,
+   "houseFrame": "house"
+  },
+  {
+   "id": "banghoi",
+   "frame": "sign_banghoi",
+   "text": "Nhà bang hội",
+   "x": 15150,
+   "footY": 15960,
+   "bottomOff": 107,
+   "dx": -4,
+   "houseFrame": "house2"
+  },
+  {
+   "id": "vuondao",
+   "frame": "sign_vuondao",
+   "text": "Vườn đào",
+   "x": 15150,
+   "footY": 16280,
+   "bottomOff": 105,
+   "dx": -20,
+   "houseFrame": "house"
+  },
+  {
+   "id": "tuulau",
+   "frame": "sign_tuulau",
+   "text": "Chủ tửu lâu",
+   "x": 15150,
+   "footY": 16560,
+   "bottomOff": 107,
+   "dx": -4,
+   "houseFrame": "house2"
+  },
+  {
+   "id": "nguCat",
+   "frame": "sign_ngucat",
+   "text": "Shop Ngự Cát",
+   "x": 14600,
+   "footY": 16080,
+   "bottomOff": 107,
+   "dx": -4,
+   "houseFrame": "house2"
+  },
+  {
+   "id": "gateN",
+   "frame": "sign_gateN",
+   "text": "Cổng Bắc",
+   "x": 16000,
+   "footY": 15330.4,
+   "bottomOff": 150,
+   "dx": 0
+  },
+  {
+   "id": "gateS",
+   "frame": "sign_gateS",
+   "text": "Cổng Nam",
+   "x": 16000,
+   "footY": 16789.6,
+   "bottomOff": 150,
+   "dx": 0
+  },
+  {
+   "id": "gateW",
+   "frame": "sign_gateW",
+   "text": "Cổng Tây",
+   "x": 14905.6,
+   "footY": 16060,
+   "bottomOff": 150,
+   "dx": 0
+  },
+  {
+   "id": "gateE",
+   "frame": "sign_gateE",
+   "text": "Cổng Đông",
+   "x": 17094.4,
+   "footY": 16060,
+   "bottomOff": 150,
+   "dx": 0
+  },
+  {
+   "id": "xaphuN",
+   "frame": "sign_xaphu",
+   "text": "Xa phu",
+   "x": 16140,
+   "footY": 15410,
+   "bottomOff": 0,
+   "dx": 0
+  },
+  {
+   "id": "xaphuS",
+   "frame": "sign_xaphu",
+   "text": "Xa phu",
+   "x": 16460,
+   "footY": 16650,
+   "bottomOff": 0,
+   "dx": 0
+  },
+  {
+   "id": "xaphuW",
+   "frame": "sign_xaphu",
+   "text": "Xa phu",
+   "x": 15190,
+   "footY": 15730,
+   "bottomOff": 0,
+   "dx": 0
+  },
+  {
+   "id": "xaphuE",
+   "frame": "sign_xaphu",
+   "text": "Xa phu",
+   "x": 16810,
+   "footY": 15730,
+   "bottomOff": 0,
+   "dx": 0
+  }
+ ],
+ "atlas": {
+  "size": [
+   2048,
+   149
+  ],
+  "used_h": 149,
+  "png_bytes": 23598,
+  "js_bytes": 34362,
+  "frames": 19,
+  "placements": 22
+ },
+ "contrast_gold_on_wood": 5.73,
+ "contrast_note": "vang #c9a227 tren go #3d2818 (>=4.5:1 la doc tot o zoom x1)"
+}

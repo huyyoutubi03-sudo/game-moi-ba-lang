@@ -1,0 +1,89 @@
+{
+ "name": "Ba Lăng — palette FX sóng 0",
+ "version": "1.0",
+ "date": "2026-12-08",
+ "rule": "≤16 màu + 1 trong suốt cho atlas FX; tái dùng 4 màu khóa (#292d33, #c9a227, #5b5a53, #b3afac); không đen/trắng thuần; không shadowBlur (luật render).",
+ "colors": 16,
+ "locked": [
+  {
+   "hex": "#292d33",
+   "id": "nearBlack",
+   "role": "Gần-đen khóa — viền/bóng sâu"
+  },
+  {
+   "hex": "#c9a227",
+   "id": "goldMid",
+   "role": "Vàng khóa — Kim giữa"
+  },
+  {
+   "hex": "#f7e08a",
+   "id": "goldLight",
+   "role": "Vàng sáng — Kim sáng"
+  },
+  {
+   "hex": "#fff3b0",
+   "id": "goldPale",
+   "role": "Vàng nhạt — lõi sáng"
+  },
+  {
+   "hex": "#e86a10",
+   "id": "orangeDeep",
+   "role": "Cam đậm — Hỏa cam / lõi nổ"
+  },
+  {
+   "hex": "#c22e1f",
+   "id": "redDeep",
+   "role": "Đỏ đậm — Hỏa"
+  },
+  {
+   "hex": "#3f6b2f",
+   "id": "woodDark",
+   "role": "Lục tối — Mộc tối"
+  },
+  {
+   "hex": "#6fae4e",
+   "id": "woodMid",
+   "role": "Lục giữa — Mộc"
+  },
+  {
+   "hex": "#a8d97a",
+   "id": "woodLight",
+   "role": "Lục sáng — Mộc sáng"
+  },
+  {
+   "hex": "#2f6fb0",
+   "id": "waterDark",
+   "role": "Lam tối — Thủy tối"
+  },
+  {
+   "hex": "#7fc4e8",
+   "id": "waterMid",
+   "role": "Băng giữa — Thủy"
+  },
+  {
+   "hex": "#d6f0ff",
+   "id": "waterLight",
+   "role": "Băng nhạt — Thủy sáng"
+  },
+  {
+   "hex": "#8a6d3b",
+   "id": "earthDark",
+   "role": "Vàng đất tối — Thổ tối"
+  },
+  {
+   "hex": "#c9a86a",
+   "id": "earthLight",
+   "role": "Vàng đất sáng — Thổ"
+  },
+  {
+   "hex": "#5b5a53",
+   "id": "wolfMid",
+   "role": "Xám khóa — khói/bóng"
+  },
+  {
+   "hex": "#b3afac",
+   "id": "stoneLight",
+   "role": "Đá sáng khóa — viền sáng"
+  }
+ ]
+}

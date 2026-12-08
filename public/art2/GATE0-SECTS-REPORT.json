@@ -1,0 +1,1207 @@
+{
+ "version": 5,
+ "chuan": "Ảnh Huy gửi 12:17 08/12/2026 + làm rõ 12:18 (kiểu nhà + bảng hoành phi + ký hiệu; bỏ hồ sen/nước) + lệnh 12:20 bỏ nhà Ngự Cát + sửa 12:50/13:09 biển gỗ nhỏ nghiêng phối cảnh mặt tiền, gỗ nâu chữ vàng, đồng bộ với nhà",
+ "houses": [
+  {
+   "id": "sect_thieulam",
+   "sign": "Thiếu Lâm",
+   "symbol": "palm",
+   "content_px": [
+    422,
+    304
+   ],
+   "colors": 14,
+   "palette_lock": true,
+   "board": [
+    143,
+    161,
+    270,
+    196
+   ],
+   "board_quad": [
+    [
+     143,
+     161
+    ],
+    [
+     270,
+     170
+    ],
+    [
+     270,
+     196
+    ],
+    [
+     143,
+     191
+    ]
+   ],
+   "board_px": [
+    127,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    284,
+    181,
+    17
+   ],
+   "board_theme": "gỗ ấm, điểm nhấn vàng Kim",
+   "board_colors": {
+    "bg": "#5c3a22",
+    "accent": "#c9a227",
+    "text": "#f0cd69",
+    "tone": "warm"
+   }
+  },
+  {
+   "id": "sect_thienvuong",
+   "sign": "Thiên Vương",
+   "symbol": "spear_flag",
+   "content_px": [
+    382,
+    304
+   ],
+   "colors": 15,
+   "palette_lock": true,
+   "board": [
+    127,
+    170,
+    275,
+    206
+   ],
+   "board_quad": [
+    [
+     127,
+     170
+    ],
+    [
+     275,
+     180
+    ],
+    [
+     275,
+     206
+    ],
+    [
+     127,
+     200
+    ]
+   ],
+   "board_px": [
+    148,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    289,
+    190,
+    17
+   ],
+   "board_theme": "gỗ tối, điểm nhấn lam cờ hiệu",
+   "board_colors": {
+    "bg": "#462c1c",
+    "accent": "#5888a8",
+    "text": "#f0cd69",
+    "tone": "dark"
+   }
+  },
+  {
+   "id": "sect_duongmon",
+   "sign": "Đường Môn",
+   "symbol": "fan",
+   "content_px": [
+    414,
+    304
+   ],
+   "colors": 16,
+   "palette_lock": true,
+   "board": [
+    132,
+    159,
+    269,
+    194
+   ],
+   "board_quad": [
+    [
+     132,
+     159
+    ],
+    [
+     269,
+     168
+    ],
+    [
+     269,
+     194
+    ],
+    [
+     132,
+     189
+    ]
+   ],
+   "board_px": [
+    137,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    283,
+    179,
+    17
+   ],
+   "board_theme": "gỗ ấm, điểm nhấn xanh Mộc",
+   "board_colors": {
+    "bg": "#5c3a22",
+    "accent": "#566233",
+    "text": "#f0cd69",
+    "tone": "warm"
+   }
+  },
+  {
+   "id": "sect_ngudoc",
+   "sign": "Ngũ Độc",
+   "symbol": "snake",
+   "content_px": [
+    432,
+    297
+   ],
+   "colors": 16,
+   "palette_lock": true,
+   "board": [
+    143,
+    162,
+    248,
+    195
+   ],
+   "board_quad": [
+    [
+     143,
+     162
+    ],
+    [
+     248,
+     170
+    ],
+    [
+     248,
+     195
+    ],
+    [
+     143,
+     192
+    ]
+   ],
+   "board_px": [
+    105,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    262,
+    181,
+    17
+   ],
+   "board_theme": "gỗ tối, điểm nhấn xanh độc",
+   "board_colors": {
+    "bg": "#462c1c",
+    "accent": "#566233",
+    "text": "#f0cd69",
+    "tone": "dark"
+   }
+  },
+  {
+   "id": "sect_ngami",
+   "sign": "Nga Mi",
+   "symbol": "lotus",
+   "content_px": [
+    432,
+    302
+   ],
+   "colors": 16,
+   "palette_lock": true,
+   "board": [
+    153,
+    153,
+    257,
+    186
+   ],
+   "board_quad": [
+    [
+     153,
+     153
+    ],
+    [
+     257,
+     160
+    ],
+    [
+     257,
+     186
+    ],
+    [
+     153,
+     183
+    ]
+   ],
+   "board_px": [
+    104,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    271,
+    172,
+    17
+   ],
+   "board_theme": "gỗ ấm, điểm nhấn lam Thủy",
+   "board_colors": {
+    "bg": "#5c3a22",
+    "accent": "#5888a8",
+    "text": "#f0cd69",
+    "tone": "warm"
+   }
+  },
+  {
+   "id": "sect_thuyyen",
+   "sign": "Thúy Yên",
+   "symbol": "sickle_snow",
+   "content_px": [
+    432,
+    280
+   ],
+   "colors": 16,
+   "palette_lock": true,
+   "board": [
+    132,
+    160,
+    246,
+    194
+   ],
+   "board_quad": [
+    [
+     132,
+     160
+    ],
+    [
+     246,
+     168
+    ],
+    [
+     246,
+     194
+    ],
+    [
+     132,
+     190
+    ]
+   ],
+   "board_px": [
+    114,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    260,
+    179,
+    17
+   ],
+   "board_theme": "gỗ lạnh, điểm nhấn lam băng",
+   "board_colors": {
+    "bg": "#543e2c",
+    "accent": "#5888a8",
+    "text": "#f0cd69",
+    "tone": "cool"
+   }
+  },
+  {
+   "id": "sect_caibang",
+   "sign": "Cái Bang",
+   "symbol": "staff_gourd",
+   "content_px": [
+    396,
+    304
+   ],
+   "colors": 15,
+   "palette_lock": true,
+   "board": [
+    155,
+    138,
+    263,
+    172
+   ],
+   "board_quad": [
+    [
+     155,
+     138
+    ],
+    [
+     263,
+     146
+    ],
+    [
+     263,
+     172
+    ],
+    [
+     155,
+     168
+    ]
+   ],
+   "board_px": [
+    108,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    277,
+    157,
+    17
+   ],
+   "board_theme": "gỗ sáng mộc, điểm nhấn đỏ",
+   "board_colors": {
+    "bg": "#7a5636",
+    "accent": "#9d4833",
+    "text": "#f0cd69",
+    "tone": "light"
+   }
+  },
+  {
+   "id": "sect_thiennhan",
+   "sign": "Thiên Nhẫn",
+   "symbol": "flame_blade",
+   "content_px": [
+    413,
+    304
+   ],
+   "colors": 14,
+   "palette_lock": true,
+   "board": [
+    124,
+    135,
+    260,
+    171
+   ],
+   "board_quad": [
+    [
+     124,
+     135
+    ],
+    [
+     260,
+     145
+    ],
+    [
+     260,
+     171
+    ],
+    [
+     124,
+     165
+    ]
+   ],
+   "board_px": [
+    136,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    274,
+    155,
+    17
+   ],
+   "board_theme": "gỗ tối, điểm nhấn đỏ lửa Hỏa",
+   "board_colors": {
+    "bg": "#462c1c",
+    "accent": "#9d4833",
+    "text": "#f0cd69",
+    "tone": "dark"
+   }
+  },
+  {
+   "id": "sect_vodang",
+   "sign": "Võ Đang",
+   "symbol": "taiji",
+   "content_px": [
+    420,
+    304
+   ],
+   "colors": 16,
+   "palette_lock": true,
+   "board": [
+    145,
+    152,
+    249,
+    185
+   ],
+   "board_quad": [
+    [
+     145,
+     152
+    ],
+    [
+     249,
+     159
+    ],
+    [
+     249,
+     185
+    ],
+    [
+     145,
+     182
+    ]
+   ],
+   "board_px": [
+    104,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    263,
+    171,
+    17
+   ],
+   "board_theme": "gỗ lạnh, điểm nhấn xám Thổ",
+   "board_colors": {
+    "bg": "#543e2c",
+    "accent": "#8b8887",
+    "text": "#f0cd69",
+    "tone": "cool"
+   }
+  },
+  {
+   "id": "sect_conlon",
+   "sign": "Côn Lôn",
+   "symbol": "lightning_sword",
+   "content_px": [
+    422,
+    304
+   ],
+   "colors": 16,
+   "palette_lock": true,
+   "board": [
+    136,
+    163,
+    240,
+    196
+   ],
+   "board_quad": [
+    [
+     136,
+     163
+    ],
+    [
+     240,
+     171
+    ],
+    [
+     240,
+     196
+    ],
+    [
+     136,
+     193
+    ]
+   ],
+   "board_px": [
+    104,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    254,
+    182,
+    17
+   ],
+   "board_theme": "gỗ tối, điểm nhấn vàng sét",
+   "board_colors": {
+    "bg": "#462c1c",
+    "accent": "#c9a227",
+    "text": "#f0cd69",
+    "tone": "dark"
+   }
+  },
+  {
+   "id": "zone_nhiemvu",
+   "sign": "Nhà nhiệm vụ",
+   "symbol": "scroll",
+   "content_px": [
+    335,
+    304
+   ],
+   "colors": 14,
+   "palette_lock": true,
+   "board": [
+    137,
+    135,
+    287,
+    171
+   ],
+   "board_quad": [
+    [
+     137,
+     135
+    ],
+    [
+     287,
+     145
+    ],
+    [
+     287,
+     171
+    ],
+    [
+     137,
+     165
+    ]
+   ],
+   "board_px": [
+    150,
+    30
+   ],
+   "font_px": 17,
+   "badge": [
+    301,
+    155,
+    17
+   ],
+   "board_theme": "gỗ sáng, điểm nhấn đỏ ấn",
+   "board_colors": {
+    "bg": "#7a5636",
+    "accent": "#9d4833",
+    "text": "#f0cd69",
+    "tone": "light"
+   }
+  },
+  {
+   "id": "zone_dattau",
+   "sign": "Dã Tẩu",
+   "symbol": "herb",
+   "content_px": [
+    343,
+    304
+   ],
+   "colors": 13,
+   "palette_lock": true,
+   "board": [
+    164,
+    143,
+    268,
+    176
+   ],
+   "board_quad": [
+    [
+     164,
+     143
+    ],
+    [
+     268,
+     150
+    ],
+    [
+     268,
+     176
+    ],
+    [
+     164,
+     173
+    ]
+   ],
+   "board_px": [
+    104,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    282,
+    162,
+    17
+   ],
+   "board_theme": "gỗ sáng, điểm nhấn xanh thảo dược",
+   "board_colors": {
+    "bg": "#7a5636",
+    "accent": "#566233",
+    "text": "#f0cd69",
+    "tone": "light"
+   }
+  },
+  {
+   "id": "zone_thuthanh",
+   "sign": "Nhà Thủ Thành",
+   "symbol": "shield",
+   "content_px": [
+    328,
+    304
+   ],
+   "colors": 15,
+   "palette_lock": true,
+   "board": [
+    144,
+    125,
+    291,
+    161
+   ],
+   "board_quad": [
+    [
+     144,
+     125
+    ],
+    [
+     291,
+     135
+    ],
+    [
+     291,
+     161
+    ],
+    [
+     144,
+     155
+    ]
+   ],
+   "board_px": [
+    147,
+    30
+   ],
+   "font_px": 15,
+   "badge": [
+    305,
+    145,
+    17
+   ],
+   "board_theme": "gỗ lạnh, điểm nhấn lam khiên",
+   "board_colors": {
+    "bg": "#543e2c",
+    "accent": "#5888a8",
+    "text": "#f0cd69",
+    "tone": "cool"
+   }
+  },
+  {
+   "id": "zone_santap",
+   "sign": "Sân tập",
+   "symbol": "target",
+   "content_px": [
+    335,
+    304
+   ],
+   "colors": 15,
+   "palette_lock": true,
+   "board": [
+    161,
+    129,
+    265,
+    162
+   ],
+   "board_quad": [
+    [
+     161,
+     129
+    ],
+    [
+     265,
+     136
+    ],
+    [
+     265,
+     162
+    ],
+    [
+     161,
+     159
+    ]
+   ],
+   "board_px": [
+    104,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    279,
+    147,
+    17
+   ],
+   "board_theme": "gỗ sáng, điểm nhấn đỏ bia",
+   "board_colors": {
+    "bg": "#7a5636",
+    "accent": "#9d4833",
+    "text": "#f0cd69",
+    "tone": "light"
+   }
+  },
+  {
+   "id": "zone_muaban",
+   "sign": "Khu mua bán",
+   "symbol": "scale",
+   "content_px": [
+    336,
+    304
+   ],
+   "colors": 13,
+   "palette_lock": true,
+   "board": [
+    138,
+    141,
+    289,
+    178
+   ],
+   "board_quad": [
+    [
+     138,
+     141
+    ],
+    [
+     289,
+     152
+    ],
+    [
+     289,
+     178
+    ],
+    [
+     138,
+     171
+    ]
+   ],
+   "board_px": [
+    151,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    303,
+    162,
+    17
+   ],
+   "board_theme": "gỗ ấm, điểm nhấn vàng kim tiền",
+   "board_colors": {
+    "bg": "#5c3a22",
+    "accent": "#c9a227",
+    "text": "#f0cd69",
+    "tone": "warm"
+   }
+  },
+  {
+   "id": "zone_loidai",
+   "sign": "Nhà lôi đài",
+   "symbol": "crossed_swords",
+   "content_px": [
+    313,
+    304
+   ],
+   "colors": 14,
+   "palette_lock": true,
+   "board": [
+    150,
+    173,
+    278,
+    208
+   ],
+   "board_quad": [
+    [
+     150,
+     173
+    ],
+    [
+     278,
+     182
+    ],
+    [
+     278,
+     208
+    ],
+    [
+     150,
+     203
+    ]
+   ],
+   "board_px": [
+    128,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    292,
+    193,
+    17
+   ],
+   "board_theme": "gỗ tối, điểm nhấn đỏ lôi đài",
+   "board_colors": {
+    "bg": "#462c1c",
+    "accent": "#9d4833",
+    "text": "#f0cd69",
+    "tone": "dark"
+   }
+  },
+  {
+   "id": "zone_thoren",
+   "sign": "Thợ rèn",
+   "symbol": "anvil",
+   "content_px": [
+    325,
+    304
+   ],
+   "colors": 14,
+   "palette_lock": true,
+   "board": [
+    162,
+    167,
+    266,
+    200
+   ],
+   "board_quad": [
+    [
+     162,
+     167
+    ],
+    [
+     266,
+     175
+    ],
+    [
+     266,
+     200
+    ],
+    [
+     162,
+     197
+    ]
+   ],
+   "board_px": [
+    104,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    280,
+    186,
+    17
+   ],
+   "board_theme": "gỗ tối ám khói, điểm nhấn đỏ lò",
+   "board_colors": {
+    "bg": "#462c1c",
+    "accent": "#9d4833",
+    "text": "#f0cd69",
+    "tone": "dark"
+   }
+  },
+  {
+   "id": "zone_thany",
+   "sign": "Ngô thần y",
+   "symbol": "mortar",
+   "content_px": [
+    432,
+    302
+   ],
+   "colors": 16,
+   "palette_lock": true,
+   "board": [
+    140,
+    153,
+    267,
+    187
+   ],
+   "board_quad": [
+    [
+     140,
+     153
+    ],
+    [
+     267,
+     162
+    ],
+    [
+     267,
+     187
+    ],
+    [
+     140,
+     183
+    ]
+   ],
+   "board_px": [
+    127,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    281,
+    172,
+    17
+   ],
+   "board_theme": "gỗ sáng, điểm nhấn lam thảo",
+   "board_colors": {
+    "bg": "#7a5636",
+    "accent": "#2e5f73",
+    "text": "#f0cd69",
+    "tone": "light"
+   }
+  },
+  {
+   "id": "zone_bangphai",
+   "sign": "Nhà bang phái",
+   "symbol": "flag",
+   "content_px": [
+    407,
+    304
+   ],
+   "colors": 16,
+   "palette_lock": true,
+   "board": [
+    138,
+    154,
+    284,
+    190
+   ],
+   "board_quad": [
+    [
+     138,
+     154
+    ],
+    [
+     284,
+     164
+    ],
+    [
+     284,
+     190
+    ],
+    [
+     138,
+     184
+    ]
+   ],
+   "board_px": [
+    146,
+    30
+   ],
+   "font_px": 16,
+   "badge": [
+    298,
+    174,
+    17
+   ],
+   "board_theme": "gỗ ấm, điểm nhấn lam cờ",
+   "board_colors": {
+    "bg": "#5c3a22",
+    "accent": "#5888a8",
+    "text": "#f0cd69",
+    "tone": "warm"
+   }
+  },
+  {
+   "id": "zone_banghoi",
+   "sign": "Nhà bang hội",
+   "symbol": "big_flag",
+   "content_px": [
+    417,
+    304
+   ],
+   "colors": 14,
+   "palette_lock": true,
+   "board": [
+    123,
+    158,
+    273,
+    194
+   ],
+   "board_quad": [
+    [
+     123,
+     158
+    ],
+    [
+     273,
+     169
+    ],
+    [
+     273,
+     194
+    ],
+    [
+     123,
+     188
+    ]
+   ],
+   "board_px": [
+    150,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    287,
+    178,
+    17
+   ],
+   "board_theme": "gỗ tối, điểm nhấn lam sẫm cờ lớn",
+   "board_colors": {
+    "bg": "#462c1c",
+    "accent": "#5888a8",
+    "text": "#f0cd69",
+    "tone": "dark"
+   }
+  },
+  {
+   "id": "zone_vuondao",
+   "sign": "Vườn đào",
+   "symbol": "peach",
+   "content_px": [
+    432,
+    292
+   ],
+   "colors": 14,
+   "palette_lock": true,
+   "board": [
+    142,
+    160,
+    261,
+    194
+   ],
+   "board_quad": [
+    [
+     142,
+     160
+    ],
+    [
+     261,
+     168
+    ],
+    [
+     261,
+     194
+    ],
+    [
+     142,
+     190
+    ]
+   ],
+   "board_px": [
+    119,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    275,
+    179,
+    17
+   ],
+   "board_theme": "gỗ ấm, điểm nhấn hồng đào",
+   "board_colors": {
+    "bg": "#5c3a22",
+    "accent": "#f6c6d1",
+    "text": "#f0cd69",
+    "tone": "warm"
+   }
+  },
+  {
+   "id": "zone_tuulau",
+   "sign": "Chủ tửu lâu",
+   "symbol": "wine_jar",
+   "content_px": [
+    432,
+    295
+   ],
+   "colors": 14,
+   "palette_lock": true,
+   "board": [
+    142,
+    171,
+    279,
+    206
+   ],
+   "board_quad": [
+    [
+     142,
+     171
+    ],
+    [
+     279,
+     180
+    ],
+    [
+     279,
+     206
+    ],
+    [
+     142,
+     201
+    ]
+   ],
+   "board_px": [
+    137,
+    30
+   ],
+   "font_px": 18,
+   "badge": [
+    293,
+    191,
+    17
+   ],
+   "board_theme": "gỗ tối, điểm nhấn đỏ dây rượu",
+   "board_colors": {
+    "bg": "#462c1c",
+    "accent": "#9d4833",
+    "text": "#f0cd69",
+    "tone": "dark"
+   }
+  }
+ ],
+ "house_count": 22,
+ "sect_count": 10,
+ "zone_count": 12,
+ "frame_px": [
+  448,
+  320
+ ],
+ "atlas_px": [
+  1832,
+  1976
+ ],
+ "palette": [
+  "#292d33",
+  "#3d2818",
+  "#6b4a35",
+  "#9d4833",
+  "#c9a227",
+  "#e8dcc0",
+  "#b3afac",
+  "#8b8887",
+  "#545c5f",
+  "#273543",
+  "#5888a8",
+  "#2e5f73",
+  "#566233",
+  "#2e4a2f",
+  "#f6c6d1",
+  "#a67c52"
+ ],
+ "palette_lock_all": true,
+ "signs": [
+  "Thiếu Lâm",
+  "Thiên Vương",
+  "Đường Môn",
+  "Ngũ Độc",
+  "Nga Mi",
+  "Thúy Yên",
+  "Cái Bang",
+  "Thiên Nhẫn",
+  "Võ Đang",
+  "Côn Lôn",
+  "Nhà nhiệm vụ",
+  "Dã Tẩu",
+  "Nhà Thủ Thành",
+  "Sân tập",
+  "Khu mua bán",
+  "Nhà lôi đài",
+  "Thợ rèn",
+  "Ngô thần y",
+  "Nhà bang phái",
+  "Nhà bang hội",
+  "Vườn đào",
+  "Chủ tửu lâu"
+ ],
+ "ngami_no_water": true,
+ "ngucat_house_removed": true,
+ "atlas_md5": "204a911e74c24e8e247115185ea41f95"
+}
